@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статични методи - Algorithma</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #1e1e24;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        /* Панели */
+        .panel {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .left-panel {
+            border-right: 2px solid #333;
+            background-color: #2b2b36;
+            flex: 0 0 45%;
+            box-shadow: inset -5px 0 15px rgba(0,0,0,0.2);
+        }
+        
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #1e1e24;
+            flex: 0 0 55%;
+            position: relative;
+            overflow: hidden;
+            padding-bottom: 95px;
+        }
+        
+        /* Бутон Назад */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #fd79a8;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 8px 15px;
+            border: 1px solid #fd79a8;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .back-to-home:hover {
+            background-color: #fd79a8;
+            color: #1e1e24;
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 1.7rem;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            color: #fd79a8;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            color: #00cec9;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            font-size: 1.15rem;
+        }
+
+        p, ul, li {
+            line-height: 1.5;
+            color: #dcdde1;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        ol {
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+
+        /* Информационни кутии */
+        .info-box {
+            background: #353b48;
+            border-left: 4px solid #f1c40f;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+
+        .info-box strong {
+            color: #f1c40f;
+        }
+
+        .alert-box {
+            background: #353b48;
+            border-left: 4px solid #ff7675;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+
+        .alert-box strong {
+            color: #ff7675;
+        }
+
+        /* Таблици */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            background-color: #353b48;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        th, td {
+            border: 1px solid #444;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #2f3640;
+            color: #fd79a8;
+            font-weight: bold;
+        }
+
+        /* Вмъкнат код в текста */
+        code {
+            background: #1e1e24;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fd79a8;
+            font-family: Consolas, monospace;
+            border: 1px solid #444;
+        }
+
+        .block-code {
+            display: block;
+            background: #0c0c0c;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #00cec9;
+            color: #e0e0e0;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+        }
+
+        /* ТАБОВЕ ЗА ПРИМЕРИ */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 5px;
+            flex-shrink: 0;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: #353b48;
+            border: 1px solid #555;
+            color: #b2bec3;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: #00cec9;
+            color: #1e1e24;
+            border-color: #00cec9;
+            box-shadow: 0 0 8px rgba(0, 206, 201, 0.5);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #4a5463;
+        }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header {
+            background: linear-gradient(90deg, #e84393, #fd79a8);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+            flex-shrink: 0;
+        }
+
+        /* Визуална Зона */
+        .visualization-workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .machine-panel {
+            background: #2b2b36;
+            border: 2px dashed #555;
+            border-radius: 12px;
+            padding: 60px 15px 15px 15px; /* Фикс за Toast-а */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            flex-shrink: 0;
+            min-height: 80px;
+        }
+        
+        /* Допълнителни променливи */
+        .vars-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 0;
+            background: #1e272e;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 3px solid #00cec9;
+            width: 100%;
+            justify-content: space-around;
+        }
+
+        .var-item {
+            font-family: Consolas, monospace;
+            font-size: 0.95rem;
+            color: #dcdde1;
+        }
+        .var-val {
+            color: #00cec9;
+            font-weight: bold;
+        }
+
+        /* Validation Toast */
+        .validation-toast {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3436;
+            border: 2px solid #fd79a8;
+            color: #fd79a8;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+
+        .validation-toast.show {
+            opacity: 1;
+            top: 15px;
+        }
+
+        /* Конзола */
+        .console-box {
+            background-color: #000;
+            border: 1px solid #333;
+            border-top: 25px solid #2d3436;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            position: relative;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+            height: 120px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .console-box::before {
+            content: "C:\\Windows\\System32\\cmd.exe";
+            position: absolute;
+            top: -20px;
+            left: 10px;
+            color: #b2bec3;
+            font-size: 11px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .console-output {
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        /* Зона за код */
+        .code-container {
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            flex: 1;
+            border: 1px solid #444;
+            min-height: 220px;
+            flex-shrink: 0;
+        }
+
+        .code-line {
+            padding: 2px 8px;
+            margin: 1px 0;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            white-space: pre;
+            border-left: 3px solid transparent;
+        }
+
+        .active-line {
+            background-color: #3e4451;
+            border-left: 3px solid #fd79a8;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* КОНТРОЛИ */
+        .controls {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            right: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            background: #2b2b36;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            z-index: 100;
+        }
+
+        button.nav-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #fd79a8, #e84393);
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        button.nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5);
+        }
+
+        button.nav-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .step-indicator {
+            color: #fd79a8;
+            font-weight: bold;
+            font-family: Consolas, monospace;
+            font-size: 0.95rem;
+            width: 140px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel left-panel">
+        <a href="../index.html" class="back-to-home">← Назад към Модулите</a>
+        
+        <h1>Статични методи</h1>
+        <h2>Въведение</h2>
+        
+        <!--[cite: 10]-->
+        <h3>Защо да се използва статичен метод?</h3>
+        <p>Често се налага създаването на помощни методи, например за намиране на списък с делителите на число, проверка дали число е просто, намиране на НОД и т.н.</p>
+        <p>Ако групираме тези математически функции в клас <code>MathHelper</code>, за да ги използваме, ще трябва първо да създадем обект от този клас. Но тези методи <strong>не зависят от състоянието на конкретен обект</strong> и не използват данните от неговите полета – те работят само с подадените им параметри. Следователно създаването на обект е излишно!</p>
+
+        <div class="info-box">
+            <strong>Решението:</strong> Определяме тези методи като независими от обектите. Така те ще се извикват <strong>директно чрез класа</strong>. Метод от този вид се нарича <strong>статичен (static)</strong>.
+        </div>
+
+        <h3>Деклариране на статичен метод</h3>
+        <p>Статичен метод е всеки метод, в чиято декларация се използва модификаторът <code>static</code>. Те принадлежат на <strong>самия клас</strong>, а не на конкретен негов обект.</p>
+        <div class="block-code">[достъп] static тип име() { … }
+
+class MathHelper {
+    public static bool IsPrime(int m) { ... }
+}</div>
+
+        <h3>Извикване на статичен метод</h3>
+        <ul>
+            <li><strong>От външен клас:</strong> <code>MathHelper.IsPrime(203);</code></li>
+            <li><strong>От същия клас:</strong> <code>MathHelper.IsPrime(203);</code> (или само <code>IsPrime(203);</code>, но първият запис се препоръчва за по-голяма яснота).</li>
+        </ul>
+        <div class="alert-box">
+            <strong>Внимание!</strong> Не е разрешен достъп до статичен метод чрез <strong>обект</strong> на класа!
+        </div>
+
+        <h3>Особености на достъпа</h3>
+        <table>
+            <tr><th>Достъп от</th><th>Към (в същия или друг клас)</th><th>Възможност</th></tr>
+            <tr>
+                <td>Нестатичен метод</td>
+                <td>Статичен метод</td>
+                <td>Има <strong>директен достъп</strong> чрез името на класа: <code>MathHelper.IsPrime(...)</code></td>
+            </tr>
+            <tr>
+                <td>Статичен метод</td>
+                <td>Статичен метод</td>
+                <td>Има <strong>директен достъп</strong> чрез името на класа.</td>
+            </tr>
+            <tr>
+                <td>Статичен метод</td>
+                <td>Нестатичен метод</td>
+                <td>Непряк достъп – необходимо е <strong>създаване на обект</strong> от класа и достъп чрез него!</td>
+            </tr>
+        </table>
+        <!--[cite: 10]-->
+
+    </div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Статични методи ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните се генерират динамично от JS -->
+        </div>
+
+        <div class="visualization-workspace">
+            
+            <div class="machine-panel">
+                <div class="validation-toast" id="valToast">Execution...</div>
+
+                <div class="vars-row" id="varsRow">
+                    <!-- Променливите се генерират динамично -->
+                </div>
+            </div>
+
+            <!-- Код -->
+            <div class="code-container" id="codeContainer">
+                <!-- Кодът се генерира динамично -->
+            </div>
+
+            <!-- Конзола -->
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Котвата на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        const tasksData = {
+            1: {
+                title: "MathHelper Demo",
+                code: `class MathHelper {
+    public static bool IsPrime(int m) {
+        if (m <= 1) return false;
+        for (int i = 2; i < m; i++) {
+            if (m % i == 0) return false;
+        }
+        return true;
+    }
+    
+    public static bool IsEven(int n) {
+        return n % 2 == 0;
+    }
+}
+
+class Program {
+    static void Main() {
+        bool res1 = MathHelper.IsPrime(7);
+        Console.WriteLine($"7 е просто: {res1}");
+        
+        bool res2 = MathHelper.IsEven(4);
+        Console.WriteLine($"4 е четно: {res2}");
+        
+        // MathHelper obj = new MathHelper(); 
+        // obj.IsEven(4); // ГРЕШКА! Не може през обект.
+    }
+}`,
+                vars: [{id: 'dRes1', name: 'res1'}, {id: 'dRes2', name: 'res2'}],
+                steps: [
+                    { lines: [16], state: {dRes1: "---", dRes2: "---"}, toast: "Старт на програмата", con: "" },
+                    { lines: [17], state: {dRes1: "---", dRes2: "---"}, toast: "Извикваме статичния метод IsPrime() ДИРЕКТНО чрез класа!", con: "" },
+                    { lines: [2], state: {dRes1: "---", dRes2: "---"}, toast: "Влизаме в метода. m = 7", con: "" },
+                    { lines: [4, 5], state: {dRes1: "---", dRes2: "---"}, toast: "Цикълът проверява за делители", con: "" },
+                    { lines: [7], state: {dRes1: "---", dRes2: "---"}, toast: "Няма делители. Връща true.", con: "" },
+                    { lines: [17], state: {dRes1: "True", dRes2: "---"}, toast: "Резултатът е записан", con: "" },
+                    { lines: [18], state: {dRes1: "True", dRes2: "---"}, toast: "Отпечатване в конзолата", con: "7 е просто: True\n" },
+                    
+                    { lines: [20], state: {dRes1: "True", dRes2: "---"}, toast: "Извикваме статичния метод IsEven() ДИРЕКТНО чрез класа!", con: "7 е просто: True\n" },
+                    { lines: [10, 11], state: {dRes1: "True", dRes2: "---"}, toast: "Проверява дали 4 % 2 == 0. Връща true.", con: "7 е просто: True\n" },
+                    { lines: [20], state: {dRes1: "True", dRes2: "True"}, toast: "Резултатът е записан", con: "7 е просто: True\n" },
+                    { lines: [21], state: {dRes1: "True", dRes2: "True"}, toast: "Отпечатване в конзолата", con: "7 е просто: True\n4 е четно: True\n" },
+                    { lines: [24], state: {dRes1: "True", dRes2: "True"}, toast: "КРАЙ: Извикване през обект води до грешка при компилация!", con: "7 е просто: True\n4 е четно: True\n" }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 1; i++) {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+            const task = tasksData[id];
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            // Render variables row dynamically
+            const varsRow = document.getElementById('varsRow');
+            varsRow.innerHTML = '';
+            task.vars.forEach(v => {
+                const div = document.createElement('div');
+                div.className = 'var-item';
+                div.innerHTML = `${v.name} = <span class="var-val" id="${v.id}">---</span>`;
+                varsRow.appendChild(div);
+            });
+
+            // Render code
+            const codeCont = document.getElementById('codeContainer');
+            codeCont.innerHTML = '';
+            const lines = task.code.split('\n');
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = `line-${idx}`;
+                div.textContent = line;
+                codeCont.appendChild(div);
+            });
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line');
+            });
+            
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+                
+                let firstLine = null;
+                step.lines.forEach(lineNum => {
+                    let el = document.getElementById('line-' + lineNum);
+                    if (el) {
+                        el.classList.add('active-line');
+                        if (!firstLine) firstLine = el;
+                    }
+                });
+                
+                if (firstLine) {
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                // Update variables
+                for (let key in step.state) {
+                    let el = document.getElementById(key);
+                    if (el) el.innerText = step.state[key];
+                }
+
+                if (step.toast !== "") {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes("КРАЙ") || step.toast.includes("True")) {
+                        toast.style.borderColor = "#00cec9";
+                        toast.style.color = "#00cec9";
+                    } else if (step.toast.includes("ГРЕШКА") || step.toast.includes("грешка")) {
+                        toast.style.borderColor = "#ff7675";
+                        toast.style.color = "#ff7675";
+                    } else {
+                        toast.style.borderColor = "#fd79a8";
+                        toast.style.color = "#fd79a8";
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerHTML = step.con;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerHTML = "";
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+                
+                // Reset vars
+                task.vars.forEach(v => {
+                    let el = document.getElementById(v.id);
+                    if (el) el.innerText = "---";
+                });
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.onload = () => {
+            initTabs();
+            loadTask(1);
+        };
+    </script>
+</body>
+</html>
