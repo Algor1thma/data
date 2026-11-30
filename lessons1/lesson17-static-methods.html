@@ -5,466 +5,188 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Статични методи - Algorithma</title>
     <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            height: 100vh;
-            background-color: #1e1e24;
-            color: #e0e0e0;
-            overflow: hidden;
-        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
         
         /* Панели */
-        .panel {
-            flex: 1;
-            padding: 25px;
-            overflow-y: auto;
-            box-sizing: border-box;
-        }
-
-        .left-panel {
-            border-right: 2px solid #333;
-            background-color: #2b2b36;
-            flex: 0 0 45%;
-            box-shadow: inset -5px 0 15px rgba(0,0,0,0.2);
-        }
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
         
-        .right-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            background-color: #1e1e24;
-            flex: 0 0 55%;
-            position: relative;
-            overflow: hidden;
-            padding-bottom: 95px;
-        }
+        /* Интерактивен плъзгач */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 76px 0; min-width: 28%; }
         
         /* Бутон Назад */
-        .back-to-home {
-            display: inline-block;
-            text-decoration: none;
-            color: #fd79a8;
-            font-weight: bold;
-            font-size: 0.95rem;
-            margin-bottom: 15px;
-            padding: 8px 15px;
-            border: 1px solid #fd79a8;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            background: transparent;
-        }
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
 
-        .back-to-home:hover {
-            background-color: #fd79a8;
-            color: #1e1e24;
-            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
-        }
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 25px; font-size: 1.15rem; }
+        h4 { color: #f1c40f; margin-top: 16px; margin-bottom: 6px; font-size: 0.98rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
 
-        h1 {
-            color: #ffffff;
-            font-size: 1.7rem;
-            margin-bottom: 5px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
+        /* Информационни и предупредителни кутии */
+        .info-box { background: #353b48; border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+        .info-box strong { color: #f1c40f; }
 
-        h2 {
-            color: #fd79a8;
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            margin-top: 0;
-            margin-bottom: 15px;
-            letter-spacing: 1px;
-        }
+        .alert-box { background: rgba(255, 118, 117, 0.1); border: 1px solid rgba(255, 118, 117, 0.4); border-left: 4px solid #ff7675; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+        .alert-box strong { color: #ff7675; }
 
-        h3 {
-            color: #00cec9;
-            border-bottom: 1px solid #444;
-            padding-bottom: 5px;
-            margin-top: 25px;
-            font-size: 1.15rem;
-        }
-
-        p, ul, li {
-            line-height: 1.5;
-            color: #dcdde1;
-            font-size: 0.95rem;
-            margin-bottom: 8px;
-        }
-
-        ol {
-            margin-top: 5px;
-            margin-bottom: 10px;
-            padding-left: 20px;
-            line-height: 1.6;
-        }
-
-        /* Информационни кутии */
-        .info-box {
-            background: #353b48;
-            border-left: 4px solid #f1c40f;
-            padding: 15px 20px;
-            border-radius: 0 8px 8px 0;
-            margin: 15px 0;
-        }
-
-        .info-box strong {
-            color: #f1c40f;
-        }
-
-        .alert-box {
-            background: #353b48;
-            border-left: 4px solid #ff7675;
-            padding: 15px 20px;
-            border-radius: 0 8px 8px 0;
-            margin: 15px 0;
-        }
-
-        .alert-box strong {
-            color: #ff7675;
-        }
+        .accent-box { background: linear-gradient(135deg, rgba(0, 206, 201, 0.12), rgba(253, 121, 168, 0.08)); border: 1px solid rgba(0, 206, 201, 0.45); border-left: 5px solid #00cec9; border-radius: 8px; padding: 16px 18px; margin-top: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .accent-box h3 { margin-top: 0; border-bottom-color: rgba(0, 206, 201, 0.3); }
 
         /* Таблици */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            margin-bottom: 15px;
-            font-size: 0.85rem;
-            background-color: #353b48;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        th, td {
-            border: 1px solid #444;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #2f3640;
-            color: #fd79a8;
-            font-weight: bold;
-        }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.85rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 8px 10px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
 
         /* Вмъкнат код в текста */
-        code {
-            background: #1e1e24;
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #fd79a8;
-            font-family: Consolas, monospace;
-            border: 1px solid #444;
-        }
-
-        .block-code {
-            display: block;
-            background: #0c0c0c;
-            padding: 10px;
-            margin: 10px 0;
-            border-left: 4px solid #00cec9;
-            color: #e0e0e0;
-            font-family: Consolas, monospace;
-            font-size: 0.85rem;
-            white-space: pre-wrap;
-        }
-
-        /* ТАБОВЕ ЗА ПРИМЕРИ */
-        .tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 5px;
-            flex-shrink: 0;
-            justify-content: center;
-        }
-
-        .tab-btn {
-            background: #353b48;
-            border: 1px solid #555;
-            color: #b2bec3;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: 0.3s;
-            font-size: 0.85rem;
-            font-weight: bold;
-        }
-
-        .tab-btn.active {
-            background: #00cec9;
-            color: #1e1e24;
-            border-color: #00cec9;
-            box-shadow: 0 0 8px rgba(0, 206, 201, 0.5);
-        }
-
-        .tab-btn:hover:not(.active) {
-            background: #4a5463;
-        }
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 10px 12px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; }
 
         /* Специален Раздел ВИЗУАЛИЗАЦИИ */
-        .viz-header {
-            background: linear-gradient(90deg, #e84393, #fd79a8);
-            color: #fff;
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
-            flex-shrink: 0;
-        }
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
 
-        /* Визуална Зона */
-        .visualization-workspace {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            flex: 1;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-        
-        .machine-panel {
-            background: #2b2b36;
-            border: 2px dashed #555;
-            border-radius: 12px;
-            padding: 60px 15px 15px 15px; /* Фикс за Toast-а */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            flex-shrink: 0;
-            min-height: 80px;
-        }
+        /* ТАБОВЕ ЗА ПРИМЕРИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 22px 4px 22px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.8rem; font-weight: bold; font-family: 'Segoe UI', sans-serif; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Фиксирана и компактна горна част за RAM */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 24px 12px 10px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; flex-shrink: 0; margin: 4px 22px 0 22px; }
         
         /* Допълнителни променливи */
-        .vars-row {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 0;
-            background: #1e272e;
-            padding: 10px 15px;
-            border-radius: 8px;
-            border-left: 3px solid #00cec9;
-            width: 100%;
-            justify-content: space-around;
-        }
-
-        .var-item {
-            font-family: Consolas, monospace;
-            font-size: 0.95rem;
-            color: #dcdde1;
-        }
-        .var-val {
-            color: #00cec9;
-            font-weight: bold;
-        }
+        .vars-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 0; background: #1e272e; padding: 6px 12px; border-radius: 6px; border-left: 3px solid #00cec9; width: 100%; box-sizing: border-box; justify-content: space-around; min-height: 34px; align-items: center; }
+        .var-item { font-family: Consolas, monospace; font-size: 0.84rem; color: #dcdde1; }
+        .var-val { color: #00cec9; font-weight: bold; }
 
         /* Validation Toast */
-        .validation-toast {
-            position: absolute;
-            top: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #2d3436;
-            border: 2px solid #fd79a8;
-            color: #fd79a8;
-            padding: 6px 15px;
-            border-radius: 20px;
-            font-family: Consolas, monospace;
-            font-size: 0.85rem;
-            font-weight: bold;
-            opacity: 0;
-            transition: all 0.3s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
-            z-index: 10;
-        }
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.78rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
 
-        .validation-toast.show {
-            opacity: 1;
-            top: 15px;
-        }
+        /* Работна зона за код и конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; padding: 10px 22px; }
 
-        /* Конзола */
-        .console-box {
-            background-color: #000;
-            border: 1px solid #333;
-            border-top: 25px solid #2d3436;
-            border-radius: 8px;
-            padding: 15px;
-            font-family: Consolas, 'Courier New', monospace;
-            font-size: 13px;
-            position: relative;
-            box-shadow: 0 8px 15px rgba(0,0,0,0.5);
-            height: 120px;
-            overflow-y: auto;
-            flex-shrink: 0;
-            overflow-x: auto;
-        }
+        /* Зона за код - Максимално висока */
+        .code-container { background-color: #282c34; color: #abb2bf; padding: 10px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12.4px; line-height: 1.35; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); flex: 1; border: 1px solid #444; min-height: 265px; }
+        .code-line { padding: 2px 8px; margin: 0.5px 0; border-radius: 4px; transition: background-color 0.25s; white-space: pre; border-left: 3px solid transparent; }
+        .active-line { background-color: #3e4451; border-left: 3px solid #fd79a8; color: #ffffff; font-weight: bold; }
 
-        .console-box::before {
-            content: "C:\\Windows\\System32\\cmd.exe";
-            position: absolute;
-            top: -20px;
-            left: 10px;
-            color: #b2bec3;
-            font-size: 11px;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        .console-output {
-            color: #ecf0f1;
-            white-space: pre-wrap;
-            line-height: 1.5;
-        }
-
-        /* Зона за код */
-        .code-container {
-            background-color: #282c34;
-            color: #abb2bf;
-            padding: 12px;
-            border-radius: 8px;
-            font-family: Consolas, monospace;
-            font-size: 12px;
-            overflow-y: auto;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-            flex: 1;
-            border: 1px solid #444;
-            min-height: 220px;
-            flex-shrink: 0;
-        }
-
-        .code-line {
-            padding: 2px 8px;
-            margin: 1px 0;
-            border-radius: 4px;
-            transition: background-color 0.3s;
-            white-space: pre;
-            border-left: 3px solid transparent;
-        }
-
-        .active-line {
-            background-color: #3e4451;
-            border-left: 3px solid #fd79a8;
-            color: #ffffff;
-            font-weight: bold;
-        }
+        /* Конзола - Компактна */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 20px solid #2d3436; border-radius: 8px; padding: 8px 12px; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; position: relative; box-shadow: 0 6px 12px rgba(0,0,0,0.5); height: 78px; flex-shrink: 0; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -17px; left: 10px; color: #b2bec3; font-size: 10.5px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.4; }
 
         /* КОНТРОЛИ */
-        .controls {
-            position: absolute;
-            bottom: 25px;
-            left: 25px;
-            right: 25px;
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            align-items: center;
-            background: #2b2b36;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #444;
-            z-index: 100;
-        }
-
-        button.nav-btn {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 6px;
-            background: linear-gradient(180deg, #fd79a8, #e84393);
-            color: white;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            text-transform: uppercase;
-        }
-
-        button.nav-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5);
-        }
-
-        button.nav-btn:disabled {
-            background: #555;
-            color: #888;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-        }
-
-        .step-indicator {
-            color: #fd79a8;
-            font-weight: bold;
-            font-family: Consolas, monospace;
-            font-size: 0.95rem;
-            width: 140px;
-            text-align: center;
-        }
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
     </style>
 </head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
 <body>
 
-    <div class="panel left-panel">
-        <a href="../index.html" class="back-to-home">← Назад към Модулите</a>
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
         
         <h1>Статични методи</h1>
-        <h2>Въведение</h2>
+        <h2>Модификатор static при методи и класове</h2>
         
-        <!--[cite: 10]-->
-        <h3>Защо да се използва статичен метод?</h3>
-        <p>Често се налага създаването на помощни методи, например за намиране на списък с делителите на число, проверка дали число е просто, намиране на НОД и т.н.</p>
-        <p>Ако групираме тези математически функции в клас <code>MathHelper</code>, за да ги използваме, ще трябва първо да създадем обект от този клас. Но тези методи <strong>не зависят от състоянието на конкретен обект</strong> и не използват данните от неговите полета – те работят само с подадените им параметри. Следователно създаването на обект е излишно!</p>
+        <h3>1. Защо са ни нужни статични методи?</h3>
+        <p>Често се налага да напишем помощни алгоритми – например проверка дали число е просто, намиране на най-голям общ делител (НОД), преобразуване на мерни единици или валидиране на текст.</p>
+        <p>Ако групираме такива функции в клас <code>MathHelper</code> като обикновени методи, ще трябва всеки път първо да заделяме памет за обект (<code>new MathHelper()</code>), за да ги извикаме. Но тези методи <strong>не зависят от конкретен обект</strong> и не ползват негови полета – резултатът им зависи единствено от подадените параметри. Създаването на обект е напълно излишно!</p>
 
         <div class="info-box">
-            <strong>Решението:</strong> Определяме тези методи като независими от обектите. Така те ще се извикват <strong>директно чрез класа</strong>. Метод от този вид се нарича <strong>статичен (static)</strong>.
+            <strong>Решението:</strong> Декларираме метода с ключовата дума <code>static</code>. Така методът принадлежи на <strong>самия клас</strong>, а не на отделна негова инстанция (обект), и се извиква директно чрез името на класа.
         </div>
 
-        <h3>Деклариране на статичен метод</h3>
-        <p>Статичен метод е всеки метод, в чиято декларация се използва модификаторът <code>static</code>. Те принадлежат на <strong>самия клас</strong>, а не на конкретен негов обект.</p>
-        <div class="block-code">[достъп] static тип име() { … }
-
-class MathHelper {
-    public static bool IsPrime(int m) { ... }
-}</div>
-
-        <h3>Извикване на статичен метод</h3>
-        <ul>
-            <li><strong>От външен клас:</strong> <code>MathHelper.IsPrime(203);</code></li>
-            <li><strong>От същия клас:</strong> <code>MathHelper.IsPrime(203);</code> (или само <code>IsPrime(203);</code>, но първият запис се препоръчва за по-голяма яснота).</li>
-        </ul>
-        <div class="alert-box">
-            <strong>Внимание!</strong> Не е разрешен достъп до статичен метод чрез <strong>обект</strong> на класа!
-        </div>
-
-        <h3>Особености на достъпа</h3>
+        <h3>2. Сравнение: Обикновен срещу Статичен метод</h3>
         <table>
-            <tr><th>Достъп от</th><th>Към (в същия или друг клас)</th><th>Възможност</th></tr>
+            <tr><th>Характеристика</th><th>Нестатичен (обектен) метод</th><th>Статичен (<code>static</code>) метод</th></tr>
+            <tr><td>На кого принадлежи?</td><td>На конкретен обект от класа</td><td>На самия клас като цяло</td></tr>
+            <tr><td>Нужен ли е обект (<code>new</code>)?</td><td><strong>Да</strong>, задължително</td><td><strong>Не</strong>, извиква се без обект</td></tr>
+            <tr><td>Начин на извикване</td><td><code>обект.Метод(...)</code></td><td><code>ИмеНаКлас.Метод(...)</code></td></tr>
+            <tr><td>Достъп до полета на обект</td><td>Има директен достъп (и указател <code>this</code>)</td><td><strong>Няма</strong> директен достъп (няма <code>this</code>)</td></tr>
+        </table>
+
+        <h3>3. Деклариране и извикване</h3>
+        <p>Модификаторът <code>static</code> се поставя преди типа на връщания резултат (след модификатора за достъп):</p>
+        <div class="block-code">[модификатор_достъп] static [тип_резултат] ИмеНаМетод([параметри])
+{
+    // тяло на метода
+}</div>
+        <ul>
+            <li><strong>От друг (външен) клас:</strong> Задължително чрез името на класа – <code>MathHelper.IsPrime(203);</code></li>
+            <li><strong>От същия клас:</strong> Може и кратко <code>IsPrime(203);</code>, но пълният запис <code>MathHelper.IsPrime(203);</code> прави кода по-ясен.</li>
+        </ul>
+
+        <div class="alert-box">
+            <strong>⚠️ Важни забрани при статични методи:</strong>
+            <ul>
+                <li><strong>Забранено е извикване през обект:</strong> Ако <code>obj</code> е обект от класа, записът <code>obj.IsPrime(7);</code> води до компилационна грешка!</li>
+                <li><strong>Забранено е използването на <code>this</code>:</strong> Тъй като статичният метод не се изпълнява върху конкретен обект, в неговото тяло не съществува ключовата дума <code>this</code> и не могат директно да се четат или променят нестатични полета и свойства на класа.</li>
+            </ul>
+        </div>
+
+        <h3>4. Правила за достъп между методи</h3>
+        <table>
+            <tr><th>Извикване ОТ</th><th>Извикване КЪМ</th><th>Правило</th></tr>
             <tr>
                 <td>Нестатичен метод</td>
                 <td>Статичен метод</td>
-                <td>Има <strong>директен достъп</strong> чрез името на класа: <code>MathHelper.IsPrime(...)</code></td>
+                <td><strong>Директен достъп</strong> чрез името на класа: <code>MathHelper.IsPrime(x)</code></td>
             </tr>
             <tr>
                 <td>Статичен метод</td>
                 <td>Статичен метод</td>
-                <td>Има <strong>директен достъп</strong> чрез името на класа.</td>
+                <td><strong>Директен достъп</strong> чрез името на класа (или директно по име в същия клас).</td>
             </tr>
             <tr>
                 <td>Статичен метод</td>
                 <td>Нестатичен метод</td>
-                <td>Непряк достъп – необходимо е <strong>създаване на обект</strong> от класа и достъп чрез него!</td>
+                <td><strong>Непряк достъп</strong> – първо трябва да се създаде обект с <code>new</code> и методът да се извика чрез този обект!</td>
             </tr>
         </table>
-        <!--[cite: 10]-->
+
+        <div class="info-box">
+            <strong>Защо методът <code>Main()</code> винаги е <code>static</code>?</strong><br>
+            Когато стартираме C# програма, средата за изпълнение (.NET) търси началната точка на приложението. В този първи миг в паметта все още не е създаден нито един обект! Тъй като <code>Main()</code> е обявен като <code>static</code>, операционната система и .NET могат да го стартират веднага чрез класа <code>Program</code>, без да създават инстанция.
+        </div>
+
+        <h3>5. Статични класове (static class)</h3>
+        <p>Ако един помощен клас съдържа <em>само</em> статични методи (например библиотека с формули или валидации), можем да обявим и самия клас като <code>static class MathHelper</code>. Тогава компилаторът гарантира, че в класа няма случайни обектни членове и изобщо не позволява създаване на обекти с <code>new MathHelper()</code>.</p>
+
+        <div class="accent-box">
+            <h3>💡 Статични методи в .NET, които вече познавате!</h3>
+            <p>Още от първия си урок по C# вие използвате десетки вградени статични методи от стандартната библиотека, без да създавате обекти за тях:</p>
+            <ul>
+                <li><code>Console.WriteLine(...)</code> и <code>Console.ReadLine()</code> – статични методи на статичния клас <code>Console</code>.</li>
+                <li><code>int.Parse(...)</code> и <code>double.Parse(...)</code> – статични методи за преобразуване на текст в число.</li>
+                <li><code>Math.Abs(x)</code>, <code>Math.Sqrt(x)</code>, <code>Math.Pow(a, b)</code>, <code>Math.Max(a, b)</code> – от статичния клас <code>Math</code>.</li>
+                <li><code>Char.IsDigit(c)</code>, <code>Char.IsLetter(c)</code>, <code>Char.ToUpper(c)</code> – от структурата <code>Char</code>.</li>
+                <li><code>Array.Sort(arr)</code>, <code>Array.Reverse(arr)</code> и <code>string.Join(", ", list)</code>.</li>
+            </ul>
+        </div>
 
     </div>
+
+    <!-- Интерактивен разделител -->
+    <div class="resizer" id="dragMe"></div>
 
     <div class="panel right-panel">
         
@@ -473,25 +195,24 @@ class MathHelper {
         </div>
 
         <div class="tabs" id="taskTabs">
-            <!-- Бутоните се генерират динамично от JS -->
+            <!-- Табовете се генерират динамично от JS -->
         </div>
 
-        <div class="visualization-workspace">
-            
-            <div class="machine-panel">
-                <div class="validation-toast" id="valToast">Execution...</div>
+        <!-- Фиксиран и компактен RAM панел -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
 
-                <div class="vars-row" id="varsRow">
-                    <!-- Променливите се генерират динамично -->
-                </div>
+            <div class="vars-row" id="varsRow">
+                <!-- Променливите се генерират динамично -->
             </div>
+        </div>
 
-            <!-- Код -->
+        <!-- Работна зона за код и конзола -->
+        <div class="viz-content-wrapper">
             <div class="code-container" id="codeContainer">
                 <!-- Кодът се генерира динамично -->
             </div>
 
-            <!-- Конзола -->
             <div class="console-box">
                 <div class="console-output" id="consoleOutput"></div>
             </div>
@@ -499,69 +220,161 @@ class MathHelper {
 
         <!-- Котвата на дъното -->
         <div class="controls">
-            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
             <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
-            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
         </div>
 
     </div>
 
     <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // Примери в отделни табове
         const tasksData = {
             1: {
-                title: "MathHelper Demo",
-                code: `class MathHelper {
+                title: '1. MathHelper',
+                code: `using System;
+
+static class MathHelper {
     public static bool IsPrime(int m) {
         if (m <= 1) return false;
-        for (int i = 2; i < m; i++) {
+        for (int i = 2; i * i <= m; i++) {
             if (m % i == 0) return false;
         }
         return true;
     }
-    
-    public static bool IsEven(int n) {
-        return n % 2 == 0;
+
+    public static int Gcd(int a, int b) {
+        while (b != 0) {
+            int rem = a % b;
+            a = b;
+            b = rem;
+        }
+        return a;
     }
 }
 
 class Program {
     static void Main() {
-        bool res1 = MathHelper.IsPrime(7);
-        Console.WriteLine($"7 е просто: {res1}");
-        
-        bool res2 = MathHelper.IsEven(4);
-        Console.WriteLine($"4 е четно: {res2}");
-        
-        // MathHelper obj = new MathHelper(); 
-        // obj.IsEven(4); // ГРЕШКА! Не може през обект.
+        bool p = MathHelper.IsPrime(7);
+        Console.WriteLine($"7 е просто: {p}");
+
+        int d = MathHelper.Gcd(24, 18);
+        Console.WriteLine($"НОД(24, 18) = {d}");
     }
 }`,
-                vars: [{id: 'dRes1', name: 'res1'}, {id: 'dRes2', name: 'res2'}],
+                vars: [{id: 'dM', name: 'параметър'}, {id: 'dP', name: 'p'}, {id: 'dD', name: 'd'}],
                 steps: [
-                    { lines: [16], state: {dRes1: "---", dRes2: "---"}, toast: "Старт на програмата", con: "" },
-                    { lines: [17], state: {dRes1: "---", dRes2: "---"}, toast: "Извикваме статичния метод IsPrime() ДИРЕКТНО чрез класа!", con: "" },
-                    { lines: [2], state: {dRes1: "---", dRes2: "---"}, toast: "Влизаме в метода. m = 7", con: "" },
-                    { lines: [4, 5], state: {dRes1: "---", dRes2: "---"}, toast: "Цикълът проверява за делители", con: "" },
-                    { lines: [7], state: {dRes1: "---", dRes2: "---"}, toast: "Няма делители. Връща true.", con: "" },
-                    { lines: [17], state: {dRes1: "True", dRes2: "---"}, toast: "Резултатът е записан", con: "" },
-                    { lines: [18], state: {dRes1: "True", dRes2: "---"}, toast: "Отпечатване в конзолата", con: "7 е просто: True\n" },
-                    
-                    { lines: [20], state: {dRes1: "True", dRes2: "---"}, toast: "Извикваме статичния метод IsEven() ДИРЕКТНО чрез класа!", con: "7 е просто: True\n" },
-                    { lines: [10, 11], state: {dRes1: "True", dRes2: "---"}, toast: "Проверява дали 4 % 2 == 0. Връща true.", con: "7 е просто: True\n" },
-                    { lines: [20], state: {dRes1: "True", dRes2: "True"}, toast: "Резултатът е записан", con: "7 е просто: True\n" },
-                    { lines: [21], state: {dRes1: "True", dRes2: "True"}, toast: "Отпечатване в конзолата", con: "7 е просто: True\n4 е четно: True\n" },
-                    { lines: [24], state: {dRes1: "True", dRes2: "True"}, toast: "КРАЙ: Извикване през обект води до грешка при компилация!", con: "7 е просто: True\n4 е четно: True\n" }
+                    { lines: [22], state: {dM: '---', dP: '---', dD: '---'}, toast: 'Старт на static void Main() (без обект!)', con: '' },
+                    { lines: [23], state: {dM: 'm = 7', dP: '---', dD: '---'}, toast: 'Извикване чрез класа: MathHelper.IsPrime(7)', con: '' },
+                    { lines: [3, 4, 5, 8], state: {dM: 'm = 7', dP: '---', dD: '---'}, toast: 'Няма делители до корен от 7 -> връща True', con: '' },
+                    { lines: [23, 24], state: {dM: '---', dP: 'True', dD: '---'}, toast: 'Записваме p = True и отпечатваме', con: '7 е просто: True\n' },
+                    { lines: [26], state: {dM: 'a=24, b=18', dP: 'True', dD: '---'}, toast: 'Извикване чрез класа: MathHelper.Gcd(24, 18)', con: '7 е просто: True\n' },
+                    { lines: [11, 12, 13, 14, 15], state: {dM: 'a=6, b=0', dP: 'True', dD: '---'}, toast: 'Алгоритъм на Евклид намира НОД = 6', con: '7 е просто: True\n' },
+                    { lines: [17, 26, 27], state: {dM: '---', dP: 'True', dD: '6'}, toast: 'КРАЙ: Връщаме 6 и отпечатваме резултата!', con: '7 е просто: True\nНОД(24, 18) = 6\n' }
+                ]
+            },
+            2: {
+                title: '2. Правила за достъп',
+                code: `using System;
+
+class Student {
+    private string name;
+    public Student(string n) { name = n; }
+
+    // Нестатичен метод (работи с полето name)
+    public void Greet() {
+        string line = Student.GetBorder(); // Директен достъп до static!
+        Console.WriteLine($"{line} Здравей, {name}! {line}");
+    }
+
+    // Статичен помощен метод (не ползва полета на обект)
+    public static string GetBorder() {
+        return "***";
+    }
+}
+
+class Program {
+    static void Main() {
+        // Student.Greet(); -> ГРЕШКА! Greet() не е static!
+        Student st = new Student("Ани");
+        st.Greet();
+    }
+}`,
+                vars: [{id: 'dObj', name: 'обект st'}, {id: 'dLine', name: 'line'}],
+                steps: [
+                    { lines: [19, 20], state: {dObj: 'няма', dLine: '---'}, toast: 'Main() е static -> няма директен достъп до Greet()', con: '' },
+                    { lines: [21, 4], state: {dObj: 'Student("Ани")', dLine: '---'}, toast: 'Създаваме обект st с new Student("Ани")', con: '' },
+                    { lines: [22, 7], state: {dObj: 'Student("Ани")', dLine: '---'}, toast: 'Извикваме нестатичния метод чрез обекта: st.Greet()', con: '' },
+                    { lines: [8, 13, 14], state: {dObj: 'Student("Ани")', dLine: '"***"'}, toast: 'Нестатичният Greet() вика директно Student.GetBorder()!', con: '' },
+                    { lines: [9], state: {dObj: 'Student("Ани")', dLine: '"***"'}, toast: 'КРАЙ: Отпечатваме поздрава с полето name на st!', con: '*** Здравей, Ани! ***\n' }
+                ]
+            },
+            3: {
+                title: '3. Вградени методи (.NET)',
+                code: `using System;
+
+class Program {
+    static void Main() {
+        int num = int.Parse("-16");
+        int pos = Math.Abs(num);
+        double root = Math.Sqrt(pos);
+
+        bool isDig = Char.IsDigit('9');
+        string text = string.Join(" -> ", new int[] { num, pos });
+
+        Console.WriteLine($"Корен: {root}, Цифра: {isDig}");
+        Console.WriteLine($"Път: {text}");
+    }
+}`,
+                vars: [{id: 'dNum', name: 'num'}, {id: 'dPos', name: 'pos'}, {id: 'dRoot', name: 'root'}, {id: 'dDig', name: 'isDig'}],
+                steps: [
+                    { lines: [4], state: {dNum: '-16', dPos: '---', dRoot: '---', dDig: '---'}, toast: 'int.Parse() е статичен метод на типа int', con: '' },
+                    { lines: [5], state: {dNum: '-16', dPos: '16', dRoot: '---', dDig: '---'}, toast: 'Math.Abs(-16) връща абсолютната стойност 16', con: '' },
+                    { lines: [6], state: {dNum: '-16', dPos: '16', dRoot: '4', dDig: '---'}, toast: 'Math.Sqrt(16) изчислява квадратен корен 4', con: '' },
+                    { lines: [8], state: {dNum: '-16', dPos: '16', dRoot: '4', dDig: 'True'}, toast: 'Char.IsDigit(\'9\') проверява знака без обект -> True', con: '' },
+                    { lines: [9], state: {dNum: '-16', dPos: '16', dRoot: '4', dDig: 'True'}, toast: 'string.Join() е статичен метод на класа string', con: '' },
+                    { lines: [11, 12], state: {dNum: '-16', dPos: '16', dRoot: '4', dDig: 'True'}, toast: 'КРАЙ: Console.WriteLine() също е статичен метод!', con: 'Корен: 4, Цифра: True\nПът: -16 -> 16\n' }
                 ]
             }
         };
 
         let currentTaskId = 1;
         let currentStep = -1;
+        const totalTabs = Object.keys(tasksData).length;
 
         function initTabs() {
             const tabsContainer = document.getElementById('taskTabs');
-            for (let i = 1; i <= 1; i++) {
+            for (let i = 1; i <= totalTabs; i++) {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
                 btn.innerText = tasksData[i].title;
                 btn.onclick = () => loadTask(i, btn);
@@ -579,7 +392,6 @@ class Program {
                 btnElement.classList.add('active');
             }
 
-            // Render variables row dynamically
             const varsRow = document.getElementById('varsRow');
             varsRow.innerHTML = '';
             task.vars.forEach(v => {
@@ -589,7 +401,6 @@ class Program {
                 varsRow.appendChild(div);
             });
 
-            // Render code
             const codeCont = document.getElementById('codeContainer');
             codeCont.innerHTML = '';
             const lines = task.code.split('\n');
@@ -628,43 +439,42 @@ class Program {
                 });
                 
                 if (firstLine) {
-                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
 
-                // Update variables
                 for (let key in step.state) {
                     let el = document.getElementById(key);
                     if (el) el.innerText = step.state[key];
                 }
 
-                if (step.toast !== "") {
+                if (step.toast !== '') {
                     toast.innerText = step.toast;
                     toast.classList.add('show');
-                    if (step.toast.includes("КРАЙ") || step.toast.includes("True")) {
-                        toast.style.borderColor = "#00cec9";
-                        toast.style.color = "#00cec9";
-                    } else if (step.toast.includes("ГРЕШКА") || step.toast.includes("грешка")) {
-                        toast.style.borderColor = "#ff7675";
-                        toast.style.color = "#ff7675";
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('True')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('няма директен') || step.toast.includes('ГРЕШКА')) {
+                        toast.style.borderColor = '#f1c40f';
+                        toast.style.color = '#f1c40f';
                     } else {
-                        toast.style.borderColor = "#fd79a8";
-                        toast.style.color = "#fd79a8";
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
                     }
                 } else {
                     toast.classList.remove('show');
                 }
 
-                conOut.innerHTML = step.con;
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
                 document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
             } else {
                 toast.classList.remove('show');
-                conOut.innerHTML = "";
+                conOut.innerText = '';
                 document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
                 
-                // Reset vars
                 task.vars.forEach(v => {
                     let el = document.getElementById(v.id);
-                    if (el) el.innerText = "---";
+                    if (el) el.innerText = '---';
                 });
             }
 
@@ -687,10 +497,10 @@ class Program {
             } 
         }
 
-        window.onload = () => {
+        window.addEventListener('DOMContentLoaded', () => {
             initTabs();
             loadTask(1);
-        };
+        });
     </script>
 </body>
 </html>
