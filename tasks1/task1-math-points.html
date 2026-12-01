@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Точки в равнината - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 70px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 24px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Атрактивни карти за статичните методи */
+        .method-cards { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+        .method-card { background: #353b48; border: 1px solid #485060; border-left: 4px solid #00cec9; border-radius: 8px; padding: 11px 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); transition: transform 0.2s ease; }
+        .method-card:hover { transform: translateX(3px); border-left-color: #fd79a8; }
+        .method-sig { font-family: Consolas, monospace; font-size: 0.9rem; font-weight: bold; color: #fd79a8; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .method-badge { font-family: 'Segoe UI', sans-serif; font-size: 0.7rem; background: rgba(0, 206, 201, 0.16); color: #00cec9; border: 1px solid rgba(0, 206, 201, 0.4); padding: 2px 8px; border-radius: 12px; letter-spacing: 0.5px; }
+        .method-desc { font-size: 0.91rem; color: #dcdde1; margin: 0; line-height: 1.48; }
+
+        /* Информационни кутии */
+        .info-box { background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9)); border: 1px solid rgba(241, 196, 15, 0.35); border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        /* Вмъкнат код в текста */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 12px 14px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.84rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); line-height: 1.45; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 6px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 10px 20px 0 20px; }
+
+        /* ТАБОВЕ ЗА ПРИМЕРИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 20px 2px 20px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 4px 12px; border-radius: 5px; cursor: pointer; transition: 0.2s; font-size: 0.78rem; font-weight: bold; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Свръхкомпактна и застопорена горна част за RAM (максимално място за кода) */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 9px; padding: 20px 10px 7px 10px; display: flex; flex-direction: column; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 20px 0 20px; }
+
+        .ram-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; width: 100%; }
+        
+        /* Компактни точки A, B, C */
+        .points-container { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .point-box { background: #1e272e; border: 1.5px solid #fd79a8; border-radius: 6px; padding: 4px 9px; font-family: Consolas, monospace; font-size: 0.8rem; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: all 0.25s; }
+        .point-box span { color: #00cec9; font-weight: normal; font-size: 0.78rem; }
+        .point-box.active { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.7); }
+        .point-box.active span { color: #1e1e24; font-weight: bold; }
+
+        /* Компактни променливи за страните и типа */
+        .vars-row { display: flex; gap: 10px; background: #1e272e; padding: 4px 10px; border-radius: 6px; border-left: 3px solid #00cec9; align-items: center; flex-wrap: wrap; flex: 1; justify-content: space-around; min-width: 240px; }
+        .var-item { font-family: Consolas, monospace; font-size: 0.78rem; color: #dcdde1; white-space: nowrap; }
+        .var-val { color: #00cec9; font-weight: bold; }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 1px 11px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.74rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 10px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 2px; }
+
+        /* Работна зона за код и конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; padding: 8px 20px; }
+
+        /* Зона за код - МАКСИМАЛНО РАЗШИРЕНА */
+        .code-container { background-color: #282c34; color: #abb2bf; padding: 8px 10px; border-radius: 8px; font-family: Consolas, monospace; font-size: 11.7px; line-height: 1.26; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); flex: 1; border: 1px solid #444; min-height: 300px; }
+        .code-line { padding: 1.2px 8px; margin: 0.5px 0; border-radius: 4px; transition: background-color 0.22s; white-space: pre; border-left: 3px solid transparent; }
+        .active-line { background-color: #3e4451; border-left: 3px solid #fd79a8; color: #ffffff; font-weight: bold; }
+
+        /* Конзола - Свита и компактна */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 19px solid #2d3436; border-radius: 8px; padding: 6px 12px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; position: relative; box-shadow: 0 6px 12px rgba(0,0,0,0.5); height: 72px; flex-shrink: 0; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -16px; left: 10px; color: #b2bec3; font-size: 10px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.38; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 12px; left: 20px; right: 20px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 6px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.88rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>📐 Задача 1: Точки в равнината</h1>
+        <h2>Статични методи</h2>
+        
+        <p>Да се декларира клас <code>MathPoints2D</code>, който предоставя геометрични пресмятания за точки в равнината без създаване на обекти и съдържа следните <strong>публични статични методи</strong>:</p>
+
+        <div class="method-cards">
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>1. double DistanceToTheCenter(double x, double y)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <p class="method-desc">Пресмята и връща разстоянието от точка <strong>A(x; y)</strong> до координатното начало <strong>O(0; 0)</strong>, закръглено до 3-ия знак след десетичния разделител.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>2. double DistanceBetween(double xA, double yA, double xB, double yB)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <p class="method-desc">Пресмята и връща разстоянието между две точки <strong>A</strong> и <strong>B</strong>, закръглено до 3-ия знак след десетичния разделител.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>3. string TriangleType(double xA, double yA, double xB, double yB, double xC, double yC)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <p class="method-desc">Определя и връща вида (според страните) на триъгълник с върхове A, B и C: <code>"равностранен"</code>, <code>"равнобедрен"</code>, <code>"разностранен"</code> или <code>"не съществува"</code>.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>4. double TrianglePerimeter(double xA, double yA, double xB, double yB, double xC, double yC)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <p class="method-desc">Пресмята и връща обиколката на триъгълника (закръглена до 3-ия знак) или <code>0</code>, ако такъв триъгълник не съществува.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>5. double TriangleArea(double xA, double yA, double xB, double yB, double xC, double yC)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <p class="method-desc">Пресмята и връща лицето на триъгълника по Хероновата формула (закръглено до 3-ия знак) или <code>0</code>, ако триъгълникът не съществува.</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Геометрични формули и преизползване на код:</strong>
+            <ul>
+                <li><strong>Разстояние до O(0; 0):</strong> Не дублирайте формулата – просто извикайте другия статичен метод <code>DistanceBetween(0, 0, x, y)</code>!</li>
+                <li><strong>Съществуване на триъгълник:</strong> Три точки образуват триъгълник само ако никоя страна не е <code>0</code> и всяка страна е строго по-малка от сбора на другите две (при <code>a == b + c</code> точките лежат на една права).</li>
+                <li><strong>Херонова формула:</strong> При полупериметър <code>p = (a + b + c) / 2</code> лицето е <code>Math.Sqrt(p * (p - a) * (p - b) * (p - c))</code>.</li>
+            </ul>
+        </div>
+
+        <h3>Главна програма (Main)</h3>
+        <p>Като се използва класът <code>MathPoints2D</code>, да се напише програма (<code>Main</code>), която въвежда координатите на три точки <strong>A</strong>, <strong>B</strong> и <strong>C</strong>, извежда дължините на всички отсечки (<code>OA</code>, <code>OB</code>, <code>OC</code>, <code>AB</code>, <code>AC</code>, <code>BC</code>) и отпечатва типа, обиколката и лицето на триъгълника.</p>
+
+        <h3>Пример за вход и изход:</h3>
+        <div class="block-code">Въведете координати за точка А
+x = 2
+y = 3
+Въведете координати за точка В
+x = 5
+y = -1
+Въведете координати за точка С
+x = -1.5
+y = -2
+Дължини на отсечки: OA=3.606 OB=5.099 OC=2.5 AB=5 AC=6.103 BC=6.576
+Тип на триъгълник АВС: разностранен
+Обиколка на триъгълник АВС: 17.679
+Лице на триъгълник АВС: 14.499</div>
+
+    </div>
+
+    <!-- Интерактивен разделител -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: MathPoints2D ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните се генерират динамично от JS -->
+        </div>
+
+        <!-- Компактен и застопорен RAM панел на 1 ред -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="ram-strip">
+                <div class="points-container" id="pointsView">
+                    <!-- Точките A, B, C се генерират тук -->
+                </div>
+
+                <div class="vars-row" id="varsRow">
+                    <div class="var-item">AB = <span class="var-val" id="vAB">---</span></div>
+                    <div class="var-item">AC = <span class="var-val" id="vAC">---</span></div>
+                    <div class="var-item">BC = <span class="var-val" id="vBC">---</span></div>
+                    <div class="var-item">Тип: <span class="var-val" id="vType" style="color:#fd79a8;">---</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Работна зона с максимално разширен код и компактна конзола -->
+        <div class="viz-content-wrapper">
+            <div class="code-container" id="codeContainer">
+                <!-- Кодът се генерира динамично -->
+            </div>
+
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Контроли на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        const baseClassCode = `static class MathPoints2D {
+    public static double DistanceToTheCenter(double x, double y) => DistanceBetween(0, 0, x, y);
+
+    public static double DistanceBetween(double xA, double yA, double xB, double yB) {
+        double d = Math.Sqrt(Math.Pow(xA - xB, 2) + Math.Pow(yA - yB, 2));
+        return Math.Round(d, 3);
+    }
+    public static string TriangleType(double xA, double yA, double xB, double yB, double xC, double yC) {
+        double ab = DistanceBetween(xA, yA, xB, yB);
+        double ac = DistanceBetween(xA, yA, xC, yC);
+        double bc = DistanceBetween(xC, yC, xB, yB);
+        if (ab == 0 || ac == 0 || bc == 0 ||
+            Math.Abs(ab - (ac + bc)) < 0.01 || Math.Abs(ac - (ab + bc)) < 0.01 || Math.Abs(bc - (ab + ac)) < 0.01)
+            return "не съществува";
+        if (ab == ac && ab == bc) return "равностранен";
+        if (ab == ac || ab == bc || ac == bc) return "равнобедрен";
+        return "разностранен";
+    }
+    public static double TrianglePerimeter(double xA, double yA, double xB, double yB, double xC, double yC) {
+        if (TriangleType(xA, yA, xB, yB, xC, yC) == "не съществува") return 0;
+        double sum = DistanceBetween(xA, yA, xB, yB) + DistanceBetween(xA, yA, xC, yC) + DistanceBetween(xC, yC, xB, yB);
+        return Math.Round(sum, 3);
+    }
+    public static double TriangleArea(double xA, double yA, double xB, double yB, double xC, double yC) {
+        if (TriangleType(xA, yA, xB, yB, xC, yC) == "не съществува") return 0;
+        double ab = DistanceBetween(xA, yA, xB, yB);
+        double ac = DistanceBetween(xA, yA, xC, yC);
+        double bc = DistanceBetween(xC, yC, xB, yB);
+        double p = (ab + ac + bc) / 2;
+        return Math.Round(Math.Sqrt(p * (p - ab) * (p - ac) * (p - bc)), 3);
+    }
+}`;
+
+        // База данни за 3-те тестови примера с точни индекси на редовете
+        const tasksData = {
+            1: {
+                title: 'Тест 1: Разностранен',
+                code: baseClassCode + `\nclass Program {
+    static void Main() {
+        double xA = 2, yA = 3, xB = 5, yB = -1, xC = -1.5, yC = -2;
+        Console.WriteLine($"OA={MathPoints2D.DistanceToTheCenter(xA, yA)} OB={MathPoints2D.DistanceToTheCenter(xB, yB)} OC={MathPoints2D.DistanceToTheCenter(xC, yC)}");
+        Console.WriteLine($"Тип на триъгълник АВС: {MathPoints2D.TriangleType(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Обиколка на триъгълник АВС: {MathPoints2D.TrianglePerimeter(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Лице на триъгълник АВС: {MathPoints2D.TriangleArea(xA, yA, xB, yB, xC, yC)}");
+    }
+}`,
+                initPoints: [{name: 'A', coords: '-, -'}, {name: 'B', coords: '-, -'}, {name: 'C', coords: '-, -'}],
+                steps: [
+                    { lines: [33], pts: [{name: 'A', coords: '-, -'}, {name: 'B', coords: '-, -'}, {name: 'C', coords: '-, -'}], actPt: [], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'Старт на static void Main()', con: '' },
+                    { lines: [34], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [0, 1, 2], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'Въведени са координатите на A(2; 3), B(5; -1) и C(-1.5; -2)', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\n' },
+                    { lines: [35, 1, 3, 4, 5], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [0], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'DistanceToTheCenter() преизползва DistanceBetween(0, 0, x, y)', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\nOA=3.606 OB=5.099 OC=2.5\n' },
+                    { lines: [36, 7, 8, 9, 10], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [], state: {vAB: '5', vAC: '6.103', vBC: '6.576', vType: '---'}, toast: 'TriangleType() изчислява трите страни чрез DistanceBetween()', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\nOA=3.606 OB=5.099 OC=2.5\n' },
+                    { lines: [11, 14, 15, 16], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [], state: {vAB: '5', vAC: '6.103', vBC: '6.576', vType: 'разностранен'}, toast: 'Всички страни са различни -> връща "разностранен"', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\nOA=3.606 OB=5.099 OC=2.5\nТип на триъгълник АВС: разностранен\n' },
+                    { lines: [37, 18, 20, 21], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [], state: {vAB: '5', vAC: '6.103', vBC: '6.576', vType: 'разностранен'}, toast: 'TrianglePerimeter(): 5 + 6.103 + 6.576 = 17.679', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\nOA=3.606 OB=5.099 OC=2.5\nТип на триъгълник АВС: разностранен\nОбиколка на триъгълник АВС: 17.679\n' },
+                    { lines: [38, 23, 28, 29], pts: [{name: 'A', coords: '2, 3'}, {name: 'B', coords: '5, -1'}, {name: 'C', coords: '-1.5, -2'}], actPt: [], state: {vAB: '5', vAC: '6.103', vBC: '6.576', vType: 'разностранен'}, toast: 'КРАЙ: TriangleArea() пресмята лицето по Хероновата формула!', con: 'A(2; 3), B(5; -1), C(-1.5; -2)\nOA=3.606 OB=5.099 OC=2.5\nТип на триъгълник АВС: разностранен\nОбиколка на триъгълник АВС: 17.679\nЛице на триъгълник АВС: 14.499\n' }
+                ]
+            },
+            2: {
+                title: 'Тест 2: Триъгълник 3-4-5',
+                code: baseClassCode + `\nclass Program {
+    static void Main() {
+        double xA = -1, yA = 2, xB = 2, yB = 2, xC = -1, yC = -2;
+        Console.WriteLine($"OA={MathPoints2D.DistanceToTheCenter(xA, yA)} OB={MathPoints2D.DistanceToTheCenter(xB, yB)} OC={MathPoints2D.DistanceToTheCenter(xC, yC)}");
+        Console.WriteLine($"Тип на триъгълник АВС: {MathPoints2D.TriangleType(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Обиколка на триъгълник АВС: {MathPoints2D.TrianglePerimeter(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Лице на триъгълник АВС: {MathPoints2D.TriangleArea(xA, yA, xB, yB, xC, yC)}");
+    }
+}`,
+                initPoints: [{name: 'A', coords: '-, -'}, {name: 'B', coords: '-, -'}, {name: 'C', coords: '-, -'}],
+                steps: [
+                    { lines: [33, 34], pts: [{name: 'A', coords: '-1, 2'}, {name: 'B', coords: '2, 2'}, {name: 'C', coords: '-1, -2'}], actPt: [0, 1, 2], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'Нов тест: A(-1; 2), B(2; 2), C(-1; -2)', con: 'A(-1; 2), B(2; 2), C(-1; -2)\n' },
+                    { lines: [35, 1], pts: [{name: 'A', coords: '-1, 2'}, {name: 'B', coords: '2, 2'}, {name: 'C', coords: '-1, -2'}], actPt: [], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'Извикване на статичния метод DistanceToTheCenter()', con: 'A(-1; 2), B(2; 2), C(-1; -2)\nOA=2.236 OB=2.828 OC=2.236\n' },
+                    { lines: [36, 8, 9, 10, 16], pts: [{name: 'A', coords: '-1, 2'}, {name: 'B', coords: '2, 2'}, {name: 'C', coords: '-1, -2'}], actPt: [], state: {vAB: '3', vAC: '4', vBC: '5', vType: 'разностранен'}, toast: 'Египетски триъгълник със страни 3, 4 и 5 -> "разностранен"', con: 'A(-1; 2), B(2; 2), C(-1; -2)\nOA=2.236 OB=2.828 OC=2.236\nТип на триъгълник АВС: разностранен\n' },
+                    { lines: [37, 38, 20, 29], pts: [{name: 'A', coords: '-1, 2'}, {name: 'B', coords: '2, 2'}, {name: 'C', coords: '-1, -2'}], actPt: [], state: {vAB: '3', vAC: '4', vBC: '5', vType: 'разностранен'}, toast: 'КРАЙ: Точна обиколка 12 и лице 6!', con: 'A(-1; 2), B(2; 2), C(-1; -2)\nOA=2.236 OB=2.828 OC=2.236\nТип на триъгълник АВС: разностранен\nОбиколка на триъгълник АВС: 12\nЛице на триъгълник АВС: 6\n' }
+                ]
+            },
+            3: {
+                title: 'Тест 3: На една права',
+                code: baseClassCode + `\nclass Program {
+    static void Main() {
+        double xA = -2, yA = -2, xB = 6, yB = 6, xC = 1, yC = 1;
+        Console.WriteLine($"OA={MathPoints2D.DistanceToTheCenter(xA, yA)} OB={MathPoints2D.DistanceToTheCenter(xB, yB)} OC={MathPoints2D.DistanceToTheCenter(xC, yC)}");
+        Console.WriteLine($"Тип на триъгълник АВС: {MathPoints2D.TriangleType(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Обиколка на триъгълник АВС: {MathPoints2D.TrianglePerimeter(xA, yA, xB, yB, xC, yC)}");
+        Console.WriteLine($"Лице на триъгълник АВС: {MathPoints2D.TriangleArea(xA, yA, xB, yB, xC, yC)}");
+    }
+}`,
+                initPoints: [{name: 'A', coords: '-, -'}, {name: 'B', coords: '-, -'}, {name: 'C', coords: '-, -'}],
+                steps: [
+                    { lines: [33, 34], pts: [{name: 'A', coords: '-2, -2'}, {name: 'B', coords: '6, 6'}, {name: 'C', coords: '1, 1'}], actPt: [0, 1, 2], state: {vAB: '---', vAC: '---', vBC: '---', vType: '---'}, toast: 'Нов тест с колинеарни точки върху правата y = x', con: 'A(-2; -2), B(6; 6), C(1; 1)\n' },
+                    { lines: [36, 8, 9, 10], pts: [{name: 'A', coords: '-2, -2'}, {name: 'B', coords: '6, 6'}, {name: 'C', coords: '1, 1'}], actPt: [], state: {vAB: '11.314', vAC: '4.243', vBC: '7.071', vType: '---'}, toast: 'DistanceBetween(): 4.243 + 7.071 = 11.314 (равенство!)', con: 'A(-2; -2), B(6; 6), C(1; 1)\nOA=2.828 OB=8.485 OC=1.414\n' },
+                    { lines: [11, 12, 13], pts: [{name: 'A', coords: '-2, -2'}, {name: 'B', coords: '6, 6'}, {name: 'C', coords: '1, 1'}], actPt: [], state: {vAB: '11.314', vAC: '4.243', vBC: '7.071', vType: 'не съществува'}, toast: 'Точките лежат на една права -> "не съществува"!', con: 'A(-2; -2), B(6; 6), C(1; 1)\nOA=2.828 OB=8.485 OC=1.414\nТип на триъгълник АВС: не съществува\n' },
+                    { lines: [37, 38, 19, 24], pts: [{name: 'A', coords: '-2, -2'}, {name: 'B', coords: '6, 6'}, {name: 'C', coords: '1, 1'}], actPt: [], state: {vAB: '11.314', vAC: '4.243', vBC: '7.071', vType: 'не съществува'}, toast: 'КРАЙ: Обиколката и лицето връщат 0!', con: 'A(-2; -2), B(6; 6), C(1; 1)\nOA=2.828 OB=8.485 OC=1.414\nТип на триъгълник АВС: не съществува\nОбиколка на триъгълник АВС: 0\nЛице на триъгълник АВС: 0\n' }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderPoints(pts, activeIndices) {
+            const cont = document.getElementById('pointsView');
+            cont.innerHTML = '';
+            
+            pts.forEach((pt, idx) => {
+                const box = document.createElement('div');
+                box.className = `point-box ${activeIndices.includes(idx) ? 'active' : ''}`;
+                box.innerHTML = `${pt.name}<span>(${pt.coords})</span>`;
+                cont.appendChild(box);
+            });
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+            const task = tasksData[id];
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            renderPoints(task.initPoints, []);
+
+            document.getElementById('vAB').innerText = '---';
+            document.getElementById('vAC').innerText = '---';
+            document.getElementById('vBC').innerText = '---';
+            document.getElementById('vType').innerText = '---';
+
+            const codeCont = document.getElementById('codeContainer');
+            codeCont.innerHTML = '';
+            const lines = task.code.split('\n');
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = `line-${idx}`;
+                div.textContent = line;
+                codeCont.appendChild(div);
+            });
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line');
+            });
+            
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+                
+                let firstLine = null;
+                step.lines.forEach(lineNum => {
+                    let el = document.getElementById('line-' + lineNum);
+                    if (el) {
+                        el.classList.add('active-line');
+                        if (!firstLine) firstLine = el;
+                    }
+                });
+                
+                if (firstLine) {
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                for (let key in step.state) {
+                    let el = document.getElementById(key);
+                    if (el) el.innerText = step.state[key];
+                }
+
+                renderPoints(step.pts, step.actPt);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('преизползва')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('не съществува') || step.toast.includes('една права')) {
+                        toast.style.borderColor = '#ff7675';
+                        toast.style.color = '#ff7675';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+                renderPoints(task.initPoints, []);
+                
+                document.getElementById('vAB').innerText = '---';
+                document.getElementById('vAC').innerText = '---';
+                document.getElementById('vBC').innerText = '---';
+                document.getElementById('vType').innerText = '---';
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
