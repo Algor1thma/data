@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статични полета - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 76px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 25px; font-size: 1.15rem; }
+        h4 { color: #f1c40f; margin-top: 16px; margin-bottom: 6px; font-size: 0.98rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Информационни и предупредителни кутии */
+        .info-box { background: #353b48; border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        .alert-box { background: rgba(255, 118, 117, 0.1); border: 1px solid rgba(255, 118, 117, 0.4); border-left: 4px solid #ff7675; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+        .alert-box strong { color: #ff7675; }
+
+        .accent-box { background: linear-gradient(135deg, rgba(0, 206, 201, 0.12), rgba(253, 121, 168, 0.08)); border: 1px solid rgba(0, 206, 201, 0.45); border-left: 5px solid #00cec9; border-radius: 8px; padding: 16px 18px; margin-top: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .accent-box h3 { margin-top: 0; border-bottom-color: rgba(0, 206, 201, 0.3); }
+
+        /* Таблици */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.85rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 8px 10px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
+
+        /* Вмъкнат код в текста */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 10px 12px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
+
+        /* ТАБОВЕ ЗА ПРИМЕРИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 22px 4px 22px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.8rem; font-weight: bold; font-family: 'Segoe UI', sans-serif; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Фиксиран и компактен RAM панел */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 22px 12px 10px 12px; display: flex; flex-direction: column; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 22px 0 22px; }
+
+        /* Компактна двузонова визуализация на паметта */
+        .memory-layout { display: flex; gap: 10px; width: 100%; align-items: stretch; }
+        .memory-section { border-radius: 7px; padding: 7px 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+        .class-memory { background: rgba(0, 206, 201, 0.1); border: 1px solid #00cec9; flex: 0 0 36%; min-width: 155px; }
+        .object-memory { background: rgba(253, 121, 168, 0.08); border: 1px solid #fd79a8; flex: 1; min-height: 66px; }
+
+        .mem-title { font-size: 0.72rem; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; text-align: center; letter-spacing: 0.5px; }
+        .class-memory .mem-title { color: #00cec9; }
+        .object-memory .mem-title { color: #fd79a8; }
+
+        /* Статично поле в паметта на класа */
+        .static-var-box { background: #1e272e; padding: 5px 10px; border-radius: 5px; border-left: 3px solid #00cec9; font-family: Consolas, monospace; font-size: 0.84rem; text-align: center; color: #dcdde1; transition: all 0.25s; }
+        .static-var-box.pulse { box-shadow: 0 0 10px rgba(0, 206, 201, 0.7); background: #25333c; }
+        .static-var-box span { color: #00cec9; font-weight: bold; font-size: 1rem; }
+
+        /* Контейнер за обектите */
+        .instances-list { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 40px; }
+        .empty-objs { color: #95a5a6; font-family: Consolas, monospace; font-size: 0.78rem; font-style: italic; }
+
+        .ticket-obj { background: #1e272e; border: 1px solid #fd79a8; border-radius: 5px; padding: 4px 9px; font-family: Consolas, monospace; font-size: 0.76rem; text-align: center; animation: fadeIn 0.3s ease; }
+        .ticket-obj.active-obj { border-color: #f1c40f; box-shadow: 0 0 8px rgba(241, 196, 15, 0.6); }
+        .ticket-obj-title { color: #fd79a8; font-weight: bold; border-bottom: 1px dashed #444; padding-bottom: 2px; margin-bottom: 2px; font-size: 0.74rem; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.76rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
+
+        /* Работна зона за код и конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; padding: 10px 22px; }
+
+        /* Зона за код - Максимално висока */
+        .code-container { background-color: #282c34; color: #abb2bf; padding: 10px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12.2px; line-height: 1.34; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); flex: 1; border: 1px solid #444; min-height: 255px; }
+        .code-line { padding: 2px 8px; margin: 0.5px 0; border-radius: 4px; transition: background-color 0.25s; white-space: pre; border-left: 3px solid transparent; }
+        .active-line { background-color: #3e4451; border-left: 3px solid #fd79a8; color: #ffffff; font-weight: bold; }
+
+        /* Конзола - Компактна */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 20px solid #2d3436; border-radius: 8px; padding: 8px 12px; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; position: relative; box-shadow: 0 6px 12px rgba(0,0,0,0.5); height: 76px; flex-shrink: 0; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -17px; left: 10px; color: #b2bec3; font-size: 10.5px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.4; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>Статични полета на клас</h1>
+        <h2>Силата на споделената информация</h2>
+        
+        <h3>1. Защо да използваме статично поле?</h3>
+        <p>По време на изпълнението на една програма често трябва да пазим информация, която е <strong>обща за целия клас</strong> – например колко обекта са създадени до момента (брой продадени билети за полет, пореден сериен номер на продукт, общ лихвен процент за всички банкови сметки).</p>
+        <p>Ако запишем тази стойност в <em>обикновено</em> (нестатично) поле, всеки обект ще притежава свое отделно копие. Промяната в един обект <strong>няма да бъде видяна</strong> от останалите и двама пътници биха могли да получат един и същ номер на билет!</p>
+
+        <div class="info-box">
+            <strong>Решението:</strong> Декларираме полето с ключовата дума <code>static</code>. Така в паметта се заделя <strong>само една обща клетка</strong>, споделена от всички обекти на класа. Всяка промяна в нея веднага е валидна навсякъде.
+        </div>
+
+        <h3>2. Обикновено срещу Статично поле</h3>
+        <table>
+            <tr><th>Характеристика</th><th>Обикновено (инстанционно) поле</th><th>Статично (<code>static</code>) поле</th></tr>
+            <tr><td>Брой копия в паметта</td><td>Отделно копие за <strong>всеки обект</strong></td><td><strong>Само едно общо копие</strong> за класа</td></tr>
+            <tr><td>Кога се инициализира?</td><td>При всяко извикване на <code>new</code></td><td><strong>Само веднъж</strong> преди първа употреба</td></tr>
+            <tr><td>Как се достъпва отвън?</td><td>Чрез обект: <code>обект.поле</code></td><td>Чрез класа: <code>ИмеНаКлас.поле</code></td></tr>
+            <tr><td>Типична употреба</td><td>Лични данни (име, баланс, тегло)</td><td>Броячи, генератори на ID, общи лимити</td></tr>
+        </table>
+
+        <h3>3. Деклариране, инициализиране и промяна</h3>
+        <p>Модификаторът <code>static</code> се поставя преди типа на полето. Ако не посочим начална стойност, полето автоматично приема стойността по подразбиране за своя тип (<code>0</code> за числа, <code>false</code> за <code>bool</code>, <code>null</code> за референтни типове):</p>
+        <div class="block-code">class Pass {
+    public static int passesIssued = 3; // Споделено статично поле
+    public string holderName;           // Индивидуално поле за всеки обект
+
+    public Pass(string hld) {
+        holderName = hld;
+        Pass.passesIssued++; // Всеки нов обект увеличава общия брояч!
+    }
+}</div>
+
+        <div class="alert-box">
+            <strong>⚠️ Правила за достъп и важни особености:</strong>
+            <ul>
+                <li><strong>Забранен е достъп чрез обект:</strong> Ако <code>p</code> е обект от класа <code>Pass</code>, записът <code>p.passesIssued</code> води до компилационна грешка! Винаги използвайте името на класа: <code>Pass.passesIssued</code>.</li>
+                <li><strong>Достъп от методи:</strong> Както статичните, така и нестатичните методи на класа имат директен достъп до неговите статични полета.</li>
+            </ul>
+        </div>
+
+        <h3>4. Капсулация: Статични свойства и Константи</h3>
+        <p>Добрата ООП практика изисква статичните полета също да бъдат защитени с <code>private</code>, за да не може външен код случайно да занули брояча! За безопасен достъп отвън създаваме <strong>статично свойство</strong> (<code>public static</code>):</p>
+        <div class="block-code">class BankAccount {
+    private static int count = 0;
+    public static int Count {
+        get { return count; } // Само за четене отвън!
+    }
+}</div>
+        <p><strong>Разлика между <code>static</code> и <code>const</code>:</strong> Статичното поле може да се променя по време на работа на програмата (напр. брояч <code>count++</code>), докато константата (напр. <code>public const double Pi = 3.14159;</code>) е фиксирана завинаги още при компилация и също се достъпва чрез името на класа.</p>
+
+        <h3>5. Статичен клас (static class)</h3>
+        <p>Цял клас може да бъде обявен като статичен: <code>static class Име { ... }</code>. В статичния клас <strong>всички</strong> членове (полета, свойства и методи) задължително трябва да бъдат статични и от него <strong>не могат да се създават обекти</strong> (такъв е вграденият клас <code>Math</code> със <code>Math.PI</code> и <code>Math.E</code>).</p>
+
+        <div class="accent-box">
+            <h3>💡 Практически приложения в реални програми</h3>
+            <ul>
+                <li><strong>Автоматично генериране на уникално ID:</strong> Всеки нов поръчан билет, фактура или профил в база данни взима поредния номер от статично поле <code>nextId</code> и го увеличава с 1.</li>
+                <li><strong>Глобални настройки и лимити:</strong> Споделена лихва за всички влогове в банка или общ курс на валута, чиято промяна веднага важи за всички сметки.</li>
+                <li><strong>Статистика и мониторинг:</strong> Отчитане колко активни врагове има на нивото в игра или колко общо заявки са обработени.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Интерактивен разделител -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Статични полета в паметта ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните за табовете се генерират динамично -->
+        </div>
+
+        <!-- Фиксиран и компактен RAM панел -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="memory-layout">
+                <!-- Памет на класа -->
+                <div class="memory-section class-memory">
+                    <div class="mem-title">Памет на класа (Shared)</div>
+                    <div class="static-var-box" id="staticBox">
+                        <span id="sLabel" style="color:#dcdde1; font-weight:normal; font-size:0.82rem;">Pass.passesIssued = </span><span id="sVal">3</span>
+                    </div>
+                </div>
+
+                <!-- Памет на обектите -->
+                <div class="memory-section object-memory">
+                    <div class="mem-title">Памет на обектите (Instances)</div>
+                    <div class="instances-list" id="objectsContainer">
+                        <!-- Обектите се генерират динамично -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Работна зона за код и конзола -->
+        <div class="viz-content-wrapper">
+            <div class="code-container" id="codeContainer">
+                <!-- Пълният код за избрания пример -->
+            </div>
+
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Котвата на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // База данни с примерите за статични полета
+        const tasksData = {
+            1: {
+                title: '1. Споделен брояч (Pass)',
+                staticLabel: 'Pass.passesIssued = ',
+                initVal: '3',
+                code: `using System;
+
+class Pass {
+    public static int passesIssued = 3;
+    public string holderName;
+
+    public Pass(string hld) {
+        holderName = hld;
+        Pass.passesIssued++;
+    }
+}
+
+class Program {
+    static void Main() {
+        Console.WriteLine($"Начало: {Pass.passesIssued}");
+
+        Pass p1 = new Pass("Иван");
+        Console.WriteLine($"Издадени: {Pass.passesIssued}");
+
+        Pass p2 = new Pass("Петър");
+        Console.WriteLine($"Издадени: {Pass.passesIssued}");
+    }
+}`,
+                steps: [
+                    { lines: [3, 13], val: '3', pulse: true, objs: [], activeObj: -1, toast: 'Статичното поле се инициализира САМО веднъж със стойност 3', con: '' },
+                    { lines: [14], val: '3', pulse: false, objs: [], activeObj: -1, toast: 'Достъп чрез името на класа: Pass.passesIssued (още няма обекти!)', con: 'Начало: 3\n' },
+                    { lines: [16, 6, 7], val: '3', pulse: false, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}], activeObj: 0, toast: 'Създаваме обект p1 -> получава собствено поле holderName', con: 'Начало: 3\n' },
+                    { lines: [8], val: '4', pulse: true, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}], activeObj: 0, toast: 'Конструкторът увеличава СПОДЕЛЕНОТО поле на 4!', con: 'Начало: 3\n' },
+                    { lines: [17], val: '4', pulse: false, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}], activeObj: -1, toast: 'Отпечатваме актуалната стойност на брояча (4)', con: 'Начало: 3\nИздадени: 4\n' },
+                    { lines: [19, 6, 7], val: '4', pulse: false, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}, {title: 'p2 : Pass', prop: 'holder = "Петър"'}], activeObj: 1, toast: 'Създаваме втори обект p2 с holderName = "Петър"', con: 'Начало: 3\nИздадени: 4\n' },
+                    { lines: [8], val: '5', pulse: true, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}, {title: 'p2 : Pass', prop: 'holder = "Петър"'}], activeObj: 1, toast: 'Вторият обект увеличава СЪЩОТО общо поле на 5!', con: 'Начало: 3\nИздадени: 4\n' },
+                    { lines: [20], val: '5', pulse: false, objs: [{title: 'p1 : Pass', prop: 'holder = "Иван"'}, {title: 'p2 : Pass', prop: 'holder = "Петър"'}], activeObj: -1, toast: 'КРАЙ: Едно общо статично поле, два отделни обекта!', con: 'Начало: 3\nИздадени: 4\nИздадени: 5\n' }
+                ]
+            },
+            2: {
+                title: '2. Автоматично ID (Ticket)',
+                staticLabel: 'Ticket.nextId = ',
+                initVal: '101',
+                code: `using System;
+
+class Ticket {
+    private static int nextId = 101;
+    public int Id { get; private set; }
+    public string Movie { get; private set; }
+
+    public Ticket(string movie) {
+        Id = Ticket.nextId;
+        Ticket.nextId++;
+        Movie = movie;
+    }
+}
+
+class Program {
+    static void Main() {
+        Ticket t1 = new Ticket("Дюн");
+        Ticket t2 = new Ticket("Интерстелар");
+        Ticket t3 = new Ticket("Матрицата");
+
+        Console.WriteLine($"Билет #{t1.Id}: {t1.Movie}");
+        Console.WriteLine($"Билет #{t2.Id}: {t2.Movie}");
+        Console.WriteLine($"Билет #{t3.Id}: {t3.Movie}");
+    }
+}`,
+                steps: [
+                    { lines: [3, 15], val: '101', pulse: true, objs: [], activeObj: -1, toast: 'Начален генератор на номера: Ticket.nextId = 101', con: '' },
+                    { lines: [16, 7, 8, 9, 10], val: '102', pulse: true, objs: [{title: 't1 (#101)', prop: '"Дюн"'}], activeObj: 0, toast: 't1 взима Id = 101, а nextId се подготвя на 102!', con: '' },
+                    { lines: [17, 7, 8, 9, 10], val: '103', pulse: true, objs: [{title: 't1 (#101)', prop: '"Дюн"'}, {title: 't2 (#102)', prop: '"Интерстелар"'}], activeObj: 1, toast: 't2 автоматично получава следващия номер Id = 102!', con: '' },
+                    { lines: [18, 7, 8, 9, 10], val: '104', pulse: true, objs: [{title: 't1 (#101)', prop: '"Дюн"'}, {title: 't2 (#102)', prop: '"Интерстелар"'}, {title: 't3 (#103)', prop: '"Матрицата"'}], activeObj: 2, toast: 't3 получава Id = 103, а nextId става 104!', con: '' },
+                    { lines: [20, 21, 22], val: '104', pulse: false, objs: [{title: 't1 (#101)', prop: '"Дюн"'}, {title: 't2 (#102)', prop: '"Интерстелар"'}, {title: 't3 (#103)', prop: '"Матрицата"'}], activeObj: -1, toast: 'КРАЙ: Всеки обект получи гарантирано уникален номер!', con: 'Билет #101: Дюн\nБилет #102: Интерстелар\nБилет #103: Матрицата\n' }
+                ]
+            },
+            3: {
+                title: '3. Статично свойство',
+                staticLabel: 'Account.interest = ',
+                initVal: '2.5%',
+                code: `using System;
+
+class Account {
+    private static double interest = 2.5;
+    public static double Interest {
+        get { return interest; }
+        set { if (value >= 0) interest = value; }
+    }
+
+    public string Owner { get; set; }
+    public Account(string owner) { Owner = owner; }
+
+    public void PrintInfo() {
+        Console.WriteLine($"{Owner} -> Лихва: {Account.Interest}%");
+    }
+}
+
+class Program {
+    static void Main() {
+        Account a1 = new Account("Ани");
+        Account a2 = new Account("Борис");
+        a1.PrintInfo();
+
+        Account.Interest = 4.0; // Променяме за всички!
+        a1.PrintInfo();
+        a2.PrintInfo();
+    }
+}`,
+                steps: [
+                    { lines: [3, 19, 20], val: '2.5%', pulse: false, objs: [{title: 'a1 : Account', prop: 'Owner = "Ани"'}, {title: 'a2 : Account', prop: 'Owner = "Борис"'}], activeObj: -1, toast: 'Създадени са две сметки; общата лихва е 2.5%', con: '' },
+                    { lines: [21, 13, 14], val: '2.5%', pulse: false, objs: [{title: 'a1 : Account', prop: 'Owner = "Ани"'}, {title: 'a2 : Account', prop: 'Owner = "Борис"'}], activeObj: 0, toast: 'a1 чете общата лихва 2.5% през Account.Interest', con: 'Ани -> Лихва: 2.5%\n' },
+                    { lines: [23, 6], val: '4.0%', pulse: true, objs: [{title: 'a1 : Account', prop: 'Owner = "Ани"'}, {title: 'a2 : Account', prop: 'Owner = "Борис"'}], activeObj: -1, toast: 'Променяме Account.Interest = 4.0 през статичното свойство!', con: 'Ани -> Лихва: 2.5%\n' },
+                    { lines: [24, 25, 13, 14], val: '4.0%', pulse: false, objs: [{title: 'a1 : Account', prop: 'Owner = "Ани"'}, {title: 'a2 : Account', prop: 'Owner = "Борис"'}], activeObj: -1, toast: 'КРАЙ: И двете сметки веднага виждат новата лихва 4%!', con: 'Ани -> Лихва: 2.5%\nАни -> Лихва: 4%\nБорис -> Лихва: 4%\n' }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+        const totalTabs = Object.keys(tasksData).length;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= totalTabs; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderObjects(objs, activeIdx) {
+            const cont = document.getElementById('objectsContainer');
+            cont.innerHTML = '';
+            
+            if (objs.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-objs';
+                empty.innerText = 'Няма създадени обекти (0 инстанции)';
+                cont.appendChild(empty);
+                return;
+            }
+
+            objs.forEach((obj, idx) => {
+                const box = document.createElement('div');
+                box.className = `ticket-obj ${idx === activeIdx ? 'active-obj' : ''}`;
+                
+                const title = document.createElement('div');
+                title.className = 'ticket-obj-title';
+                title.innerText = obj.title;
+                
+                const data = document.createElement('div');
+                data.innerText = obj.prop;
+                
+                box.appendChild(title);
+                box.appendChild(data);
+                cont.appendChild(box);
+            });
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+            const task = tasksData[id];
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            document.getElementById('sLabel').innerText = task.staticLabel;
+            document.getElementById('sVal').innerText = task.initVal;
+
+            const codeCont = document.getElementById('codeContainer');
+            codeCont.innerHTML = '';
+            const lines = task.code.split('\n');
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = `line-${idx}`;
+                div.textContent = line;
+                codeCont.appendChild(div);
+            });
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line');
+            });
+            
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const sVal = document.getElementById('sVal');
+            const sBox = document.getElementById('staticBox');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+                
+                let firstLine = null;
+                step.lines.forEach(lineNum => {
+                    let el = document.getElementById('line-' + lineNum);
+                    if (el) {
+                        el.classList.add('active-line');
+                        if (!firstLine) firstLine = el;
+                    }
+                });
+                
+                if (firstLine) {
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                sVal.innerText = step.val;
+                if (step.pulse) sBox.classList.add('pulse');
+                else sBox.classList.remove('pulse');
+                
+                renderObjects(step.objs, step.activeObj);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('СПОДЕЛЕНОТО') || step.toast.includes('уникален')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                sBox.classList.remove('pulse');
+                conOut.innerText = '';
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+                sVal.innerText = task.initVal;
+                renderObjects([], -1);
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
