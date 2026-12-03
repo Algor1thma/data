@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Инструменти за работа с текст - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач точно в средата */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 76px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 24px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Карти за статичните методи */
+        .method-cards { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+        .method-card { background: #353b48; border: 1px solid #485060; border-left: 4px solid #00cec9; border-radius: 8px; padding: 14px 16px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); transition: transform 0.2s ease; }
+        .method-card:hover { transform: translateX(3px); border-left-color: #fd79a8; }
+        .method-sig { font-family: Consolas, monospace; font-size: 0.94rem; font-weight: bold; color: #fd79a8; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .method-badge { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; background: rgba(0, 206, 201, 0.16); color: #00cec9; border: 1px solid rgba(0, 206, 201, 0.4); padding: 2px 8px; border-radius: 12px; letter-spacing: 0.5px; }
+        .method-desc { font-size: 0.92rem; color: #dcdde1; margin: 0; line-height: 1.52; }
+
+        .mini-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .mini-ex { background: #1e272e; border: 1px solid #444; border-radius: 6px; padding: 4px 10px; font-family: Consolas, monospace; font-size: 0.82rem; color: #ecf0f1; }
+        .mini-ex span { color: #00cec9; font-weight: bold; }
+
+        /* Информационни кутии */
+        .info-box { background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9)); border: 1px solid rgba(241, 196, 15, 0.35); border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        /* Вмъкнат код и примерни резултати */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 10px 14px; margin: 8px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.84rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); line-height: 1.48; }
+
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+        .examples-grid .block-code { margin: 0; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
+
+        /* ТАБОВЕ ЗА МЕТОДИТЕ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 22px 4px 22px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 5px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.82rem; font-weight: bold; font-family: Consolas, 'Segoe UI', sans-serif; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Фиксирана и компактна горна част за RAM (неподвижна при скролиране) */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 22px 12px 10px 12px; display: flex; flex-direction: column; gap: 7px; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 22px 0 22px; }
+
+        /* Ред за символите на подадения низ t */
+        .chars-strip { display: flex; align-items: center; gap: 8px; background: #1e272e; padding: 6px 10px; border-radius: 7px; border-left: 3px solid #fd79a8; min-height: 44px; flex-wrap: wrap; }
+        .strip-label { font-family: Consolas, monospace; font-size: 0.8rem; font-weight: bold; color: #fd79a8; padding-right: 8px; border-right: 1px solid #353b48; white-space: nowrap; }
+        .chars-list { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+        .char-box { display: flex; flex-direction: column; align-items: center; }
+        .char-cell { min-width: 26px; height: 26px; padding: 0 5px; background: #2d3436; border: 1.5px solid #576574; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-family: Consolas, monospace; font-size: 0.84rem; font-weight: bold; color: #fff; transition: all 0.2s; }
+        .char-cell.space-ch { color: #95a5a6; font-weight: normal; }
+        .char-idx { font-family: Consolas, monospace; font-size: 0.62rem; color: #95a5a6; margin-top: 1px; }
+
+        .char-cell.active-upper { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.7); }
+        .char-cell.active-lower { background: #fd79a8; color: #1e1e24; border-color: #fd79a8; box-shadow: 0 0 8px rgba(253, 121, 168, 0.7); }
+        .char-cell.active-other { background: #f1c40f; color: #1e1e24; border-color: #f1c40f; box-shadow: 0 0 8px rgba(241, 196, 15, 0.7); }
+
+        /* Компактна лента за локалните променливи в RAM */
+        .vars-row { display: flex; flex-wrap: wrap; gap: 10px; background: #1e272e; padding: 5px 12px; border-radius: 7px; border-left: 3px solid #00cec9; width: 100%; box-sizing: border-box; justify-content: space-around; align-items: center; min-height: 32px; }
+        .var-item { font-family: Consolas, monospace; font-size: 0.8rem; color: #dcdde1; }
+        .var-val { color: #00cec9; font-weight: bold; background: rgba(0, 206, 201, 0.1); padding: 1px 6px; border-radius: 4px; }
+        .var-val.alt { color: #f1c40f; background: rgba(241, 196, 15, 0.12); }
+        .var-val.pink { color: #fd79a8; background: rgba(253, 121, 168, 0.12); }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.76rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
+
+        /* Работна зона за обяснения и голяма конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 22px; }
+
+        /* Поле за обяснение на стъпките */
+        .explanation-box { background: linear-gradient(135deg, #282c34, #22262e); border: 1px solid #444; border-left: 4px solid #00cec9; padding: 12px 16px; border-radius: 8px; color: #e0e0e0; font-size: 0.92rem; line-height: 1.52; box-shadow: 0 4px 10px rgba(0,0,0,0.35); flex-shrink: 0; }
+        .exp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .exp-title { color: #00cec9; font-weight: bold; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 1px; }
+        .exp-method-tag { font-family: Consolas, monospace; font-size: 0.76rem; background: rgba(253, 121, 168, 0.15); color: #fd79a8; border: 1px solid rgba(253, 121, 168, 0.4); padding: 1px 8px; border-radius: 10px; }
+        #expText { color: #dcdde1; min-height: 44px; }
+
+        /* Конзола - Значително по-голяма височина */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 24px solid #2d3436; border-radius: 8px; padding: 14px 16px; font-family: Consolas, 'Courier New', monospace; font-size: 13.5px; position: relative; box-shadow: 0 8px 15px rgba(0,0,0,0.5); flex: 1; min-height: 245px; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -19px; left: 10px; color: #b2bec3; font-size: 11px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.52; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>🔤 Задача 4: Инструменти за работа с текст</h1>
+        <h2>Статични методи</h2>
+        
+        <p>Да се създаде клас <code>TextTools</code>, който съдържа следните <strong>публични статични методи</strong> за обработка на текстови низове:</p>
+
+        <div class="method-cards">
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>1) void PrintInvertedString(string t)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <div class="method-desc">
+                    Извежда на екрана следните две съобщения:
+                    <div class="block-code">Оригинален текст: ттт
+Текст с нов изглед: ннн</div>
+                    На мястото на <code>ттт</code> се извежда съдържанието на подадения като параметър текст <code>t</code>, а на мястото на <code>ннн</code> – вариант на оригиналния текст, в който <strong>всяка главна буква е заменена с малка</strong>, а <strong>всяка малка буква е заменена с главна</strong>. Символите, които не са нито главна, нито малка буква (цифри, интервали, препинателни знаци), остават без промяна.
+                    <div class="mini-examples">
+                        <div class="mini-ex">"МГ Варна" &rarr; <span>"мг вАРНА"</span></div>
+                        <div class="mini-ex">"MS Office" &rarr; <span>"ms oFFICE"</span></div>
+                        <div class="mini-ex">"АВ0203Г" &rarr; <span>"ав0203г"</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>2) void PrintLettersLast(string t)</span>
+                    <span class="method-badge">public static</span>
+                </div>
+                <div class="method-desc">
+                    Извежда на екрана следните две съобщения:
+                    <div class="block-code">Оригинален текст: ттт
+Резултат: ннн</div>
+                    На мястото на <code>ттт</code> се извежда съдържанието на подадения текст <code>t</code>, а на мястото на <code>ннн</code> се извеждат първо <strong>символите от оригиналния текст, които не са букви</strong> (без промяна на реда им), а след тях се извеждат <strong>само буквите</strong> (също без промяна на реда им).
+                    <div class="mini-examples">
+                        <div class="mini-ex">"А1 Б2 В3" &rarr; <span>"1 2 3АБВ"</span></div>
+                        <div class="mini-ex">"do-re-mi" &rarr; <span>"--doremi"</span></div>
+                        <div class="mini-ex">"y = 2x +5" &rarr; <span>" = 2 +5yx"</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Алгоритмични насоки за самостоятелна работа:</strong>
+            <ul>
+                <li><strong>Проверка и преобразуване на знаци:</strong> Обходете низа <code>t</code> символ по символ. Използвайте вградените статични методи на типа <code>char</code>: <code>char.IsUpper(ch)</code>, <code>char.IsLower(ch)</code>, <code>char.ToLower(ch)</code>, <code>char.ToUpper(ch)</code> и <code>char.IsLetter(ch)</code> (работят както за латиница, така и за кирилица!).</li>
+                <li><strong>Подреждане при <code>PrintLettersLast</code>:</strong> Създайте два помощни празни низа (напр. <code>other = ""</code> и <code>letters = ""</code>). При едно единствено обхождане разпределяйте всеки символ в съответния низ, а накрая отпечатайте слепения резултат <code>other + letters</code>.</li>
+            </ul>
+        </div>
+
+        <h3>Главна програма (Main)</h3>
+        <p>Като се използва класът <code>TextTools</code> и неговите статични методи (без създаване на обект с <code>new</code>), да се напише програма, която:</p>
+        <ul>
+            <li>извиква метода <code>TextTools.PrintInvertedString(...)</code>, като подава текстови константи за параметър – например <code>"АаБбббгГ"</code>, <code>"GOldEN 777"</code> и др.;</li>
+            <li>извиква метода <code>TextTools.PrintLettersLast(...)</code>, като подава текстови константи за параметър – например <code>"Dell 15, RAM 8GB"</code>, <code>"Колко прави 2 + 2 ?"</code> и др.</li>
+        </ul>
+
+        <h3>Примерни резултати:</h3>
+        <div class="examples-grid">
+            <div class="block-code">Оригинален текст: MS Office
+Текст с нов изглед: ms oFFICE</div>
+            <div class="block-code">Оригинален текст: АВ0203Г
+Текст с нов изглед: ав0203г</div>
+            <div class="block-code">Оригинален текст: АаБбббгГ
+Текст с нов изглед: аАбБББГг</div>
+            <div class="block-code">Оригинален текст: GOldEN 777
+Текст с нов изглед: goLDen 777</div>
+            <div class="block-code">Оригинален текст: А1 Б2 В3
+Резултат: 1 2 3АБВ</div>
+            <div class="block-code">Оригинален текст: do-re-mi
+Резултат: --doremi</div>
+            <div class="block-code">Оригинален текст: Невероятно
+Резултат: Невероятно</div>
+            <div class="block-code">Оригинален текст: Dell 15, RAM 8GB
+Резултат:  15,  8DellRAMGB</div>
+        </div>
+
+    </div>
+
+    <!-- Интерактивен разделител точно по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Клас TextTools ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните за двата метода се генерират динамично -->
+        </div>
+
+        <!-- Фиксирана и компактна горна част за RAM -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="chars-strip">
+                <span class="strip-label">string t</span>
+                <div class="chars-list" id="charsView">
+                    <!-- Символните клетки се генерират динамично -->
+                </div>
+            </div>
+
+            <div class="vars-row" id="varsView">
+                <!-- Локалните променливи се генерират динамично -->
+            </div>
+        </div>
+
+        <!-- Работна зона за обяснение на стъпките и висока конзола -->
+        <div class="viz-content-wrapper">
+            <div class="explanation-box">
+                <div class="exp-header">
+                    <span class="exp-title">🔍 Обяснение на стъпката</span>
+                    <span class="exp-method-tag" id="expMethod">Готовност</span>
+                </div>
+                <div id="expText">Изберете статичен метод от табовете горе и натиснете „Напред“, за да проследите как програмата обработва всеки символ от текста.</div>
+            </div>
+
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Контроли на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // Сценарии за двата статични метода на класа TextTools
+        const tasksData = {
+            1: {
+                title: '1. PrintInvertedString(...)',
+                initText: 'MS Office',
+                steps: [
+                    {
+                        method: 'TextTools.PrintInvertedString("MS Office")',
+                        text: 'MS Office', activeIdx: -1, kind: '',
+                        vars: [
+                            { name: 'i', val: '---', cls: '' },
+                            { name: 'нов текст', val: '""', cls: 'pink' }
+                        ],
+                        toast: 'Директно извикване чрез името на класа TextTools',
+                        exp: 'В Main() извикваме статичния метод TextTools.PrintInvertedString("MS Office") без да създаваме обект. Първо се отпечатва оригиналният текст и се подготвя празен низ за резултата.',
+                        con: 'Оригинален текст: MS Office\n'
+                    },
+                    {
+                        method: 'PrintInvertedString() [i = 0, 1]',
+                        text: 'MS Office', activeIdx: 1, kind: 'upper',
+                        vars: [
+                            { name: 'i', val: '0..1', cls: '' },
+                            { name: 'нов текст', val: '"ms"', cls: 'pink' }
+                        ],
+                        toast: 'Главни букви \'M\', \'S\' -> малки \'m\', \'s\'',
+                        exp: 'Обхождаме низа от началото: символите t[0] (\'M\') и t[1] (\'S\') са главни букви (char.IsUpper връща true), затова ги преобразуваме в малки чрез char.ToLower() -> "ms".',
+                        con: 'Оригинален текст: MS Office\n'
+                    },
+                    {
+                        method: 'PrintInvertedString() [i = 2]',
+                        text: 'MS Office', activeIdx: 2, kind: 'other',
+                        vars: [
+                            { name: 'i', val: '2', cls: '' },
+                            { name: 'нов текст', val: '"ms "', cls: 'alt' }
+                        ],
+                        toast: 'Символът интервал \' \' не е буква -> остава без промяна!',
+                        exp: 'На индекс [2] се намира интервал. За него и char.IsUpper(), и char.IsLower() връщат false, затова се добавя към новия текст точно както си е.',
+                        con: 'Оригинален текст: MS Office\n'
+                    },
+                    {
+                        method: 'PrintInvertedString() [i = 3]',
+                        text: 'MS Office', activeIdx: 3, kind: 'upper',
+                        vars: [
+                            { name: 'i', val: '3', cls: '' },
+                            { name: 'нов текст', val: '"ms o"', cls: 'pink' }
+                        ],
+                        toast: 'Главна буква \'O\' -> малка \'o\'',
+                        exp: 'Символът t[3] (\'O\') е главна буква -> превръщаме я в малка буква \'o\'. Резултатът дотук става "ms o".',
+                        con: 'Оригинален текст: MS Office\n'
+                    },
+                    {
+                        method: 'PrintInvertedString() [i = 4..8]',
+                        text: 'MS Office', activeIdx: 8, kind: 'lower',
+                        vars: [
+                            { name: 'i', val: '4..8', cls: '' },
+                            { name: 'нов текст', val: '"ms oFFICE"', cls: 'pink' }
+                        ],
+                        toast: 'Малки букви "ffice" -> главни "FFICE"!',
+                        exp: 'Останалите символи от индекс [4] до [8] ("ffice") са малки букви (char.IsLower е true). Всяка от тях се преобразува в главна чрез char.ToUpper() -> "ms oFFICE".',
+                        con: 'Оригинален текст: MS Office\nТекст с нов изглед: ms oFFICE\n'
+                    },
+                    {
+                        method: 'TextTools.PrintInvertedString("GOldEN 777")',
+                        text: 'GOldEN 777', activeIdx: 9, kind: 'other',
+                        vars: [
+                            { name: 'i', val: '0..9', cls: '' },
+                            { name: 'нов текст', val: '"goLDen 777"', cls: 'pink' }
+                        ],
+                        toast: 'КРАЙ: Второ извикване с "GOldEN 777" -> цифрите остават!',
+                        exp: 'В Main() извикваме същия статичен метод с нов параметър "GOldEN 777". Главните букви стават малки, малките ("ld") стават главни ("LD"), а интервалът и цифрите " 777" остават непроменени!',
+                        con: 'Оригинален текст: MS Office\nТекст с нов изглед: ms oFFICE\n\nОригинален текст: GOldEN 777\nТекст с нов изглед: goLDen 777\n'
+                    }
+                ]
+            },
+            2: {
+                title: '2. PrintLettersLast(...)',
+                initText: 'А1 Б2 В3',
+                steps: [
+                    {
+                        method: 'TextTools.PrintLettersLast("А1 Б2 В3")',
+                        text: 'А1 Б2 В3', activeIdx: -1, kind: '',
+                        vars: [
+                            { name: 'не-букви', val: '""', cls: 'alt' },
+                            { name: 'букви', val: '""', cls: '' }
+                        ],
+                        toast: 'Старт на PrintLettersLast("А1 Б2 В3")',
+                        exp: 'Извикваме статичния метод TextTools.PrintLettersLast("А1 Б2 В3"). Отпечатваме оригиналния текст и инициализираме две празни текстови променливи: една за не-буквите и една за буквите.',
+                        con: 'Оригинален текст: А1 Б2 В3\n'
+                    },
+                    {
+                        method: 'PrintLettersLast() [i = 0]',
+                        text: 'А1 Б2 В3', activeIdx: 0, kind: 'upper',
+                        vars: [
+                            { name: 'не-букви', val: '""', cls: 'alt' },
+                            { name: 'букви', val: '"А"', cls: '' }
+                        ],
+                        toast: 't[0] = \'А\' -> char.IsLetter е True (отива в букви)',
+                        exp: 'Проверяваме първия символ \'А\'. Тъй като char.IsLetter(\'А\') връща true, добавяме знака към групата на буквите.',
+                        con: 'Оригинален текст: А1 Б2 В3\n'
+                    },
+                    {
+                        method: 'PrintLettersLast() [i = 1, 2]',
+                        text: 'А1 Б2 В3', activeIdx: 2, kind: 'other',
+                        vars: [
+                            { name: 'не-букви', val: '"1 "', cls: 'alt' },
+                            { name: 'букви', val: '"А"', cls: '' }
+                        ],
+                        toast: 'Цифрата \'1\' и интервалът \' \' отиват в не-букви!',
+                        exp: 'Символите на индекси [1] (\'1\') и [2] (интервал) НЕ са букви (char.IsLetter връща false). Те се залепят последователно към низа с не-букви -> "1 ".',
+                        con: 'Оригинален текст: А1 Б2 В3\n'
+                    },
+                    {
+                        method: 'PrintLettersLast() [i = 3, 4, 5]',
+                        text: 'А1 Б2 В3', activeIdx: 3, kind: 'upper',
+                        vars: [
+                            { name: 'не-букви', val: '"1 2 "', cls: 'alt' },
+                            { name: 'букви', val: '"АБ"', cls: '' }
+                        ],
+                        toast: '\'Б\' отива при буквите, а "2 " – при не-буквите',
+                        exp: 'Продължаваме обхождането без да нарушаваме взаимния ред: буквата \'Б\' се добавя след \'А\' ("АБ"), а цифрата \'2\' и интервалът след нея отиват в не-букви ("1 2 ").',
+                        con: 'Оригинален текст: А1 Б2 В3\n'
+                    },
+                    {
+                        method: 'PrintLettersLast() [i = 6, 7] -> Сглобяване',
+                        text: 'А1 Б2 В3', activeIdx: 7, kind: 'other',
+                        vars: [
+                            { name: 'не-букви', val: '"1 2 3"', cls: 'alt' },
+                            { name: 'букви', val: '"АБВ"', cls: '' }
+                        ],
+                        toast: 'Слепване на двете части: "1 2 3" + "АБВ" -> "1 2 3АБВ"!',
+                        exp: 'След последните два символа (\'В\' и \'3\') цикълът приключва. Първо извеждаме събраните не-букви ("1 2 3"), веднага последвани от събраните букви ("АБВ")!',
+                        con: 'Оригинален текст: А1 Б2 В3\nРезултат: 1 2 3АБВ\n'
+                    },
+                    {
+                        method: 'TextTools.PrintLettersLast("Dell 15, RAM 8GB")',
+                        text: 'Dell 15, RAM 8GB', activeIdx: 15, kind: 'upper',
+                        vars: [
+                            { name: 'не-букви', val: '" 15,  8"', cls: 'alt' },
+                            { name: 'букви', val: '"DellRAMGB"', cls: '' }
+                        ],
+                        toast: 'КРАЙ: Втори тест с "Dell 15, RAM 8GB"!',
+                        exp: 'При извикване с "Dell 15, RAM 8GB" всички интервали, цифри и запетая се подреждат отпред (" 15,  8"), а всички латински букви остават в края в оригиналния си ред ("DellRAMGB")!',
+                        con: 'Оригинален текст: А1 Б2 В3\nРезултат: 1 2 3АБВ\n\nОригинален текст: Dell 15, RAM 8GB\nРезултат:  15,  8DellRAMGB\n'
+                    }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 2; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderChars(str, activeIdx, kind) {
+            const cont = document.getElementById('charsView');
+            cont.innerHTML = '';
+
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                const box = document.createElement('div');
+                box.className = 'char-box';
+
+                const cell = document.createElement('div');
+                let cls = 'char-cell';
+                if (ch === ' ') cls += ' space-ch';
+                if (i === activeIdx) {
+                    if (kind === 'upper') cls += ' active-upper';
+                    else if (kind === 'lower') cls += ' active-lower';
+                    else cls += ' active-other';
+                }
+                cell.className = cls;
+                cell.innerText = ch === ' ' ? '␣' : ch;
+
+                const idx = document.createElement('div');
+                idx.className = 'char-idx';
+                idx.innerText = `[${i}]`;
+
+                box.appendChild(cell);
+                box.appendChild(idx);
+                cont.appendChild(box);
+            }
+        }
+
+        function renderVars(varsArr) {
+            const cont = document.getElementById('varsView');
+            cont.innerHTML = '';
+            varsArr.forEach(v => {
+                const item = document.createElement('div');
+                item.className = 'var-item';
+                item.innerHTML = `${v.name} = <span class="var-val ${v.cls}">${v.val}</span>`;
+                cont.appendChild(item);
+            });
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const expText = document.getElementById('expText');
+            const expMethod = document.getElementById('expMethod');
+
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+
+                expText.innerText = step.exp;
+                expMethod.innerText = step.method;
+
+                renderChars(step.text, step.activeIdx, step.kind);
+                renderVars(step.vars);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('Слепване')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('не е буква') || step.toast.includes('не-букви')) {
+                        toast.style.borderColor = '#f1c40f';
+                        toast.style.color = '#f1c40f';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                expMethod.innerText = 'Готовност';
+                expText.innerText = 'Изберете статичен метод от табовете горе и натиснете „Напред“, за да проследите как програмата обработва всеки символ от текста.';
+                renderChars(task.initText, -1, '');
+                if (currentTaskId === 1) {
+                    renderVars([{ name: 'i', val: '---', cls: '' }, { name: 'нов текст', val: '""', cls: 'pink' }]);
+                } else {
+                    renderVars([{ name: 'не-букви', val: '""', cls: 'alt' }, { name: 'букви', val: '""', cls: '' }]);
+                }
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() {
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > -1) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
