@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="bg" class="h-full antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача 2: Географска информационна система (модул Реки) – C# Статични членове</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .light-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .light-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+        }
+        .light-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Visual Studio Dark Syntax Colors */
+        .vs-kw { color: #569cd6; font-weight: 500; }       /* blue keywords */
+        .vs-ctrl { color: #d8a0df; font-weight: 500; }     /* purple control flow */
+        .vs-type { color: #4ec9b0; }                       /* teal classes/structs */
+        .vs-method { color: #dcdcaa; }                     /* yellow methods */
+        .vs-str { color: #ce9178; }                        /* orange strings */
+        .vs-num { color: #b5cea8; }                        /* light green numbers */
+        .vs-var { color: #9cdcfe; }                        /* light blue local/params */
+        .vs-plain { color: #d4d4d4; }                      /* default punctuation/text */
+
+        /* Active & Call-site Line Highlighting */
+        .code-line {
+            transition: background-color 0.12s ease;
+            border-left: 3px solid transparent;
+        }
+        .code-line-active {
+            background-color: rgba(250, 204, 21, 0.18) !important;
+            border-left: 3px solid #facc15 !important;
+        }
+        .code-line-caller {
+            background-color: rgba(56, 189, 248, 0.12) !important;
+            border-left: 3px dashed #38bdf8 !important;
+        }
+
+        /* Smooth resizer grip */
+        .resizer-bar {
+            cursor: col-resize;
+            user-select: none;
+            touch-action: none;
+        }
+        body.resizing {
+            cursor: col-resize !important;
+            user-select: none !important;
+        }
+
+        /* Subtle pulse on changed variable */
+        @keyframes flashHighlight {
+            0% { background-color: rgba(250, 204, 21, 0.35); }
+            100% { background-color: rgba(254, 249, 195, 0.7); }
+        }
+        .var-changed {
+            animation: flashHighlight 0.35s ease-out forwards;
+        }
+
+        /* Бутон Начало */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #fd79a8;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border: 1px solid #fd79a8;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .back-to-home:hover {
+            background-color: #fd79a8;
+            color: #1e1e24;
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body class="h-full bg-slate-100 text-slate-800 flex flex-col lg:overflow-hidden">
+
+    <!-- HEADER BAR -->
+    <header class="bg-slate-900 text-white px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
+        <div class="flex items-center gap-3">
+            <a href="../index.html" class="back-to-home">← Начало</a>
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-mono font-bold text-sm shadow-inner border border-indigo-400/30">
+                C#
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 leading-tight">
+                    Задача 2: Географска информационна система (модул Реки)
+                </h1>
+                <p class="text-[11px] sm:text-xs text-slate-400">
+                    ООП на C# • Статични полета и методи (<span class="font-mono text-sky-400">static</span> членове на клас)
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <button id="copyAllCodeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium transition shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyBtnLabel">Копирай C# кода</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN TWO-PANEL WORKSPACE -->
+    <main id="workspace" class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0 relative">
+
+        <!-- ================= LEFT PANEL: TASK, NOTES & C# CODE ================= -->
+        <section id="leftPanel" style="width: 50%;" class="w-full lg:h-full flex flex-col bg-white border-b lg:border-b-0 border-slate-300 min-h-0 shrink-0">
+
+            <!-- Collapsible Accordions Container -->
+            <div class="border-b border-slate-200 bg-slate-50 shrink-0 max-h-[46vh] overflow-y-auto light-scroll">
+
+                <!-- Accordion A: Task Statement (Open by default) -->
+                <div class="border-b border-slate-200">
+                    <button id="accTaskBtn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left bg-white hover:bg-slate-50 transition focus:outline-none">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">📋</span>
+                            <span class="font-semibold text-sm text-slate-800">Условие на задачата</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200">Отворена</span>
+                        </div>
+                        <svg id="accTaskIcon" class="w-4 h-4 text-slate-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div id="accTaskContent" class="px-4 pb-3.5 pt-1 bg-white text-xs sm:text-[13px] leading-relaxed text-slate-700 space-y-2.5 border-t border-slate-100">
+                        <div class="font-bold text-slate-900 text-sm">
+                            Задача 2: Географска информационна система (модул Реки)
+                        </div>
+                        <p>
+                            Да се декларира клас <code class="font-mono font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">River</code>, който съдържа следното статично частно поле:
+                        </p>
+                        <div class="font-mono text-xs bg-slate-900 text-slate-100 px-3 py-2 rounded-lg border border-slate-700 overflow-x-auto">
+                            <span class="vs-kw">static</span> <span class="vs-type">List</span>&lt;<span class="vs-kw">string</span>&gt; rvName = <span class="vs-kw">new</span> <span class="vs-type">List</span>&lt;<span class="vs-kw">string</span>&gt;();
+                        </div>
+
+                        <div>
+                            <p class="font-semibold text-slate-800 mb-1">Класът да съдържа следните публични статични методи:</p>
+                            <ol class="space-y-1.5 pl-1">
+                                <li class="flex gap-1.5">
+                                    <span class="font-bold text-indigo-600 shrink-0">1)</span>
+                                    <span>Метод <code class="font-mono text-slate-900 bg-slate-100 px-1 rounded">void AddRiver(string riverName)</code> – добавя нова река в списъка <code class="font-mono text-slate-800">rvName</code> („<code class="font-mono">...</code>“ е сигнал за край);</span>
+                                </li>
+                                <li class="flex gap-1.5">
+                                    <span class="font-bold text-indigo-600 shrink-0">2)</span>
+                                    <span>Метод <code class="font-mono text-slate-900 bg-slate-100 px-1 rounded">void DisplayRivers()</code> – отпечатва всички имена на реки, като всяка от тях е на нов ред;</span>
+                                </li>
+                                <li class="flex gap-1.5">
+                                    <span class="font-bold text-indigo-600 shrink-0">3)</span>
+                                    <span>Метод <code class="font-mono text-slate-900 bg-slate-100 px-1 rounded">string MaxFirstRiverName()</code> – връща първото срещане на името на реката с най-много символи (най-дългото име на река);</span>
+                                </li>
+                                <li class="flex gap-1.5">
+                                    <span class="font-bold text-indigo-600 shrink-0">4)</span>
+                                    <span>Метод <code class="font-mono text-slate-900 bg-slate-100 px-1 rounded">void PrintWithFirstLetter(char first)</code> – отпечатва всички реки, започващи с първа буква, подадена като параметър на метода. Ако не се срещне река с подадена първа буква, то програмата да извежда съобщение <code class="font-mono text-amber-800 bg-amber-50 px-1 rounded">"Няма река, започваща с такава буква!"</code>.</span>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="pt-1 border-t border-slate-100">
+                            <p class="font-semibold text-slate-800 mb-1">Като се използва класът <code class="font-mono text-indigo-700">River</code>, да се напише програма, която:</p>
+                            <ul class="space-y-1 pl-3 list-disc marker:text-indigo-500">
+                                <li>Организира въвеждане на имена на реки от клавиатурата, като за край се използва <code class="font-mono bg-slate-100 px-1 rounded">"..."</code>;</li>
+                                <li>Извежда на екрана всички въведени имена на реки с подходящия метод;</li>
+                                <li>Извежда на екрана името на първото срещане на реката с най-много букви;</li>
+                                <li>Извежда на екрана името на реката, започващо с определена буква.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion B: Key Highlights for Static Members (Collapsed by default) -->
+                <div>
+                    <button id="accTipsBtn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left bg-slate-50 hover:bg-slate-100/80 transition focus:outline-none">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">💡</span>
+                            <span class="font-semibold text-sm text-slate-800">Ключови акценти при static членове</span>
+                        </div>
+                        <svg id="accTipsIcon" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div id="accTipsContent" class="hidden px-4 pb-3.5 pt-2 bg-amber-50/40 text-xs sm:text-[13px] leading-relaxed text-slate-700 space-y-2 border-t border-slate-200">
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <span class="font-semibold text-indigo-700">1. Общо статично поле без <code class="font-mono">new River()</code>:</span>
+                            Полето <code class="font-mono font-medium text-slate-900">static List&lt;string&gt; rvName</code> принадлежи на самия клас <code class="font-mono">River</code>, а не на отделни обекти. Заделя се веднъж в статичната памет преди първото използване на класа и пази общия списък с реки през цялото изпълнение на програмата.
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <span class="font-semibold text-indigo-700">2. Извикване чрез името на класа:</span>
+                            Публичните статични методи се извикват директно чрез синтаксиса <code class="font-mono font-medium text-slate-900">ИмеНаКлас.Метод(...)</code> — например <code class="font-mono text-sky-700">River.AddRiver(r)</code> и <code class="font-mono text-sky-700">River.DisplayRivers()</code>. Полето <code class="font-mono">rvName</code> няма модификатор за достъп, което по подразбиране в C# го прави <code class="font-mono font-semibold">private</code> (капсулация).
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <span class="font-semibold text-indigo-700">3. Защо строго неравенство <code class="font-mono">s.Length &gt; cnt</code>?</span>
+                            В <code class="font-mono">MaxFirstRiverName()</code> при проверка със строго <code class="font-mono font-bold text-rose-600">&gt;</code> (а не <code class="font-mono">&gt;=</code>), ако следваща река има <strong>същия брой букви</strong> като текущия максимум <code class="font-mono">cnt</code>, условието е <code class="font-mono">false</code> и тя не презаписва <code class="font-mono">river</code>. Така гарантирано се връща <strong>първото срещнато</strong> най-дълго име!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C# Code Viewer Toolbar -->
+            <div class="bg-[#1e1e1e] text-slate-300 px-3 py-2 border-b border-slate-800 flex items-center justify-between text-xs shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#2d2d30] text-amber-300 font-mono font-medium border border-slate-700">
+                        <span>📄</span> River.cs + Program.cs
+                    </span>
+                    <span id="activeFileBadge" class="hidden sm:inline-block text-[11px] font-mono text-slate-400">
+                        Активен файл: <strong class="text-sky-400">Program.cs</strong>
+                    </span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px]">
+                    <span class="inline-flex items-center gap-1 text-amber-300">
+                        <span class="inline-block w-2.5 h-2.5 rounded-sm bg-yellow-400/80"></span> Текущ ред (▶)
+                    </span>
+                    <span class="hidden sm:inline-flex items-center gap-1 text-sky-300">
+                        <span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-400/50 border border-dashed border-sky-400"></span> Извикващ ред (Main)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scrollable C# Source Code Container -->
+            <div id="codeScrollContainer" class="flex-1 bg-[#1e1e1e] overflow-y-auto overflow-x-auto font-mono text-[12.5px] sm:text-[13px] leading-[1.55] select-text min-h-[320px] lg:min-h-0">
+                <!-- File 1 Header -->
+                <div class="sticky top-0 z-10 bg-[#252526] text-slate-200 px-4 py-1.5 border-b border-[#333337] flex items-center justify-between text-xs shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                        <span class="font-semibold tracking-wide">Файл 1: River.cs</span>
+                        <span class="text-slate-400 text-[11px]">(клас River със статично поле и 4 статични метода)</span>
+                    </div>
+                    <button type="button" data-copy-target="river" class="copy-single-btn text-[11px] px-2 py-0.5 rounded bg-[#333337] hover:bg-[#3e3e42] text-slate-200 transition">
+                        Копирай River.cs
+                    </button>
+                </div>
+                <div id="riverCodeBlock" class="py-1.5"></div>
+
+                <!-- File 2 Header -->
+                <div class="sticky top-0 z-10 bg-[#252526] text-slate-200 px-4 py-1.5 border-y border-[#333337] flex items-center justify-between text-xs shadow-sm mt-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        <span class="font-semibold tracking-wide">Файл 2: Program.cs</span>
+                        <span class="text-slate-400 text-[11px]">(входна точка Main)</span>
+                    </div>
+                    <button type="button" data-copy-target="program" class="copy-single-btn text-[11px] px-2 py-0.5 rounded bg-[#333337] hover:bg-[#3e3e42] text-slate-200 transition">
+                        Копирай Program.cs
+                    </button>
+                </div>
+                <div id="programCodeBlock" class="py-1.5 pb-6"></div>
+            </div>
+        </section>
+
+        <!-- ================= DRAGGABLE VERTICAL RESIZER (Desktop) ================= -->
+        <div id="panelResizer" title="Плъзни за преоразмеряване на панелите" class="hidden lg:flex resizer-bar w-2 bg-slate-200 hover:bg-indigo-500 active:bg-indigo-600 transition-colors items-center justify-center shrink-0 z-10 border-x border-slate-300 group">
+            <div class="w-0.5 h-10 bg-slate-400 group-hover:bg-white rounded-full"></div>
+        </div>
+
+        <!-- ================= RIGHT PANEL: INTERACTIVE VISUALIZER ================= -->
+        <section id="rightPanel" class="flex-1 lg:h-full flex flex-col bg-slate-100 overflow-y-auto light-scroll min-h-0 p-3 sm:p-4 gap-3">
+
+            <!-- 1. INPUT SCENARIOS & CUSTOM DATA BAR -->
+            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-3 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Входни данни:</span>
+                        <button id="btnScenario1" type="button" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                            Сценарий 1: Стандартен + равна дължина
+                        </button>
+                        <button id="btnScenario2" type="button" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100">
+                            Сценарий 2: Липсваща буква
+                        </button>
+                        <button id="btnToggleCustom" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100 inline-flex items-center gap-1">
+                            <span>✏️ Собствен вход</span>
+                        </button>
+                    </div>
+                    <div id="currentDatasetSummary" class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        Реки: ["Янтра", "Марица", "Камчия", "Места", "..."] | Буква: 'М'
+                    </div>
+                </div>
+
+                <!-- Collapsible Custom Input Form -->
+                <div id="customInputDrawer" class="hidden mt-3 pt-3 border-t border-slate-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                        <div class="sm:col-span-7">
+                            <label for="customRiversInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                                Списък с реки (разделени със запетая; „...“ се добавя автоматично за край):
+                            </label>
+                            <input id="customRiversInput" type="text" value="Янтра, Марица, Камчия, Места" placeholder="Напр. Дунав, Искър, Струма" class="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="customLetterInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                                Търсена 1 буква:
+                            </label>
+                            <input id="customLetterInput" type="text" maxlength="1" value="М" class="w-full px-3 py-1.5 text-xs font-mono text-center font-bold rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <button id="btnGenerateCustom" type="button" class="w-full px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+                                ⚡ Генерирай трасиране
+                            </button>
+                        </div>
+                    </div>
+                    <p id="customInputMsg" class="hidden mt-1.5 text-[11px] font-medium text-rose-600"></p>
+                </div>
+            </div>
+
+            <!-- 2. EXECUTION CONTROLS PANEL -->
+            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-3 shrink-0 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- Step Buttons -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="btnStart" type="button" title="В началото (Home)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs font-semibold transition border border-slate-300">
+                            ⏮ Начало
+                        </button>
+                        <button id="btnPrev" type="button" title="Предишна стъпка (←)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs font-semibold transition border border-slate-300">
+                            ◀ Назад
+                        </button>
+                        <button id="btnNext" type="button" title="Следваща стъпка (→)" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-semibold transition shadow-sm">
+                            ▶ Стъпка
+                        </button>
+                        <button id="btnAuto" type="button" title="Автоматично изпълнение (Space)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-sm min-w-[82px]">
+                            ⏯ Авто
+                        </button>
+                        <button id="btnEnd" type="button" title="До края (End)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs font-semibold transition border border-slate-300">
+                            ⏭ Край
+                        </button>
+                    </div>
+
+                    <!-- Speed Slider & Step Counter -->
+                    <div class="flex items-center gap-3 ml-auto">
+                        <div class="flex items-center gap-1.5 text-xs text-slate-600" title="Скорост при Авто режим">
+                            <span class="text-[11px] font-medium">Скорост:</span>
+                            <input id="speedSlider" type="range" min="150" max="1600" step="50" value="850" class="w-20 sm:w-24 accent-indigo-600 cursor-pointer">
+                            <span id="speedValueLabel" class="text-[11px] font-mono text-slate-500 w-10">0.80s</span>
+                        </div>
+                        <div id="stepCounterBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-semibold">
+                            Стъпка 1 от 1
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Timeline Scrubber -->
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden cursor-pointer relative" id="progressTrack" title="Кликни за бърз преход към стъпка">
+                    <div id="progressFill" class="bg-indigo-600 h-full transition-all duration-150 rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- 3. PEDAGOGICAL EXPLANATION CARD ("Какво се случва на тази стъпка?") -->
+            <div class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3.5 shadow-sm shrink-0 min-h-[104px] flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-xs font-bold">?</span>
+                        <h2 class="text-xs sm:text-sm font-bold text-indigo-950">Какво се случва на тази стъпка?</h2>
+                    </div>
+                    <span id="stepPhaseBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200">
+                        Статична инициализация
+                    </span>
+                </div>
+                <div id="stepExplanationText" class="text-xs sm:text-[13px] text-slate-800 leading-relaxed">
+                    Зареждане на трасирането...
+                </div>
+            </div>
+
+            <!-- 4. RAM MEMORY VISUALIZATION (FIXED COMPACT STRUCTURE - NO JUMPING) -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 shrink-0">
+
+                <!-- Memory Section 1: Static Memory of Class River -->
+                <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden h-[240px]">
+                    <div class="px-3 py-2 bg-slate-800 text-white flex items-center justify-between text-xs shrink-0">
+                        <div class="flex items-center gap-1.5 font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Статична памет на класа <code class="font-mono text-teal-300">River</code></span>
+                        </div>
+                        <span id="rvCountBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-700 text-emerald-300 border border-slate-600">
+                            rvName.Count = 0
+                        </span>
+                    </div>
+
+                    <div class="px-3 py-1.5 bg-emerald-50/70 border-b border-emerald-200/70 text-[11px] text-emerald-950 flex items-center justify-between shrink-0">
+                        <span class="font-mono font-semibold">River.rvName (List&lt;string&gt;)</span>
+                        <span id="staticStatusLabel" class="text-[10.5px] font-medium text-emerald-700">Запазва се между методите</span>
+                    </div>
+
+                    <!-- Fixed Height Scrollable List Cells Container -->
+                    <div id="staticMemoryCells" class="flex-1 p-2.5 overflow-y-auto light-scroll flex flex-wrap content-start gap-2 bg-slate-50/60">
+                        <!-- Dynamically populated cells -->
+                    </div>
+                </div>
+
+                <!-- Memory Section 2: Call Stack & Local Variables -->
+                <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden h-[240px]">
+                    <div class="px-3 py-2 bg-slate-800 text-white flex items-center justify-between text-xs shrink-0">
+                        <div class="flex items-center gap-1.5 font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span>Стек на извикванията (Call Stack) и локални променливи</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Call Stack Breadcrumb -->
+                    <div class="px-3 py-1.5 bg-amber-50/70 border-b border-amber-200/70 text-[11px] flex items-center gap-1.5 overflow-x-auto shrink-0">
+                        <span class="text-slate-500 font-medium shrink-0">Активен стек:</span>
+                        <div id="callStackTrail" class="font-mono font-semibold text-slate-800 flex items-center gap-1 whitespace-nowrap">
+                            Program.Main()
+                        </div>
+                    </div>
+
+                    <!-- Fixed Columns Table Container -->
+                    <div class="flex-1 overflow-y-auto light-scroll">
+                        <table class="w-full text-left border-collapse table-fixed">
+                            <thead class="bg-slate-100 text-[11px] text-slate-600 uppercase sticky top-0 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-1.5 px-2.5 w-[34%] font-semibold">Метод</th>
+                                    <th class="py-1.5 px-2 w-[22%] font-semibold">Променлива</th>
+                                    <th class="py-1.5 px-2 w-[16%] font-semibold">Тип</th>
+                                    <th class="py-1.5 px-2.5 w-[28%] font-semibold">Стойност</th>
+                                </tr>
+                            </thead>
+                            <tbody id="localsTableBody" class="divide-y divide-slate-100 font-mono text-xs">
+                                <!-- Dynamically populated rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. VISUAL STUDIO CONSOLE TERMINAL -->
+            <div class="bg-[#0c0c0c] rounded-xl border border-slate-800 shadow-md flex flex-col overflow-hidden shrink-0 min-h-[220px] flex-1">
+                <div class="bg-[#1f1f1f] px-3 py-1.5 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                        </div>
+                        <span class="font-mono text-[11px] text-slate-300 ml-1">Console Output — geography.exe</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1 text-emerald-400 font-mono">
+                            <span class="w-2 h-2 rounded-sm bg-emerald-400"></span> Потребителски вход (ReadLine)
+                        </span>
+                    </div>
+                </div>
+
+                <div id="consoleViewport" class="p-3.5 font-mono text-xs sm:text-[13px] leading-[1.45] text-slate-200 overflow-y-auto overflow-x-auto flex-1 whitespace-pre"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- JAVASCRIPT SIMULATION & UI ENGINE -->
+    <script>
+        // =========================================================================
+        // 1. EXACT C# SOURCE CODE DEFINITIONS (Formatted Ctrl+K, Ctrl+D)
+        // =========================================================================
+        const RIVER_CS_LINES = [
+            "using System;",                                                        // 1
+            "using System.Collections.Generic;",                                    // 2
+            "using System.Linq;",                                                   // 3
+            "using System.Text;",                                                   // 4
+            "using System.Threading.Tasks;",                                        // 5
+            "",                                                                     // 6
+            "namespace geography",                                                  // 7
+            "{",                                                                    // 8
+            "    class River",                                                      // 9
+            "    {",                                                                // 10
+            "        static List<string> rvName = new List<string>();",             // 11
+            "",                                                                     // 12
+            "        public static void AddRiver(string riverName)",                // 13
+            "        {",                                                            // 14
+            "            rvName.Add(riverName);",                                   // 15
+            "        }",                                                            // 16
+            "",                                                                     // 17
+            "        public static void DisplayRivers()",                           // 18
+            "        {",                                                            // 19
+            "            for (int i = 0; i < rvName.Count; i++)",                   // 20
+            "            {",                                                        // 21
+            "                Console.WriteLine(rvName[i]);",                        // 22
+            "            }",                                                        // 23
+            "        }",                                                            // 24
+            "",                                                                     // 25
+            "        public static string MaxFirstRiverName()",                     // 26
+            "        {",                                                            // 27
+            "            string river = \"\";",                                     // 28
+            "            int cnt = 0;",                                             // 29
+            "            foreach (string s in rvName)",                             // 30
+            "            {",                                                        // 31
+            "                if (s.Length > cnt)",                                  // 32
+            "                {",                                                    // 33
+            "                    river = s;",                                       // 34
+            "                    cnt = s.Length;",                                  // 35
+            "                }",                                                    // 36
+            "            }",                                                        // 37
+            "            return river;",                                            // 38
+            "        }",                                                            // 39
+            "",                                                                     // 40
+            "        public static void PrintWithFirstLetter(char first)",          // 41
+            "        {",                                                            // 42
+            "            bool f = false;",                                          // 43
+            "            for (int i = 0; i < rvName.Count; i++)",                   // 44
+            "            {",                                                        // 45
+            "                if (rvName[i].IndexOf(first) == 0)",                   // 46
+            "                {",                                                    // 47
+            "                    Console.WriteLine(rvName[i]);",                    // 48
+            "                    f = true;",                                        // 49
+            "                }",                                                    // 50
+            "            }",                                                        // 51
+            "            if (f == false)",                                          // 52
+            "            {",                                                        // 53
+            "                Console.WriteLine(\"Няма река, започваща с такава буква!\");", // 54
+            "            }",                                                        // 55
+            "        }",                                                            // 56
+            "    }",                                                                // 57
+            "}"                                                                     // 58
+        ];
+
+        const PROGRAM_CS_LINES = [
+            "using System;",                                                        // 1
+            "",                                                                     // 2
+            "namespace geography",                                                  // 3
+            "{",                                                                    // 4
+            "    class Program",                                                    // 5
+            "    {",                                                                // 6
+            "        static void Main(string[] args)",                              // 7
+            "        {",                                                            // 8
+            "            Console.WriteLine(\"ГЕОГРАФСКА ИНФОРМАЦИОННА СИСТЕМА (РЕКИ)\");", // 9
+            "            Console.WriteLine(new String('*', 46));",                  // 10
+            "            Console.WriteLine(\"Въвеждане на имена на реки\");",       // 11
+            "            Console.WriteLine(new String('=', 46));",                  // 12
+            "            string r = \"\";",                                         // 13
+            "            do",                                                       // 14
+            "            {",                                                        // 15
+            "                Console.Write(\"Въведете име на река: (... за край): \");", // 16
+            "                r = Console.ReadLine();",                              // 17
+            "                if (r == \"...\") break;",                             // 18
+            "                River.AddRiver(r);",                                   // 19
+            "            }",                                                        // 20
+            "            while (true);",                                            // 21
+            "            Console.WriteLine(new String('-', 46));",                  // 22
+            "            Console.WriteLine(\"Списък на всички въведени реки\");",   // 23
+            "            Console.WriteLine(new String('=', 46));",                  // 24
+            "            River.DisplayRivers();",                                   // 25
+            "            Console.WriteLine(new String('-', 46));",                  // 26
+            "            Console.WriteLine(\"Първото срещане на най-дълго име на река\");", // 27
+            "            Console.WriteLine(new String('=', 46));",                  // 28
+            "            Console.WriteLine(River.MaxFirstRiverName());",            // 29
+            "            Console.WriteLine(new String('=', 46));",                  // 30
+            "            Console.WriteLine(\"Имена на реки, започващи с определена буква\");", // 31
+            "            Console.Write(\"Въведете първата буква: \");",             // 32
+            "            char f = char.Parse(Console.ReadLine());",                 // 33
+            "            Console.WriteLine(new String('-', 46));",                  // 34
+            "            River.PrintWithFirstLetter(f);",                           // 35
+            "            Console.ReadKey(true);",                                   // 36
+            "        }",                                                            // 37
+            "    }",                                                                // 38
+            "}"                                                                     // 39
+        ];
+
+        // =========================================================================
+        // 2. C# SYNTAX HIGHLIGHTER (Visual Studio Dark Style)
+        // =========================================================================
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function highlightCSharpLine(rawLine) {
+            if (!rawLine) return "&nbsp;";
+
+            const keywords = new Set([
+                "using", "namespace", "class", "static", "public", "private",
+                "void", "string", "int", "bool", "char", "new", "true", "false"
+            ]);
+            const controlKeywords = new Set([
+                "for", "foreach", "in", "if", "else", "do", "while", "break", "return"
+            ]);
+            const knownTypes = new Set([
+                "River", "Program", "Console", "List", "String"
+            ]);
+            const knownMethods = new Set([
+                "AddRiver", "DisplayRivers", "MaxFirstRiverName", "PrintWithFirstLetter",
+                "Main", "WriteLine", "Write", "ReadLine", "ReadKey", "Add", "IndexOf", "Parse"
+            ]);
+            const knownVars = new Set([
+                "args", "riverName", "i", "river", "cnt", "s", "first", "f", "r", "rvName"
+            ]);
+
+            // Tokenize strings, chars, identifiers, numbers, and symbols cleanly
+            const tokenRegex = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+\b)/g;
+            let result = "";
+            let lastIndex = 0;
+            let match;
+
+            while ((match = tokenRegex.exec(rawLine)) !== null) {
+                if (match.index > lastIndex) {
+                    result += `<span class="vs-plain">${escapeHtml(rawLine.slice(lastIndex, match.index))}</span>`;
+                }
+                const tok = match[0];
+                if (tok.startsWith('"') || tok.startsWith("'")) {
+                    result += `<span class="vs-str">${escapeHtml(tok)}</span>`;
+                } else if (/^\d+$/.test(tok)) {
+                    result += `<span class="vs-num">${tok}</span>`;
+                } else if (keywords.has(tok)) {
+                    result += `<span class="vs-kw">${tok}</span>`;
+                } else if (controlKeywords.has(tok)) {
+                    result += `<span class="vs-ctrl">${tok}</span>`;
+                } else if (knownTypes.has(tok)) {
+                    result += `<span class="vs-type">${tok}</span>`;
+                } else if (knownMethods.has(tok)) {
+                    result += `<span class="vs-method">${tok}</span>`;
+                } else if (knownVars.has(tok)) {
+                    result += `<span class="vs-var">${tok}</span>`;
+                } else {
+                    result += `<span class="vs-plain">${escapeHtml(tok)}</span>`;
+                }
+                lastIndex = tokenRegex.lastIndex;
+            }
+
+            if (lastIndex < rawLine.length) {
+                result += `<span class="vs-plain">${escapeHtml(rawLine.slice(lastIndex))}</span>`;
+            }
+            return result;
+        }
+
+        function renderCodeBlocks() {
+            const riverContainer = document.getElementById("riverCodeBlock");
+            const programContainer = document.getElementById("programCodeBlock");
+
+            riverContainer.innerHTML = RIVER_CS_LINES.map((line, idx) => {
+                const lineNum = idx + 1;
+                return `
+                    <div id="code-river-${lineNum}" class="code-line flex items-stretch px-2 py-[1px] hover:bg-white/5">
+                        <span id="gutter-river-${lineNum}" class="w-5 shrink-0 text-amber-400 font-bold text-center select-none"></span>
+                        <span class="w-8 shrink-0 text-right pr-3 text-slate-500 select-none text-[11.5px]">${lineNum}</span>
+                        <span class="whitespace-pre pr-4">${highlightCSharpLine(line)}</span>
+                    </div>
+                `;
+            }).join("");
+
+            programContainer.innerHTML = PROGRAM_CS_LINES.map((line, idx) => {
+                const lineNum = idx + 1;
+                return `
+                    <div id="code-program-${lineNum}" class="code-line flex items-stretch px-2 py-[1px] hover:bg-white/5">
+                        <span id="gutter-program-${lineNum}" class="w-5 shrink-0 text-amber-400 font-bold text-center select-none"></span>
+                        <span class="w-8 shrink-0 text-right pr-3 text-slate-500 select-none text-[11.5px]">${lineNum}</span>
+                        <span class="whitespace-pre pr-4">${highlightCSharpLine(line)}</span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // =========================================================================
+        // 3. TRACE GENERATOR ENGINE (Accurate Line-by-Line C# Execution State)
+        // =========================================================================
+        function cloneConsoleLines(lines) {
+            return lines.map(line => ({
+                segments: line.segments.map(seg => ({ ...seg }))
+            }));
+        }
+
+        function appendConsoleWrite(consoleLines, text, isInput = false) {
+            if (consoleLines.length === 0) {
+                consoleLines.push({ segments: [] });
+            }
+            consoleLines[consoleLines.length - 1].segments.push({ text, isInput });
+        }
+
+        function appendConsoleWriteLine(consoleLines, text = "", isInput = false) {
+            if (consoleLines.length === 0) {
+                consoleLines.push({ segments: [] });
+            }
+            if (text !== "") {
+                consoleLines[consoleLines.length - 1].segments.push({ text, isInput });
+            }
+            // Start a fresh next line
+            consoleLines.push({ segments: [] });
+        }
+
+        function generateProgramTrace(riversArray, targetLetter) {
+            const steps = [];
+            const rvName = [];
+            let staticInitialized = false;
+            const consoleLines = [{ segments: [] }];
+
+            // Main local variables tracker
+            let mainVars = []; // objects { method, name, type, value, changed }
+
+            function recordStep({
+                file,
+                line,
+                callerLine = null,
+                phase,
+                explanation,
+                stack,
+                locals,
+                highlightIndex = null,
+                highlightType = null // 'added' | 'inspect' | 'match'
+            }) {
+                steps.push({
+                    file,
+                    line,
+                    callerLine,
+                    phase,
+                    explanation,
+                    staticInitialized,
+                    rvName: [...rvName],
+                    highlightIndex,
+                    highlightType,
+                    stack: [...stack],
+                    locals: locals.map(v => ({ ...v })),
+                    consoleLines: cloneConsoleLines(consoleLines)
+                });
+            }
+
+            // --- Entry into Program.Main ---
+            recordStep({
+                file: "program",
+                line: 7,
+                phase: "Стартиране на Main()",
+                explanation: `Програмата стартира от входната точка <code>static void Main(string[] args)</code> в класа <code>Program</code>. Все още не е направено обръщение към класа <code>River</code>.`,
+                stack: ["Program.Main"],
+                locals: []
+            });
+
+            // Line 9: Header Title
+            appendConsoleWriteLine(consoleLines, "ГЕОГРАФСКА ИНФОРМАЦИОННА СИСТЕМА (РЕКИ)");
+            recordStep({
+                file: "program",
+                line: 9,
+                phase: "Заглавна част",
+                explanation: `Отпечатва се главното заглавие на програмата в конзолата чрез <code>Console.WriteLine(...)</code>.`,
+                stack: ["Program.Main"],
+                locals: []
+            });
+
+            // Line 10: 46 '*'
+            appendConsoleWriteLine(consoleLines, "*".repeat(46));
+            recordStep({
+                file: "program",
+                line: 10,
+                phase: "Заглавна част",
+                explanation: `Конструкторът <code>new String('*', 46)</code> създава низ от 46 звездички и го отпечатва на нов ред.`,
+                stack: ["Program.Main"],
+                locals: []
+            });
+
+            // Line 11: Subtitle
+            appendConsoleWriteLine(consoleLines, "Въвеждане на имена на реки");
+            recordStep({
+                file: "program",
+                line: 11,
+                phase: "Секция за въвеждане",
+                explanation: `Извежда се подзаглавие за секцията с въвеждане на имена на реки.`,
+                stack: ["Program.Main"],
+                locals: []
+            });
+
+            // Line 12: 46 '='
+            appendConsoleWriteLine(consoleLines, "=".repeat(46));
+            recordStep({
+                file: "program",
+                line: 12,
+                phase: "Секция за въвеждане",
+                explanation: `Извежда се разделителен ред от 46 знака <code>'='</code>.`,
+                stack: ["Program.Main"],
+                locals: []
+            });
+
+            // Line 13: string r = "";
+            mainVars = [{ method: "Main", name: "r", type: "string", value: '""', changed: true }];
+            recordStep({
+                file: "program",
+                line: 13,
+                phase: "Локална променлива",
+                explanation: `Декларира се локална променлива <code>r</code> от тип <code>string</code> в стека на <code>Main</code> с начална стойност празен низ <code>""</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+            mainVars[0].changed = false;
+
+            // Prepare input stream: all rivers followed by "..."
+            const inputSequence = [...riversArray, "..."];
+
+            for (let idx = 0; idx < inputSequence.length; idx++) {
+                const currentInput = inputSequence[idx];
+
+                // Line 14: do
+                recordStep({
+                    file: "program",
+                    line: 14,
+                    phase: `Цикъл do-while (итерация ${idx + 1})`,
+                    explanation: `Начало на итерация №${idx + 1} на цикъла с постусловие <code>do ... while (true)</code>.`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+
+                // Line 16: Console.Write prompt
+                appendConsoleWrite(consoleLines, "Въведете име на река: (... за край): ");
+                recordStep({
+                    file: "program",
+                    line: 16,
+                    phase: "Подкана за вход",
+                    explanation: `<code>Console.Write(...)</code> извежда подкана за въвеждане на река, като курсорът остава на <strong>същия ред</strong>.`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+
+                // Line 17: r = Console.ReadLine();
+                appendConsoleWriteLine(consoleLines, currentInput, true);
+                mainVars = [{ method: "Main", name: "r", type: "string", value: `"${currentInput}"`, changed: true }];
+                recordStep({
+                    file: "program",
+                    line: 17,
+                    phase: "Четене от клавиатурата",
+                    explanation: `Потребителят въвежда <code>"${escapeHtml(currentInput)}"</code>. Методът <code>Console.ReadLine()</code> връща низа и го записва в променливата <code>r</code>.`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+                mainVars[0].changed = false;
+
+                // Line 18: if (r == "...") break;
+                const isEndSignal = currentInput === "...";
+                recordStep({
+                    file: "program",
+                    line: 18,
+                    phase: "Проверка за край",
+                    explanation: isEndSignal
+                        ? `Проверка: <code>r == "..."</code> ➔ <code>"${escapeHtml(currentInput)}" == "..."</code> е <strong>true</strong>! Изпълнява се операторът <code>break</code> и цикълът приключва.`
+                        : `Проверка: <code>r == "..."</code> ➔ <code>"${escapeHtml(currentInput)}" == "..."</code> е <strong>false</strong>. Продължаваме към добавяне на реката.`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+
+                if (isEndSignal) {
+                    break;
+                }
+
+                // Line 19: River.AddRiver(r);
+                recordStep({
+                    file: "program",
+                    line: 19,
+                    phase: "Извикване на статичен метод",
+                    explanation: `Чрез името на класа се извиква статичният метод <code>River.AddRiver(r)</code> с аргумент <code>"${escapeHtml(currentInput)}"</code> (без да е създаван обект с <code>new River()</code>!).`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+
+                // Static field initialization before first static member access!
+                if (!staticInitialized) {
+                    staticInitialized = true;
+                    recordStep({
+                        file: "river",
+                        line: 11,
+                        callerLine: 19,
+                        phase: "Статична инициализация на River",
+                        explanation: `Тъй като това е <strong>първото обръщение</strong> към класа <code>River</code>, CLR автоматично заделя и инициализира статичното частно поле <code>static List&lt;string&gt; rvName = new List&lt;string&gt;()</code> в статичната памет (празен списък, <code>Count = 0</code>).`,
+                        stack: ["Program.Main", "River..cctor (static init)"],
+                        locals: mainVars
+                    });
+                }
+
+                // River.cs Line 13: AddRiver signature
+                const addRiverLocals = [
+                    ...mainVars,
+                    { method: "River.AddRiver", name: "riverName", type: "string", value: `"${currentInput}"`, changed: true }
+                ];
+                recordStep({
+                    file: "river",
+                    line: 13,
+                    callerLine: 19,
+                    phase: "Влизане в River.AddRiver",
+                    explanation: `Управлението влиза в <code>River.AddRiver(string riverName)</code>. Параметърът <code>riverName</code> приема копие на подадената стойност <code>"${escapeHtml(currentInput)}"</code>.`,
+                    stack: ["Program.Main", "River.AddRiver"],
+                    locals: addRiverLocals
+                });
+
+                // River.cs Line 15: rvName.Add(riverName);
+                rvName.push(currentInput);
+                const steadyAddLocals = addRiverLocals.map(v => ({ ...v, changed: false }));
+                recordStep({
+                    file: "river",
+                    line: 15,
+                    callerLine: 19,
+                    phase: "Добавяне в статичния списък",
+                    explanation: `Елементът <code>"${escapeHtml(currentInput)}"</code> се добавя в края на статичния списък <code>rvName</code> на индекс <code>[${rvName.length - 1}]</code>. Вече <code>rvName.Count = ${rvName.length}</code>.`,
+                    stack: ["Program.Main", "River.AddRiver"],
+                    locals: steadyAddLocals,
+                    highlightIndex: rvName.length - 1,
+                    highlightType: "added"
+                });
+
+                // River.cs Line 16: closing brace
+                recordStep({
+                    file: "river",
+                    line: 16,
+                    callerLine: 19,
+                    phase: "Край на River.AddRiver",
+                    explanation: `Методът <code>AddRiver</code> приключва. Локалният му параметър <code>riverName</code> се освобождава от стека, но списъкът <code>River.rvName</code> остава съхранен в статичната памет!`,
+                    stack: ["Program.Main", "River.AddRiver"],
+                    locals: steadyAddLocals,
+                    highlightIndex: rvName.length - 1,
+                    highlightType: "added"
+                });
+
+                // Program.cs Line 21: while (true);
+                recordStep({
+                    file: "program",
+                    line: 21,
+                    phase: "Проверка на while (true)",
+                    explanation: `Условието на цикъла е константата <code>true</code>, затова управлението се връща обратно към <code>do</code> за въвеждане на следваща река.`,
+                    stack: ["Program.Main"],
+                    locals: mainVars
+                });
+            }
+
+            // --- Section 2: Display all rivers ---
+            appendConsoleWriteLine(consoleLines, "-".repeat(46));
+            recordStep({
+                file: "program",
+                line: 22,
+                phase: "Отпечатване на всички реки",
+                explanation: `След излизане от цикъла с <code>break</code> се отпечатва разделителен ред от 46 тирета <code>'-'</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWriteLine(consoleLines, "Списък на всички въведени реки");
+            recordStep({
+                file: "program",
+                line: 23,
+                phase: "Отпечатване на всички реки",
+                explanation: `Отпечатва се заглавието „Списък на всички въведени реки“.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWriteLine(consoleLines, "=".repeat(46));
+            recordStep({
+                file: "program",
+                line: 24,
+                phase: "Отпечатване на всички реки",
+                explanation: `Отпечатва се разделителен ред от 46 знака <code>'='</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // Line 25: River.DisplayRivers();
+            recordStep({
+                file: "program",
+                line: 25,
+                phase: "Извикване на River.DisplayRivers()",
+                explanation: `Извиква се статичният метод <code>River.DisplayRivers()</code>, който има директен достъп до частното статично поле <code>rvName</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            if (!staticInitialized) {
+                staticInitialized = true;
+                recordStep({
+                    file: "river",
+                    line: 11,
+                    callerLine: 25,
+                    phase: "Статична инициализация на River",
+                    explanation: `При първото обръщение към <code>River</code> се инициализира статичният списък <code>rvName</code> (празен списък, <code>Count = 0</code>).`,
+                    stack: ["Program.Main", "River..cctor (static init)"],
+                    locals: mainVars
+                });
+            }
+
+            // River.cs Line 18: DisplayRivers entry
+            recordStep({
+                file: "river",
+                line: 18,
+                callerLine: 25,
+                phase: "Влизане в DisplayRivers()",
+                explanation: `Управлението влиза в <code>River.DisplayRivers()</code>. Списъкът <code>rvName</code> съдържа <strong>${rvName.length}</strong> елемента.`,
+                stack: ["Program.Main", "River.DisplayRivers"],
+                locals: mainVars
+            });
+
+            // Loop inside DisplayRivers
+            for (let i = 0; i <= rvName.length; i++) {
+                const cond = i < rvName.length;
+                const displayLocals = [
+                    ...mainVars,
+                    { method: "DisplayRivers", name: "i", type: "int", value: String(i), changed: true }
+                ];
+                recordStep({
+                    file: "river",
+                    line: 20,
+                    callerLine: 25,
+                    phase: "Цикъл for в DisplayRivers",
+                    explanation: i === 0
+                        ? `Инициализира се брояч <code>i = 0</code>. Проверка: <code>i &lt; rvName.Count</code> ➔ <code>0 &lt; ${rvName.length}</code> е <strong>${cond}</strong>.`
+                        : `Броячът се увеличава (<code>i++</code> ➔ <code>${i}</code>). Проверка: <code>${i} &lt; ${rvName.length}</code> е <strong>${cond}</strong>${!cond ? " — цикълът завършва." : "."}`,
+                    stack: ["Program.Main", "River.DisplayRivers"],
+                    locals: displayLocals,
+                    highlightIndex: cond ? i : null,
+                    highlightType: cond ? "inspect" : null
+                });
+
+                if (!cond) break;
+
+                // Line 22: Console.WriteLine(rvName[i]);
+                appendConsoleWriteLine(consoleLines, rvName[i]);
+                const steadyDispLocals = displayLocals.map(v => ({ ...v, changed: false }));
+                recordStep({
+                    file: "river",
+                    line: 22,
+                    callerLine: 25,
+                    phase: "Печат на река",
+                    explanation: `Достъпва се елементът <code>rvName[${i}]</code> (<code>"${escapeHtml(rvName[i])}"</code>) и се отпечатва на нов ред в конзолата.`,
+                    stack: ["Program.Main", "River.DisplayRivers"],
+                    locals: steadyDispLocals,
+                    highlightIndex: i,
+                    highlightType: "match"
+                });
+            }
+
+            // Line 24: End DisplayRivers
+            recordStep({
+                file: "river",
+                line: 24,
+                callerLine: 25,
+                phase: "Край на DisplayRivers()",
+                explanation: `Методът <code>DisplayRivers()</code> завършва и връща управлението обратно в <code>Main()</code>.`,
+                stack: ["Program.Main", "River.DisplayRivers"],
+                locals: mainVars
+            });
+
+            // --- Section 3: MaxFirstRiverName ---
+            appendConsoleWriteLine(consoleLines, "-".repeat(46));
+            recordStep({
+                file: "program",
+                line: 26,
+                phase: "Търсене на най-дълго име",
+                explanation: `Отпечатва се разделителен ред от 46 знака <code>'-'</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWriteLine(consoleLines, "Първото срещане на най-дълго име на река");
+            recordStep({
+                file: "program",
+                line: 27,
+                phase: "Търсене на най-дълго име",
+                explanation: `Отпечатва се заглавието за секцията с най-дългото име на река.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWriteLine(consoleLines, "=".repeat(46));
+            recordStep({
+                file: "program",
+                line: 28,
+                phase: "Търсене на най-дълго име",
+                explanation: `Отпечатва се разделителен ред от 46 знака <code>'='</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // Line 29: Call MaxFirstRiverName inside Console.WriteLine
+            recordStep({
+                file: "program",
+                line: 29,
+                phase: "Извикване на MaxFirstRiverName()",
+                explanation: `Преди <code>Console.WriteLine(...)</code> да отпечата резултата, първо трябва да се изпълни <code>River.MaxFirstRiverName()</code>, който връща стойност от тип <code>string</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // River.cs Line 26
+            recordStep({
+                file: "river",
+                line: 26,
+                callerLine: 29,
+                phase: "Влизане в MaxFirstRiverName()",
+                explanation: `Управлението влиза в статичния метод <code>MaxFirstRiverName()</code>.`,
+                stack: ["Program.Main", "River.MaxFirstRiverName"],
+                locals: mainVars
+            });
+
+            let riverMax = "";
+            let cntMax = 0;
+
+            // Line 28: string river = "";
+            recordStep({
+                file: "river",
+                line: 28,
+                callerLine: 29,
+                phase: "Инициализация на максимум",
+                explanation: `Създава се локална променлива <code>river = ""</code>, която ще пази името на най-дългата намерена до момента река.`,
+                stack: ["Program.Main", "River.MaxFirstRiverName"],
+                locals: [
+                    ...mainVars,
+                    { method: "MaxFirstRiverName", name: "river", type: "string", value: '""', changed: true }
+                ]
+            });
+
+            // Line 29: int cnt = 0;
+            recordStep({
+                file: "river",
+                line: 29,
+                callerLine: 29,
+                phase: "Инициализация на максимум",
+                explanation: `Създава се локална променлива <code>cnt = 0</code> за броя символи на най-дългото име до момента.`,
+                stack: ["Program.Main", "River.MaxFirstRiverName"],
+                locals: [
+                    ...mainVars,
+                    { method: "MaxFirstRiverName", name: "river", type: "string", value: '""', changed: false },
+                    { method: "MaxFirstRiverName", name: "cnt", type: "int", value: "0", changed: true }
+                ]
+            });
+
+            if (rvName.length === 0) {
+                recordStep({
+                    file: "river",
+                    line: 30,
+                    callerLine: 29,
+                    phase: "Цикъл foreach",
+                    explanation: `Списъкът <code>rvName</code> е празен, затова тялото на <code>foreach</code> се пропуска.`,
+                    stack: ["Program.Main", "River.MaxFirstRiverName"],
+                    locals: [
+                        ...mainVars,
+                        { method: "MaxFirstRiverName", name: "river", type: "string", value: '""', changed: false },
+                        { method: "MaxFirstRiverName", name: "cnt", type: "int", value: "0", changed: false }
+                    ]
+                });
+            } else {
+                for (let idx = 0; idx < rvName.length; idx++) {
+                    const s = rvName[idx];
+
+                    // Line 30: foreach (string s in rvName)
+                    recordStep({
+                        file: "river",
+                        line: 30,
+                        callerLine: 29,
+                        phase: `Обхождане с foreach (елемент [${idx}])`,
+                        explanation: `Цикълът <code>foreach</code> взима следващия елемент от <code>rvName</code>: <code>s = "${escapeHtml(s)}"</code> (дължина <code>${s.length}</code> букви).`,
+                        stack: ["Program.Main", "River.MaxFirstRiverName"],
+                        locals: [
+                            ...mainVars,
+                            { method: "MaxFirstRiverName", name: "river", type: "string", value: `"${riverMax}"`, changed: false },
+                            { method: "MaxFirstRiverName", name: "cnt", type: "int", value: String(cntMax), changed: false },
+                            { method: "MaxFirstRiverName", name: "s", type: "string", value: `"${s}"`, changed: true }
+                        ],
+                        highlightIndex: idx,
+                        highlightType: "inspect"
+                    });
+
+                    // Line 32: if (s.Length > cnt)
+                    const isStrictlyLonger = s.length > cntMax;
+                    const equalLengthNote = (s.length === cntMax && cntMax > 0)
+                        ? ` Забележете: <code>"${escapeHtml(s)}"</code> има същата дължина (${s.length}) като <code>"${escapeHtml(riverMax)}"</code>, но заради строгото неравенство <code>&gt;</code> резултатът е <strong>false</strong> и се запазва първата срещната река!`
+                        : "";
+
+                    recordStep({
+                        file: "river",
+                        line: 32,
+                        callerLine: 29,
+                        phase: "Сравнение на дължините",
+                        explanation: `Проверка: <code>s.Length &gt; cnt</code> ➔ <code>${s.length} &gt; ${cntMax}</code> е <strong>${isStrictlyLonger}</strong>.${equalLengthNote}`,
+                        stack: ["Program.Main", "River.MaxFirstRiverName"],
+                        locals: [
+                            ...mainVars,
+                            { method: "MaxFirstRiverName", name: "river", type: "string", value: `"${riverMax}"`, changed: false },
+                            { method: "MaxFirstRiverName", name: "cnt", type: "int", value: String(cntMax), changed: false },
+                            { method: "MaxFirstRiverName", name: "s", type: "string", value: `"${s}"`, changed: false }
+                        ],
+                        highlightIndex: idx,
+                        highlightType: isStrictlyLonger ? "match" : "inspect"
+                    });
+
+                    if (isStrictlyLonger) {
+                        riverMax = s;
+                        // Line 34: river = s;
+                        recordStep({
+                            file: "river",
+                            line: 34,
+                            callerLine: 29,
+                            phase: "Нов максимум",
+                            explanation: `Открито е по-дълго име! Записваме <code>river = "${escapeHtml(riverMax)}"</code>.`,
+                            stack: ["Program.Main", "River.MaxFirstRiverName"],
+                            locals: [
+                                ...mainVars,
+                                { method: "MaxFirstRiverName", name: "river", type: "string", value: `"${riverMax}"`, changed: true },
+                                { method: "MaxFirstRiverName", name: "cnt", type: "int", value: String(cntMax), changed: false },
+                                { method: "MaxFirstRiverName", name: "s", type: "string", value: `"${s}"`, changed: false }
+                            ],
+                            highlightIndex: idx,
+                            highlightType: "match"
+                        });
+
+                        cntMax = s.length;
+                        // Line 35: cnt = s.Length;
+                        recordStep({
+                            file: "river",
+                            line: 35,
+                            callerLine: 29,
+                            phase: "Обновяване на cnt",
+                            explanation: `Обновяваме максималната дължина: <code>cnt = s.Length</code> ➔ <code>${cntMax}</code>.`,
+                            stack: ["Program.Main", "River.MaxFirstRiverName"],
+                            locals: [
+                                ...mainVars,
+                                { method: "MaxFirstRiverName", name: "river", type: "string", value: `"${riverMax}"`, changed: false },
+                                { method: "MaxFirstRiverName", name: "cnt", type: "int", value: String(cntMax), changed: true },
+                                { method: "MaxFirstRiverName", name: "s", type: "string", value: `"${s}"`, changed: false }
+                            ],
+                            highlightIndex: idx,
+                            highlightType: "match"
+                        });
+                    }
+                }
+            }
+
+            // Line 38: return river;
+            recordStep({
+                file: "river",
+                line: 38,
+                callerLine: 29,
+                phase: "Връщане на резултат (return)",
+                explanation: `Всички елементи са проверени. Операторът <code>return river;</code> връща низа <code>"${escapeHtml(riverMax)}"</code> към мястото на извикване в <code>Main()</code>.`,
+                stack: ["Program.Main", "River.MaxFirstRiverName"],
+                locals: [
+                    ...mainVars,
+                    { method: "MaxFirstRiverName", name: "river", type: "string", value: `"${riverMax}"`, changed: false },
+                    { method: "MaxFirstRiverName", name: "cnt", type: "int", value: String(cntMax), changed: false }
+                ]
+            });
+
+            // Back to Program.cs Line 29 to print returned value
+            appendConsoleWriteLine(consoleLines, riverMax);
+            recordStep({
+                file: "program",
+                line: 29,
+                phase: "Отпечатване на върнатия резултат",
+                explanation: `<code>Console.WriteLine(...)</code> получава върнатата от <code>River.MaxFirstRiverName()</code> стойност <code>"${escapeHtml(riverMax)}"</code> и я извежда на екрана.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // --- Section 4: PrintWithFirstLetter ---
+            appendConsoleWriteLine(consoleLines, "=".repeat(46));
+            recordStep({
+                file: "program",
+                line: 30,
+                phase: "Търсене по първа буква",
+                explanation: `Отпечатва се разделителен ред от 46 знака <code>'='</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWriteLine(consoleLines, "Имена на реки, започващи с определена буква");
+            recordStep({
+                file: "program",
+                line: 31,
+                phase: "Търсене по първа буква",
+                explanation: `Извежда се пояснително заглавие за търсенето по начална буква.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            appendConsoleWrite(consoleLines, "Въведете първата буква: ");
+            recordStep({
+                file: "program",
+                line: 32,
+                phase: "Подкана за буква",
+                explanation: `Извежда се подкана <code>"Въведете първата буква: "</code> без преминаване на нов ред.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // Line 33: char f = char.Parse(Console.ReadLine());
+            appendConsoleWriteLine(consoleLines, targetLetter, true);
+            mainVars = [
+                { method: "Main", name: "r", type: "string", value: '"..."', changed: false },
+                { method: "Main", name: "f", type: "char", value: `'${targetLetter}'`, changed: true }
+            ];
+            recordStep({
+                file: "program",
+                line: 33,
+                phase: "Четене на символ (char.Parse)",
+                explanation: `Потребителят въвежда <code>"${escapeHtml(targetLetter)}"</code>. <code>Console.ReadLine()</code> прочита низа, а <code>char.Parse(...)</code> го преобразува в единичен символ <code>char f = '${escapeHtml(targetLetter)}'</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+            mainVars[1].changed = false;
+
+            // Line 34: 46 '-'
+            appendConsoleWriteLine(consoleLines, "-".repeat(46));
+            recordStep({
+                file: "program",
+                line: 34,
+                phase: "Разделител",
+                explanation: `Отпечатва се разделителен ред от 46 тирета преди резултата от търсенето.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // Line 35: River.PrintWithFirstLetter(f);
+            recordStep({
+                file: "program",
+                line: 35,
+                phase: "Извикване на PrintWithFirstLetter",
+                explanation: `Извиква се статичният метод <code>River.PrintWithFirstLetter(f)</code>, като му се подава символът <code>'${escapeHtml(targetLetter)}'</code>.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // River.cs Line 41
+            recordStep({
+                file: "river",
+                line: 41,
+                callerLine: 35,
+                phase: "Влизане в PrintWithFirstLetter",
+                explanation: `Управлението влиза в <code>PrintWithFirstLetter(char first)</code>. Параметърът <code>first</code> приема стойност <code>'${escapeHtml(targetLetter)}'</code> (забележете: локалната променлива <code>f</code> в <code>Main</code> и локалната <code>f</code> тук са в различни стекови рамки!).`,
+                stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                locals: [
+                    ...mainVars,
+                    { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: true }
+                ]
+            });
+
+            // Line 43: bool f = false;
+            let foundFlag = false;
+            recordStep({
+                file: "river",
+                line: 43,
+                callerLine: 35,
+                phase: "Булев флаг f = false",
+                explanation: `Инициализира се булев флаг <code>bool f = false</code>. Той ще следи дали сме открили поне една река, започваща с <code>'${escapeHtml(targetLetter)}'</code>.`,
+                stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                locals: [
+                    ...mainVars,
+                    { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                    { method: "PrintWithFirstLetter", name: "f", type: "bool", value: "false", changed: true }
+                ]
+            });
+
+            // Loop Line 44: for (int i = 0; i < rvName.Count; i++)
+            for (let i = 0; i <= rvName.length; i++) {
+                const cond = i < rvName.length;
+                recordStep({
+                    file: "river",
+                    line: 44,
+                    callerLine: 35,
+                    phase: "Цикъл за проверка на първа буква",
+                    explanation: i === 0
+                        ? `Начало на цикъла с <code>i = 0</code>. Проверка: <code>0 &lt; ${rvName.length}</code> е <strong>${cond}</strong>.`
+                        : `Увеличаваме <code>i</code> на <code>${i}</code>. Проверка: <code>${i} &lt; ${rvName.length}</code> е <strong>${cond}</strong>${!cond ? " — излизаме от цикъла." : "."}`,
+                    stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                    locals: [
+                        ...mainVars,
+                        { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                        { method: "PrintWithFirstLetter", name: "f", type: "bool", value: String(foundFlag), changed: false },
+                        { method: "PrintWithFirstLetter", name: "i", type: "int", value: String(i), changed: true }
+                    ],
+                    highlightIndex: cond ? i : null,
+                    highlightType: cond ? "inspect" : null
+                });
+
+                if (!cond) break;
+
+                const currentRiver = rvName[i];
+                const idxOfFirst = currentRiver.indexOf(targetLetter);
+                const startsWithTarget = idxOfFirst === 0;
+
+                // Line 46: if (rvName[i].IndexOf(first) == 0)
+                recordStep({
+                    file: "river",
+                    line: 46,
+                    callerLine: 35,
+                    phase: "Проверка чрез IndexOf(first) == 0",
+                    explanation: `За <code>rvName[${i}] = "${escapeHtml(currentRiver)}"</code> методът <code>IndexOf('${escapeHtml(targetLetter)}')</code> връща <code>${idxOfFirst}</code>. Проверката <code>${idxOfFirst} == 0</code> се оценява до <strong>${startsWithTarget}</strong>.`,
+                    stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                    locals: [
+                        ...mainVars,
+                        { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                        { method: "PrintWithFirstLetter", name: "f", type: "bool", value: String(foundFlag), changed: false },
+                        { method: "PrintWithFirstLetter", name: "i", type: "int", value: String(i), changed: false }
+                    ],
+                    highlightIndex: i,
+                    highlightType: startsWithTarget ? "match" : "inspect"
+                });
+
+                if (startsWithTarget) {
+                    // Line 48: Console.WriteLine(rvName[i]);
+                    appendConsoleWriteLine(consoleLines, currentRiver);
+                    recordStep({
+                        file: "river",
+                        line: 48,
+                        callerLine: 35,
+                        phase: "Съвпадение по първа буква!",
+                        explanation: `Реката <code>"${escapeHtml(currentRiver)}"</code> започва с <code>'${escapeHtml(targetLetter)}'</code> и се отпечатва в конзолата.`,
+                        stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                        locals: [
+                            ...mainVars,
+                            { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                            { method: "PrintWithFirstLetter", name: "f", type: "bool", value: String(foundFlag), changed: false },
+                            { method: "PrintWithFirstLetter", name: "i", type: "int", value: String(i), changed: false }
+                        ],
+                        highlightIndex: i,
+                        highlightType: "match"
+                    });
+
+                    // Line 49: f = true;
+                    const flagChanged = !foundFlag;
+                    foundFlag = true;
+                    recordStep({
+                        file: "river",
+                        line: 49,
+                        callerLine: 35,
+                        phase: "Вдигане на флага f = true",
+                        explanation: `Флагът <code>f</code> получава стойност <code>true</code>, отбелязвайки, че е намерена поне една река с тази начална буква.`,
+                        stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                        locals: [
+                            ...mainVars,
+                            { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                            { method: "PrintWithFirstLetter", name: "f", type: "bool", value: "true", changed: flagChanged },
+                            { method: "PrintWithFirstLetter", name: "i", type: "int", value: String(i), changed: false }
+                        ],
+                        highlightIndex: i,
+                        highlightType: "match"
+                    });
+                }
+            }
+
+            // Line 52: if (f == false)
+            const noMatch = foundFlag === false;
+            recordStep({
+                file: "river",
+                line: 52,
+                callerLine: 35,
+                phase: "Проверка на булевия флаг след цикъла",
+                explanation: `След края на цикъла проверяваме флага: <code>f == false</code> ➔ <code>${foundFlag} == false</code> е <strong>${noMatch}</strong>.`,
+                stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                locals: [
+                    ...mainVars,
+                    { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                    { method: "PrintWithFirstLetter", name: "f", type: "bool", value: String(foundFlag), changed: false }
+                ]
+            });
+
+            if (noMatch) {
+                // Line 54: Print not found message
+                appendConsoleWriteLine(consoleLines, "Няма река, започваща с такава буква!");
+                recordStep({
+                    file: "river",
+                    line: 54,
+                    callerLine: 35,
+                    phase: "Съобщение при липса на съвпадение",
+                    explanation: `Тъй като нито една река не започва с <code>'${escapeHtml(targetLetter)}'</code> (<code>f</code> остана <code>false</code>), се извежда съобщението <code>"Няма река, започваща с такава буква!"</code>.`,
+                    stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                    locals: [
+                        ...mainVars,
+                        { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                        { method: "PrintWithFirstLetter", name: "f", type: "bool", value: "false", changed: false }
+                    ]
+                });
+            }
+
+            // Line 56: End PrintWithFirstLetter
+            recordStep({
+                file: "river",
+                line: 56,
+                callerLine: 35,
+                phase: "Край на PrintWithFirstLetter",
+                explanation: `Методът <code>PrintWithFirstLetter</code> приключва и управлението се връща в <code>Main()</code>.`,
+                stack: ["Program.Main", "River.PrintWithFirstLetter"],
+                locals: [
+                    ...mainVars,
+                    { method: "PrintWithFirstLetter", name: "first", type: "char", value: `'${targetLetter}'`, changed: false },
+                    { method: "PrintWithFirstLetter", name: "f", type: "bool", value: String(foundFlag), changed: false }
+                ]
+            });
+
+            // Program.cs Line 36: Console.ReadKey(true);
+            recordStep({
+                file: "program",
+                line: 36,
+                phase: "Изчакване на клавиш (ReadKey)",
+                explanation: `<code>Console.ReadKey(true)</code> изчаква натискане на клавиш без да го отпечатва на екрана, за да не се затвори веднага конзолният прозорец.`,
+                stack: ["Program.Main"],
+                locals: mainVars
+            });
+
+            // Program.cs Line 37: End of Main
+            recordStep({
+                file: "program",
+                line: 37,
+                phase: "Край на програмата",
+                explanation: `Изпълнението на <code>Main()</code> завършва успешно! През цялото време четирите статични метода на класа <code>River</code> работиха върху общия статичен списък <code>River.rvName</code>.`,
+                stack: ["Program.Main (приключил)"],
+                locals: mainVars
+            });
+
+            return steps;
+        }
+
+        // =========================================================================
+        // 4. APPLICATION STATE & UI RENDERING
+        // =========================================================================
+        let traceSteps = [];
+        let currentStepIndex = 0;
+        let autoPlayTimer = null;
+        let lastActiveCodeEl = null;
+        let lastActiveGutterEl = null;
+        let lastCallerCodeEl = null;
+        let lastCallerGutterEl = null;
+
+        function getAutoDelayMs() {
+            const sliderVal = Number(document.getElementById("speedSlider").value);
+            // Invert slider so moving right = faster! (min 150ms, max 1600ms)
+            return 1750 - sliderVal;
+        }
+
+        function updateSpeedLabel() {
+            const ms = getAutoDelayMs();
+            document.getElementById("speedValueLabel").textContent = (ms / 1000).toFixed(2) + "s";
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            const btnAuto = document.getElementById("btnAuto");
+            btnAuto.innerHTML = "⏯ Авто";
+            btnAuto.classList.remove("bg-amber-600", "hover:bg-amber-500");
+            btnAuto.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+        }
+
+        function startAutoPlay() {
+            if (currentStepIndex >= traceSteps.length - 1) {
+                currentStepIndex = 0;
+                renderCurrentStep();
+            }
+            const btnAuto = document.getElementById("btnAuto");
+            btnAuto.innerHTML = "⏸ Пауза";
+            btnAuto.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+            btnAuto.classList.add("bg-amber-600", "hover:bg-amber-500");
+
+            autoPlayTimer = setInterval(() => {
+                if (currentStepIndex < traceSteps.length - 1) {
+                    currentStepIndex++;
+                    renderCurrentStep();
+                } else {
+                    stopAutoPlay();
+                }
+            }, getAutoDelayMs());
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function renderCurrentStep() {
+            if (!traceSteps.length) return;
+            const step = traceSteps[currentStepIndex];
+
+            // 1. Update Controls & Progress
+            document.getElementById("stepCounterBadge").textContent =
+                `Стъпка ${currentStepIndex + 1} от ${traceSteps.length}`;
+            document.getElementById("btnStart").disabled = currentStepIndex === 0;
+            document.getElementById("btnPrev").disabled = currentStepIndex === 0;
+            document.getElementById("btnNext").disabled = currentStepIndex === traceSteps.length - 1;
+            document.getElementById("btnEnd").disabled = currentStepIndex === traceSteps.length - 1;
+
+            const pct = traceSteps.length > 1
+                ? (currentStepIndex / (traceSteps.length - 1)) * 100
+                : 100;
+            document.getElementById("progressFill").style.width = `${pct}%`;
+
+            // 2. Highlight Active Line & Call-Site Line in C# Code + Smooth Scroll
+            if (lastActiveCodeEl) lastActiveCodeEl.classList.remove("code-line-active");
+            if (lastActiveGutterEl) lastActiveGutterEl.textContent = "";
+            if (lastCallerCodeEl) lastCallerCodeEl.classList.remove("code-line-caller");
+            if (lastCallerGutterEl) lastCallerGutterEl.textContent = "";
+
+            const activeEl = document.getElementById(`code-${step.file}-${step.line}`);
+            const activeGutter = document.getElementById(`gutter-${step.file}-${step.line}`);
+            if (activeEl && activeGutter) {
+                activeEl.classList.add("code-line-active");
+                activeGutter.textContent = "▶";
+                lastActiveCodeEl = activeEl;
+                lastActiveGutterEl = activeGutter;
+
+                // Smoothly scroll inside code container without jumping the main page
+                activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+
+            if (step.callerLine !== null) {
+                const callerEl = document.getElementById(`code-program-${step.callerLine}`);
+                const callerGutter = document.getElementById(`gutter-program-${step.callerLine}`);
+                if (callerEl && callerGutter) {
+                    callerEl.classList.add("code-line-caller");
+                    callerGutter.innerHTML = `<span class="text-sky-400 text-[11px]" title="Ред на извикване в Main">↳</span>`;
+                    lastCallerCodeEl = callerEl;
+                    lastCallerGutterEl = callerGutter;
+                }
+            }
+
+            document.getElementById("activeFileBadge").innerHTML =
+                `Активен файл: <strong class="${step.file === 'river' ? 'text-teal-400' : 'text-sky-400'}">${step.file === 'river' ? 'River.cs' : 'Program.cs'} (ред ${step.line})</strong>`;
+
+            // 3. Explanation Card
+            document.getElementById("stepPhaseBadge").textContent = step.phase;
+            document.getElementById("stepExplanationText").innerHTML = step.explanation;
+
+            // 4. Static Memory Visualization (River.rvName)
+            const rvCountBadge = document.getElementById("rvCountBadge");
+            const staticStatusLabel = document.getElementById("staticStatusLabel");
+            const staticCellsContainer = document.getElementById("staticMemoryCells");
+
+            rvCountBadge.textContent = `rvName.Count = ${step.rvName.length}`;
+
+            if (!step.staticInitialized) {
+                staticStatusLabel.textContent = "Все още не е инициализирано (преди 1-во обръщение към River)";
+                staticCellsContainer.innerHTML = `
+                    <div class="w-full h-full flex items-center justify-center text-center p-3">
+                        <div class="text-xs text-slate-500 max-w-xs">
+                            Полето <code class="font-mono text-slate-700 font-semibold">static List&lt;string&gt; rvName</code> се инициализира автоматично при първото извикване на статичен метод на класа <code class="font-mono text-slate-700 font-semibold">River</code>.
+                        </div>
+                    </div>
+                `;
+            } else if (step.rvName.length === 0) {
+                staticStatusLabel.textContent = "Инициализиран празен списък в статичната памет";
+                staticCellsContainer.innerHTML = `
+                    <div class="w-full py-5 text-center text-xs text-emerald-800 bg-emerald-50/80 rounded-lg border border-dashed border-emerald-300 font-mono">
+                        new List&lt;string&gt;() — празен списък (Count = 0)
+                    </div>
+                `;
+            } else {
+                staticStatusLabel.textContent = "Общо за класа поле • запазва се между методите";
+                staticCellsContainer.innerHTML = step.rvName.map((riverStr, idx) => {
+                    const isHighlighted = step.highlightIndex === idx;
+                    let cardClasses = "bg-white border-slate-200 text-slate-800";
+                    let badgeText = "";
+
+                    if (isHighlighted) {
+                        if (step.highlightType === "added") {
+                            cardClasses = "bg-emerald-50 border-emerald-500 ring-2 ring-emerald-300 text-emerald-950";
+                            badgeText = `<span class="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-emerald-600 text-white">НОВО</span>`;
+                        } else if (step.highlightType === "match") {
+                            cardClasses = "bg-amber-50 border-amber-500 ring-2 ring-amber-300 text-amber-950";
+                            badgeText = `<span class="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-amber-500 text-white">АКТИВЕН</span>`;
+                        } else {
+                            cardClasses = "bg-sky-50 border-sky-500 ring-2 ring-sky-300 text-sky-950";
+                            badgeText = `<span class="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-sky-600 text-white">ПРОВЕРКА</span>`;
+                        }
+                    }
+
+                    return `
+                        <div class="rounded-lg border px-2.5 py-1.5 shadow-sm transition-all min-w-[108px] ${cardClasses}">
+                            <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-slate-500 mb-0.5">
+                                <span class="font-bold text-indigo-700">[${idx}]</span>
+                                ${badgeText || `<span>Length: ${riverStr.length}</span>`}
+                            </div>
+                            <div class="font-mono font-bold text-xs truncate">"${escapeHtml(riverStr)}"</div>
+                            ${badgeText ? `<div class="text-[10px] font-mono text-slate-500 mt-0.5">Length: ${riverStr.length}</div>` : ""}
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // 5. Call Stack & Local Variables Table
+            const stackTrail = document.getElementById("callStackTrail");
+            stackTrail.innerHTML = step.stack.map((frame, i) => {
+                const isTop = i === step.stack.length - 1;
+                return `
+                    ${i > 0 ? '<span class="text-slate-400">➔</span>' : ''}
+                    <span class="px-1.5 py-0.5 rounded ${isTop ? 'bg-amber-200/90 text-amber-950 font-bold' : 'bg-white text-slate-600 border border-slate-200'}">${escapeHtml(frame)}</span>
+                `;
+            }).join("");
+
+            const localsBody = document.getElementById("localsTableBody");
+            if (step.locals.length === 0) {
+                localsBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-6 text-center text-xs text-slate-400 font-sans">
+                            Няма декларирани локални променливи на тази стъпка.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                localsBody.innerHTML = step.locals.map(v => {
+                    const rowClass = v.changed ? "var-changed font-semibold" : "hover:bg-slate-50";
+                    return `
+                        <tr class="${rowClass}">
+                            <td class="py-1.5 px-2.5 truncate text-slate-600" title="${escapeHtml(v.method)}">${escapeHtml(v.method)}</td>
+                            <td class="py-1.5 px-2 font-bold text-indigo-700">${escapeHtml(v.name)}</td>
+                            <td class="py-1.5 px-2 text-teal-700">${escapeHtml(v.type)}</td>
+                            <td class="py-1.5 px-2.5 font-semibold text-slate-900 truncate" title="${escapeHtml(v.value)}">
+                                ${escapeHtml(v.value)}
+                                ${v.changed ? '<span class="ml-1 text-[10px] text-amber-700">★</span>' : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // 6. Console Output Rendering
+            const consoleViewport = document.getElementById("consoleViewport");
+            const renderedLines = step.consoleLines.map((lineObj, lineIdx) => {
+                const isLastLine = lineIdx === step.consoleLines.length - 1;
+                const htmlSegs = lineObj.segments.map(seg => {
+                    if (seg.isInput) {
+                        return `<span class="text-emerald-400 font-bold">${escapeHtml(seg.text)}</span>`;
+                    }
+                    return `<span>${escapeHtml(seg.text)}</span>`;
+                }).join("");
+
+                const cursorHtml = isLastLine
+                    ? `<span class="inline-block w-2 h-3.5 bg-slate-300 align-middle ml-0.5 animate-pulse"></span>`
+                    : "";
+
+                return `<div class="min-h-[1.35em]">${htmlSegs}${cursorHtml}</div>`;
+            }).join("");
+
+            consoleViewport.innerHTML = renderedLines;
+            consoleViewport.scrollTop = consoleViewport.scrollHeight;
+        }
+
+        // =========================================================================
+        // 5. SCENARIO LOADING & CUSTOM INPUT HANDLERS
+        // =========================================================================
+        function setScenarioButtonStyles(activeId) {
+            const ids = ["btnScenario1", "btnScenario2", "btnToggleCustom"];
+            ids.forEach(id => {
+                const btn = document.getElementById(id);
+                if (id === activeId) {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-sm";
+                } else {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100";
+                }
+            });
+        }
+
+        function loadDataset(rivers, letter, activeButtonId) {
+            stopAutoPlay();
+            setScenarioButtonStyles(activeButtonId);
+
+            const formattedRivers = rivers.map(r => `"${r}"`).join(", ");
+            document.getElementById("currentDatasetSummary").textContent =
+                `Реки: [${formattedRivers}, "..."] | Буква: '${letter}'`;
+
+            traceSteps = generateProgramTrace(rivers, letter);
+            currentStepIndex = 0;
+            renderCurrentStep();
+        }
+
+        // =========================================================================
+        // 6. CLIPBOARD HELPER (iFrame Safe using document.execCommand('copy'))
+        // =========================================================================
+        function copyTextToClipboard(text, feedbackBtn, originalLabel) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand("copy");
+                if (feedbackBtn) {
+                    feedbackBtn.textContent = "✓ Копирано!";
+                    setTimeout(() => {
+                        feedbackBtn.textContent = originalLabel;
+                    }, 1600);
+                }
+            } catch (err) {
+                console.error("Грешка при копиране:", err);
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // =========================================================================
+        // 7. DRAGGABLE VERTICAL PANEL RESIZER
+        // =========================================================================
+        function initDraggableResizer() {
+            const resizer = document.getElementById("panelResizer");
+            const leftPanel = document.getElementById("leftPanel");
+            const workspace = document.getElementById("workspace");
+            let isDragging = false;
+
+            resizer.addEventListener("mousedown", (e) => {
+                if (window.innerWidth < 1024) return;
+                isDragging = true;
+                document.body.classList.add("resizing");
+                e.preventDefault();
+            });
+
+            window.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                const rect = workspace.getBoundingClientRect();
+                let newLeftPercent = ((e.clientX - rect.left) / rect.width) * 100;
+                newLeftPercent = Math.max(28, Math.min(72, newLeftPercent));
+                leftPanel.style.width = `${newLeftPercent}%`;
+            });
+
+            window.addEventListener("mouseup", () => {
+                if (isDragging) {
+                    isDragging = false;
+                    document.body.classList.remove("resizing");
+                }
+            });
+
+            // Handle responsive reset when switching between mobile and desktop
+            window.addEventListener("resize", () => {
+                if (window.innerWidth < 1024) {
+                    leftPanel.style.width = "100%";
+                } else if (leftPanel.style.width === "100%") {
+                    leftPanel.style.width = "50%";
+                }
+            });
+        }
+
+        // =========================================================================
+        // 8. INITIALIZATION & EVENT LISTENERS
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            renderCodeBlocks();
+            initDraggableResizer();
+            updateSpeedLabel();
+
+            // Adjust initial width on mobile
+            if (window.innerWidth < 1024) {
+                document.getElementById("leftPanel").style.width = "100%";
+            }
+
+            // Accordions in Left Panel
+            const accTaskBtn = document.getElementById("accTaskBtn");
+            const accTaskContent = document.getElementById("accTaskContent");
+            const accTaskIcon = document.getElementById("accTaskIcon");
+
+            accTaskBtn.addEventListener("click", () => {
+                const isHidden = accTaskContent.classList.toggle("hidden");
+                accTaskIcon.classList.toggle("rotate-180", !isHidden);
+            });
+
+            const accTipsBtn = document.getElementById("accTipsBtn");
+            const accTipsContent = document.getElementById("accTipsContent");
+            const accTipsIcon = document.getElementById("accTipsIcon");
+
+            accTipsBtn.addEventListener("click", () => {
+                const isHidden = accTipsContent.classList.toggle("hidden");
+                accTipsIcon.classList.toggle("rotate-180", !isHidden);
+            });
+
+            // Copy C# Code Buttons
+            document.getElementById("copyAllCodeBtn").addEventListener("click", () => {
+                const combined =
+                    "// ==================== River.cs ====================\n" +
+                    RIVER_CS_LINES.join("\n") +
+                    "\n\n// ==================== Program.cs ====================\n" +
+                    PROGRAM_CS_LINES.join("\n");
+                copyTextToClipboard(combined, document.getElementById("copyBtnLabel"), "Копирай C# кода");
+            });
+
+            document.querySelectorAll(".copy-single-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-copy-target");
+                    const text = target === "river"
+                        ? RIVER_CS_LINES.join("\n")
+                        : PROGRAM_CS_LINES.join("\n");
+                    const orig = btn.textContent.trim();
+                    copyTextToClipboard(text, btn, orig);
+                });
+            });
+
+            // Scenario Buttons
+            document.getElementById("btnScenario1").addEventListener("click", () => {
+                document.getElementById("customInputDrawer").classList.add("hidden");
+                loadDataset(["Янтра", "Марица", "Камчия", "Места"], "М", "btnScenario1");
+            });
+
+            document.getElementById("btnScenario2").addEventListener("click", () => {
+                document.getElementById("customInputDrawer").classList.add("hidden");
+                loadDataset(["Дунав", "Искър", "Тунджа"], "С", "btnScenario2");
+            });
+
+            document.getElementById("btnToggleCustom").addEventListener("click", () => {
+                const drawer = document.getElementById("customInputDrawer");
+                drawer.classList.toggle("hidden");
+                setScenarioButtonStyles("btnToggleCustom");
+            });
+
+            document.getElementById("btnGenerateCustom").addEventListener("click", () => {
+                const rawRivers = document.getElementById("customRiversInput").value;
+                const rawLetter = document.getElementById("customLetterInput").value.trim();
+                const msgEl = document.getElementById("customInputMsg");
+
+                const parsedRivers = rawRivers
+                    .split(",")
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0 && s !== "...");
+
+                if (parsedRivers.length > 10) {
+                    msgEl.textContent = "Моля, въведете до 10 реки за прегледно трасиране.";
+                    msgEl.classList.remove("hidden");
+                    return;
+                }
+                if (!rawLetter || rawLetter.length !== 1) {
+                    msgEl.textContent = "Моля, въведете точно 1 търсена буква (за char.Parse).";
+                    msgEl.classList.remove("hidden");
+                    return;
+                }
+
+                msgEl.classList.add("hidden");
+                loadDataset(parsedRivers, rawLetter, "btnToggleCustom");
+            });
+
+            // Playback Controls
+            document.getElementById("btnStart").addEventListener("click", () => {
+                stopAutoPlay();
+                currentStepIndex = 0;
+                renderCurrentStep();
+            });
+
+            document.getElementById("btnPrev").addEventListener("click", () => {
+                stopAutoPlay();
+                if (currentStepIndex > 0) {
+                    currentStepIndex--;
+                    renderCurrentStep();
+                }
+            });
+
+            document.getElementById("btnNext").addEventListener("click", () => {
+                stopAutoPlay();
+                if (currentStepIndex < traceSteps.length - 1) {
+                    currentStepIndex++;
+                    renderCurrentStep();
+                }
+            });
+
+            document.getElementById("btnEnd").addEventListener("click", () => {
+                stopAutoPlay();
+                currentStepIndex = traceSteps.length - 1;
+                renderCurrentStep();
+            });
+
+            document.getElementById("btnAuto").addEventListener("click", toggleAutoPlay);
+
+            document.getElementById("speedSlider").addEventListener("input", () => {
+                updateSpeedLabel();
+                if (autoPlayTimer) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+
+            // Progress Bar Click Jump
+            document.getElementById("progressTrack").addEventListener("click", (e) => {
+                if (!traceSteps.length) return;
+                stopAutoPlay();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                currentStepIndex = Math.round(ratio * (traceSteps.length - 1));
+                renderCurrentStep();
+            });
+
+            // Keyboard Shortcuts (ArrowLeft / ArrowRight / Space)
+            window.addEventListener("keydown", (e) => {
+                const tag = document.activeElement ? document.activeElement.tagName : "";
+                if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+                if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    stopAutoPlay();
+                    if (currentStepIndex < traceSteps.length - 1) {
+                        currentStepIndex++;
+                        renderCurrentStep();
+                    }
+                } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    stopAutoPlay();
+                    if (currentStepIndex > 0) {
+                        currentStepIndex--;
+                        renderCurrentStep();
+                    }
+                } else if (e.key === " ") {
+                    e.preventDefault();
+                    toggleAutoPlay();
+                }
+            });
+
+            // Load Default Scenario 1 on Startup
+            loadDataset(["Янтра", "Марица", "Камчия", "Места"], "М", "btnScenario1");
+        });
+    </script>
+</body>
+</html>
