@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Сериен номер на изделие - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач точно в средата */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 76px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 24px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Таблици */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.88rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 9px 12px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
+
+        /* Карти за конструктор и методи */
+        .method-cards { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+        .method-card { background: #353b48; border: 1px solid #485060; border-left: 4px solid #00cec9; border-radius: 8px; padding: 12px 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); transition: transform 0.2s ease; }
+        .method-card:hover { transform: translateX(3px); border-left-color: #fd79a8; }
+        .method-sig { font-family: Consolas, monospace; font-size: 0.94rem; font-weight: bold; color: #fd79a8; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .method-badge { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; background: rgba(0, 206, 201, 0.16); color: #00cec9; border: 1px solid rgba(0, 206, 201, 0.4); padding: 2px 8px; border-radius: 12px; letter-spacing: 0.5px; }
+        .method-badge.static { background: rgba(241, 196, 15, 0.15); color: #f1c40f; border-color: rgba(241, 196, 15, 0.4); }
+        .method-desc { font-size: 0.92rem; color: #dcdde1; margin: 0; line-height: 1.5; }
+
+        /* Информационни кутии */
+        .info-box { background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9)); border: 1px solid rgba(241, 196, 15, 0.35); border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        /* Вмъкнат код в текста */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 12px 14px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); line-height: 1.48; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
+
+        /* ТАБОВЕ ЗА СЦЕНАРИИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 22px 4px 22px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 5px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.82rem; font-weight: bold; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Фиксирана и компактна горна част за RAM (неподвижна при манипулации) */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 22px 12px 10px 12px; display: flex; flex-direction: column; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 22px 0 22px; }
+
+        /* Компактна хоризонтална двузонова памет */
+        .memory-layout { display: flex; gap: 10px; width: 100%; align-items: stretch; flex-wrap: wrap; }
+        .memory-section { border-radius: 7px; padding: 6px 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+        .class-memory { background: rgba(0, 206, 201, 0.1); border: 1px solid #00cec9; flex: 0 0 38%; min-width: 195px; }
+        .object-memory { background: rgba(253, 121, 168, 0.08); border: 1px solid #fd79a8; flex: 1; min-width: 210px; min-height: 62px; }
+
+        .mem-title { font-size: 0.7rem; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; text-align: center; letter-spacing: 0.5px; }
+        .class-memory .mem-title { color: #00cec9; }
+        .object-memory .mem-title { color: #fd79a8; }
+
+        .static-vars-wrap { display: flex; gap: 6px; justify-content: center; align-items: center; }
+        .static-var-box { background: #1e272e; padding: 4px 9px; border-radius: 5px; border-left: 3px solid #00cec9; font-family: Consolas, monospace; font-size: 0.8rem; color: #dcdde1; transition: all 0.25s; white-space: nowrap; }
+        .static-var-box span { color: #00cec9; font-weight: bold; font-size: 0.92rem; }
+        .static-var-box.changed { border-left-color: #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.6); background: #26313a; }
+        .static-var-box.changed span { color: #f1c40f; }
+
+        /* Контейнер за обектите (фиксирана височина без подскачане) */
+        .instances-list { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 36px; }
+        .empty-objs { color: #95a5a6; font-family: Consolas, monospace; font-size: 0.76rem; font-style: italic; }
+
+        .ticket-obj { background: #1e272e; border: 1.5px solid #fd79a8; border-radius: 5px; padding: 3px 9px; font-family: Consolas, monospace; font-size: 0.78rem; font-weight: bold; display: flex; align-items: center; gap: 5px; animation: fadeIn 0.25s ease; }
+        .ticket-obj span { color: #00cec9; }
+        .ticket-obj.active-obj { background: rgba(253, 121, 168, 0.2); border-color: #fd79a8; box-shadow: 0 0 10px rgba(253, 121, 168, 0.65); }
+        .ticket-obj.active-obj span { color: #ffffff; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.76rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
+
+        /* Скролираща работна зона за обяснения и голяма конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 22px; }
+
+        /* Поле за обяснение на стъпките */
+        .explanation-box { background: linear-gradient(135deg, #282c34, #22262e); border: 1px solid #444; border-left: 4px solid #00cec9; padding: 12px 16px; border-radius: 8px; color: #e0e0e0; font-size: 0.92rem; line-height: 1.52; box-shadow: 0 4px 10px rgba(0,0,0,0.35); flex-shrink: 0; }
+        .exp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .exp-title { color: #00cec9; font-weight: bold; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 1px; }
+        .exp-method-tag { font-family: Consolas, monospace; font-size: 0.76rem; background: rgba(253, 121, 168, 0.15); color: #fd79a8; border: 1px solid rgba(253, 121, 168, 0.4); padding: 1px 8px; border-radius: 10px; }
+        #expText { color: #dcdde1; min-height: 44px; }
+
+        /* Конзола - Значително по-голяма височина (заема мястото на премахнатия код) */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 24px solid #2d3436; border-radius: 8px; padding: 14px 16px; font-family: Consolas, 'Courier New', monospace; font-size: 13.5px; position: relative; box-shadow: 0 8px 15px rgba(0,0,0,0.5); flex: 1; min-height: 240px; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -19px; left: 10px; color: #b2bec3; font-size: 11px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.52; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>🏷️ Задача 3: Сериен номер на изделие</h1>
+        <h2>Статични методи и полета</h2>
+        
+        <p>Да се декларира клас <code>Product</code>, който автоматично генерира уникален сериен номер за всяко произведено изделие и съдържа следното <code>private</code> нестатично поле:</p>
+        
+        <table>
+            <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+            <tr><td><code>serialNum</code></td><td><code>string</code> (текст)</td><td>Сериен номер на продукта. Състои се от две главни латински букви (серия) и двуцифрена числова част (напр. <code>AA00</code>, <code>AA01</code> ... <code>AB00</code>).</td></tr>
+        </table>
+
+        <p>В класа трябва да се съхранява обща информация за <strong>броя на създадените до момента продукти</strong> и за <strong>текущата двубуквена серия</strong> чрез подходящи <code>static</code> полета.</p>
+
+        <h3>Конструктор и методи на класа</h3>
+        <div class="method-cards">
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>public Product()</span>
+                    <span class="method-badge">Конструктор</span>
+                </div>
+                <p class="method-desc">Генерира серийния номер на новосъздадения обект чрез извикване на <code>GetNextSN()</code>, записва го в полето <code>serialNum</code> и увеличава броя на създадените продукти с 1.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>void PrintSN()</span>
+                    <span class="method-badge">public</span>
+                </div>
+                <p class="method-desc">Извежда на екрана съобщение със серийния номер на конкретния продукт.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>static string GetNextSN()</span>
+                    <span class="method-badge static">private static</span>
+                </div>
+                <p class="method-desc">Създава и връща поредния сериен номер. Числовата част започва от <code>00</code> и нараства с 1 до <code>99</code>. Когато бъдат създадени <strong>повече от 99 продукта</strong> от една серия (след <code>99</code>), се преминава към следваща серия: <code>AA</code> → <code>AB</code> → <code>AC</code> ... → <code>AZ</code> → <code>BA</code>.</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Алгоритмични насоки за самостоятелна работа:</strong>
+            <ul>
+                <li><strong>Кога се сменя серията?</strong> Във всяка серия има точно 100 номера (от <code>00</code> до <code>99</code>). Нова серия започва точно когато общият брой <code>amount &gt; 0</code> и се дели на 100 без остатък (<code>amount % 100 == 0</code>).</li>
+                <li><strong>Преход между буквите:</strong> Вземете двете букви като знаци <code>char</code>. Ако втората буква е стигнала <code>'Z'</code>, тя се връща на <code>'A'</code>, а първата се увеличава с <code>++</code> (напр. <code>AZ</code> → <code>BA</code>). В противен случай се увеличава само втората буква (<code>AA</code> → <code>AB</code>).</li>
+                <li><strong>Водеща нула за числата 0..9:</strong> Числовата част е <code>amount % 100</code>. За да се изписва винаги с 2 цифри (напр. <code>00</code>, <code>05</code>), използвайте формат <code>$"{part}{amount % 100:D2}"</code> или <code>string.Format("{0:D2}", amount % 100)</code>.</li>
+            </ul>
+        </div>
+
+        <h3>Главна програма (Main)</h3>
+        <p>Да се напише програма (<code>Main</code>), която генерира случайно число <code>N</code> в интервала <code>[50; 550]</code> (чрез класа <code>Random</code>), създава <code>N</code> обекта от класа <code>Product</code>, извежда серийния номер на всеки от тях и накрая отпечатва общия брой създадени продукти.</p>
+
+        <h3>Пример за изход:</h3>
+        <div class="block-code">...
+Създаден е нов продукт със сериен №: AA98
+Създаден е нов продукт със сериен №: AA99
+Създаден е нов продукт със сериен №: AB00
+Създаден е нов продукт със сериен №: AB01
+Създадени са общо 102 продукта!</div>
+
+    </div>
+
+    <!-- Интерактивен разделител точно по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Серийни номера ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните за сценариите се генерират динамично -->
+        </div>
+
+        <!-- Фиксирана и компактна горна част за RAM -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="memory-layout">
+                <!-- Статична памет на класа -->
+                <div class="memory-section class-memory">
+                    <div class="mem-title">Статична памет (Product)</div>
+                    <div class="static-vars-wrap">
+                        <div class="static-var-box" id="boxAmt">amount = <span id="sAmt">98</span></div>
+                        <div class="static-var-box" id="boxPrt">part = <span id="sPrt">"AA"</span></div>
+                    </div>
+                </div>
+
+                <!-- Памет на обектите -->
+                <div class="memory-section object-memory">
+                    <div class="mem-title">Инстанции в паметта (Обекти)</div>
+                    <div class="instances-list" id="objectsContainer">
+                        <!-- Обектите се генерират динамично -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Работна зона за обяснение на стъпките и висока конзола -->
+        <div class="viz-content-wrapper">
+            <div class="explanation-box">
+                <div class="exp-header">
+                    <span class="exp-title">🔍 Обяснение на стъпката</span>
+                    <span class="exp-method-tag" id="expMethod">Готовност</span>
+                </div>
+                <div id="expText">Изберете сценарий от табовете горе и натиснете „Напред“, за да проследите как статичните полета управляват серийните номера на обектите.</div>
+            </div>
+
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Контроли на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // Сценарии с подробни методически обяснения (без панел за код)
+        const c1_1 = "Създаден е нов продукт със сериен №: AA98\n";
+        const c1_2 = c1_1 + "Създаден е нов продукт със сериен №: AA99\n";
+        const c1_3 = c1_2 + "Създаден е нов продукт със сериен №: AB00\n";
+        const c1_4 = c1_3 + "Създаден е нов продукт със сериен №: AB01\n";
+        const c1_end = c1_4 + "\nСъздадени са общо 102 продукта!\n";
+
+        const c2_1 = "Създаден е нов продукт със сериен №: AZ98\n";
+        const c2_2 = c2_1 + "Създаден е нов продукт със сериен №: AZ99\n";
+        const c2_3 = c2_2 + "Създаден е нов продукт със сериен №: BA00\n";
+        const c2_4 = c2_3 + "Създаден е нов продукт със сериен №: BA01\n";
+        const c2_end = c2_4 + "\nСъздадени са общо 2602 продукта!\n";
+
+        const tasksData = {
+            1: {
+                title: 'Сценарий 1: Преход от AA към AB',
+                initAmt: 98,
+                initPrt: '"AA"',
+                steps: [
+                    {
+                        method: 'Начално състояние',
+                        amt: 98, prt: '"AA"', chgAmt: false, chgPrt: false,
+                        objs: [], activeObj: -1,
+                        toast: 'Старт от 98 вече произведени продукта (AA00..AA97)',
+                        exp: 'За да видим прехода между сериите без да чакаме 98 стъпки, започваме симулацията в момент, когато в статичната памет вече има amount = 98 произведени изделия от серия part = "AA".',
+                        con: ''
+                    },
+                    {
+                        method: 'GetNextSN()',
+                        amt: 98, prt: '"AA"', chgAmt: false, chgPrt: false,
+                        objs: [], activeObj: -1,
+                        toast: 'Проверка: 98 % 100 == 98 (не се сменя серията)',
+                        exp: 'Създаваме нов обект Product. Конструкторът извиква статичния метод GetNextSN(). Тъй като 98 % 100 != 0, серията остава "AA", а числовата част е 98 % 100 = 98 -> връща се "AA98".',
+                        con: ''
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 99, prt: '"AA"', chgAmt: true, chgPrt: false,
+                        objs: ['AA98'], activeObj: 0,
+                        toast: 'Записан serialNum = "AA98", amount става 99',
+                        exp: 'Полето serialNum на обекта получава "AA98", статичният брояч Product.amount се увеличава на 99 и методът PrintSN() отпечатва информацията в конзолата.',
+                        con: c1_1
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 100, prt: '"AA"', chgAmt: true, chgPrt: false,
+                        objs: ['AA98', 'AA99'], activeObj: 1,
+                        toast: '100-тно изделие получава "AA99", amount става 100!',
+                        exp: 'При следващия обект GetNextSN() проверява 99 % 100 != 0 и сглобява последния номер от тази серия: "AA99". След създаването му статичният брояч amount достига точно 100!',
+                        con: c1_2
+                    },
+                    {
+                        method: 'GetNextSN() - Нова серия!',
+                        amt: 100, prt: '"AB"', chgAmt: false, chgPrt: true,
+                        objs: ['AA98', 'AA99'], activeObj: -1,
+                        toast: 'ВАЖНО: 100 % 100 == 0 -> Серията се променя на "AB"!',
+                        exp: 'Създаваме 101-вия продукт! В GetNextSN() условието (amount % 100 == 0 && amount > 0) вече е ВЯРНО! Втората буква не е \'Z\', затова се увеличава с 1 (\'A\' -> \'B\') и статичното поле part става "AB".',
+                        con: c1_2
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 101, prt: '"AB"', chgAmt: true, chgPrt: false,
+                        objs: ['AA98', 'AA99', 'AB00'], activeObj: 2,
+                        toast: 'Форматиране с водеща нула: 100 % 100 -> "00" ("AB00")',
+                        exp: 'Числовата част се пресмята като 100 % 100 = 0. Благодарение на двуцифреното форматиране (:D2) тя се превръща в "00" и новият обект получава сериен номер "AB00". Броячът amount става 101.',
+                        con: c1_3
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 102, prt: '"AB"', chgAmt: true, chgPrt: false,
+                        objs: ['AA98', 'AA99', 'AB00', 'AB01'], activeObj: 3,
+                        toast: 'Следващ продукт от новата серия -> "AB01"',
+                        exp: 'При amount = 101 остатъкът 101 % 100 е 1 (няма смяна на серията). Форматирането с водеща нула дава "01", обектът получава "AB01", а amount нараства на 102.',
+                        con: c1_4
+                    },
+                    {
+                        method: 'Main() - Финал',
+                        amt: 102, prt: '"AB"', chgAmt: false, chgPrt: false,
+                        objs: ['AA98', 'AA99', 'AB00', 'AB01'], activeObj: -1,
+                        toast: 'КРАЙ: Отпечатване на общия брой създадени продукти (102)!',
+                        exp: 'Цикълът в Main() приключва и програмата отпечатва общия брой създадени изделия, съхранен в споделеното статично поле на класа Product.',
+                        con: c1_end
+                    }
+                ]
+            },
+            2: {
+                title: 'Сценарий 2: Преход от AZ към BA',
+                initAmt: 2598,
+                initPrt: '"AZ"',
+                steps: [
+                    {
+                        method: 'Начално състояние',
+                        amt: 2598, prt: '"AZ"', chgAmt: false, chgPrt: false,
+                        objs: [], activeObj: -1,
+                        toast: 'Старт от серия "AZ" при amount = 2598',
+                        exp: 'В този сценарий тестваме граничния случай, когато втората буква на серията е достигнала края на латинската азбука (\'Z\') и предстои прехвърляне на първата буква.',
+                        con: ''
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 2599, prt: '"AZ"', chgAmt: true, chgPrt: false,
+                        objs: ['AZ98'], activeObj: 0,
+                        toast: 'Генериран номер "AZ98", amount става 2599',
+                        exp: 'За 2599-ия обект остатъкът 2598 % 100 е 98. Серията все още не се променя – продуктът получава номер "AZ98", а amount нараства на 2599.',
+                        con: c2_1
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 2600, prt: '"AZ"', chgAmt: true, chgPrt: false,
+                        objs: ['AZ98', 'AZ99'], activeObj: 1,
+                        toast: 'Последен номер с буква А отпред: "AZ99" (amount = 2600)',
+                        exp: 'Следващият продукт изчерпва серията "AZ", получавайки номер "AZ99". Статичният брояч amount става 2600 (кратно на 100!).',
+                        con: c2_2
+                    },
+                    {
+                        method: 'GetNextSN() - Смяна на двете букви!',
+                        amt: 2600, prt: '"BA"', chgAmt: false, chgPrt: true,
+                        objs: ['AZ98', 'AZ99'], activeObj: -1,
+                        toast: 'ВАЖНО: 2600 % 100 == 0 и втората буква е \'Z\' -> "BA"!',
+                        exp: 'Условието amount % 100 == 0 е изпълнено! Проверяваме втората буква: тъй като sec == \'Z\', я нулираме обратно на \'A\', а първата буква увеличаваме с 1 (\'A\' -> \'B\'). Така серията part става "BA"!',
+                        con: c2_2
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 2601, prt: '"BA"', chgAmt: true, chgPrt: false,
+                        objs: ['AZ98', 'AZ99', 'BA00'], activeObj: 2,
+                        toast: 'Първи продукт от новата серия -> "BA00"',
+                        exp: 'Новият обект получава сглобения номер "BA00" (2600 % 100 = 0, форматирано с две цифри като "00"), а статичният брояч amount става 2601.',
+                        con: c2_3
+                    },
+                    {
+                        method: 'Product() + PrintSN()',
+                        amt: 2602, prt: '"BA"', chgAmt: true, chgPrt: false,
+                        objs: ['AZ98', 'AZ99', 'BA00', 'BA01'], activeObj: 3,
+                        toast: 'Следващ продукт -> "BA01" (amount = 2602)',
+                        exp: 'Генерирането продължава плавно в новата серия "BA" – следващият обект получава "BA01".',
+                        con: c2_4
+                    },
+                    {
+                        method: 'Main() - Финал',
+                        amt: 2602, prt: '"BA"', chgAmt: false, chgPrt: false,
+                        objs: ['AZ98', 'AZ99', 'BA00', 'BA01'], activeObj: -1,
+                        toast: 'КРАЙ: Успешен преход AZ -> BA и общо 2602 продукта!',
+                        exp: 'Програмата извежда финалната статистика за общия брой създадени обекти. Статичните полета запазиха общото състояние между всички инстанции!',
+                        con: c2_end
+                    }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 2; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderObjects(objs, activeIdx) {
+            const cont = document.getElementById('objectsContainer');
+            cont.innerHTML = '';
+            
+            if (objs.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-objs';
+                empty.innerText = 'Очаква създаване на нови обекти...';
+                cont.appendChild(empty);
+                return;
+            }
+
+            objs.forEach((sn, idx) => {
+                const box = document.createElement('div');
+                box.className = `ticket-obj ${idx === activeIdx ? 'active-obj' : ''}`;
+                box.innerHTML = `p${idx + 1}: <span>${sn}</span>`;
+                cont.appendChild(box);
+            });
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const expText = document.getElementById('expText');
+            const expMethod = document.getElementById('expMethod');
+            const sAmt = document.getElementById('sAmt');
+            const sPrt = document.getElementById('sPrt');
+            const boxAmt = document.getElementById('boxAmt');
+            const boxPrt = document.getElementById('boxPrt');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+
+                expText.innerText = step.exp;
+                expMethod.innerText = step.method;
+
+                sAmt.innerText = step.amt;
+                sPrt.innerText = step.prt;
+                boxAmt.classList.toggle('changed', !!step.chgAmt);
+                boxPrt.classList.toggle('changed', !!step.chgPrt);
+
+                renderObjects(step.objs, step.activeObj);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('водеща нула')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('ВАЖНО')) {
+                        toast.style.borderColor = '#f1c40f';
+                        toast.style.color = '#f1c40f';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                expMethod.innerText = 'Готовност';
+                expText.innerText = 'Изберете сценарий от табовете горе и натиснете „Напред“, за да проследите как статичните полета управляват серийните номера на обектите.';
+                sAmt.innerText = task.initAmt;
+                sPrt.innerText = task.initPrt;
+                boxAmt.classList.remove('changed');
+                boxPrt.classList.remove('changed');
+                renderObjects([], -1);
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
