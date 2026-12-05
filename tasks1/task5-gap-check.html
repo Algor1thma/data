@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача 5: „Дупка“ в числова редица - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач точно в средата */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 76px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 24px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Илюстративни примери за "дупка" в условието */
+        .concept-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 12px 0 18px 0; }
+        .concept-card { background: #1e272e; border: 1px solid #444; border-left: 4px solid #ff7675; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+        .concept-card.ok { border-left-color: #00cec9; }
+        .concept-seq { font-family: Consolas, monospace; font-size: 1rem; font-weight: bold; color: #fff; margin-bottom: 4px; letter-spacing: 1px; }
+        .concept-seq .gap-hl { color: #ff7675; background: rgba(255, 118, 117, 0.16); padding: 1px 5px; border-radius: 4px; border: 1px dashed #ff7675; }
+        .concept-seq .ok-hl { color: #00cec9; }
+
+        /* Таблици */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.88rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 9px 12px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
+
+        /* Карти за конструктор и методи */
+        .method-cards { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+        .method-card { background: #353b48; border: 1px solid #485060; border-left: 4px solid #00cec9; border-radius: 8px; padding: 12px 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.2); transition: transform 0.2s ease; }
+        .method-card:hover { transform: translateX(3px); border-left-color: #fd79a8; }
+        .method-sig { font-family: Consolas, monospace; font-size: 0.94rem; font-weight: bold; color: #fd79a8; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .method-badge { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; background: rgba(0, 206, 201, 0.16); color: #00cec9; border: 1px solid rgba(0, 206, 201, 0.4); padding: 2px 8px; border-radius: 12px; letter-spacing: 0.5px; }
+        .method-badge.decide { background: rgba(241, 196, 15, 0.15); color: #f1c40f; border-color: rgba(241, 196, 15, 0.4); }
+        .method-desc { font-size: 0.92rem; color: #dcdde1; margin: 0; line-height: 1.52; }
+
+        /* Информационни кутии */
+        .info-box { background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9)); border: 1px solid rgba(241, 196, 15, 0.35); border-left: 4px solid #f1c40f; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        /* Вмъкнат код и конзолни блокове */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 12px 14px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); line-height: 1.48; }
+
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+        .examples-grid .block-code { margin: 0; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
+
+        /* ТАБОВЕ ЗА СЦЕНАРИИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 22px 4px 22px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 5px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.82rem; font-weight: bold; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Фиксирана и компактна горна част за RAM (неподвижна при манипулации) */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 22px 12px 10px 12px; display: flex; flex-direction: column; gap: 7px; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 22px 0 22px; }
+
+        /* Компактна лента за масива a[] */
+        .array-strip { display: flex; align-items: center; gap: 10px; background: #1e272e; padding: 6px 12px; border-radius: 7px; border-left: 3px solid #fd79a8; min-height: 48px; flex-wrap: wrap; }
+        .strip-label { font-family: Consolas, monospace; font-size: 0.82rem; font-weight: bold; color: #fd79a8; padding-right: 10px; border-right: 1px solid #353b48; white-space: nowrap; }
+        .array-container { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1; justify-content: center; min-height: 42px; }
+        .empty-arr-badge { color: #95a5a6; font-family: Consolas, monospace; font-size: 0.78rem; font-style: italic; }
+
+        .array-box { display: flex; flex-direction: column; align-items: center; }
+        .array-cell { min-width: 32px; height: 28px; padding: 0 6px; background-color: #2d3436; border: 1.8px solid #fd79a8; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #fff; border-radius: 5px; font-family: Consolas, monospace; font-size: 0.88rem; transition: all 0.22s; }
+        .array-index { font-size: 0.65rem; color: #b2bec3; margin-top: 2px; font-family: Consolas, monospace; }
+
+        .array-cell.filled-cell { border-color: #00cec9; background-color: rgba(0, 206, 201, 0.22); color: #ffffff; box-shadow: 0 0 8px rgba(0, 206, 201, 0.6); }
+        .array-cell.compare-ok { background-color: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 10px rgba(0, 206, 201, 0.7); }
+        .array-cell.compare-gap { background-color: #ff7675; color: #1e1e24; border-color: #ff7675; box-shadow: 0 0 12px rgba(255, 118, 117, 0.85); }
+
+        /* Компактна лента за променливите */
+        .vars-row { display: flex; flex-wrap: wrap; gap: 10px; background: #1e272e; padding: 5px 12px; border-radius: 7px; border-left: 3px solid #00cec9; width: 100%; box-sizing: border-box; justify-content: space-around; align-items: center; min-height: 30px; }
+        .var-item { font-family: Consolas, monospace; font-size: 0.79rem; color: #dcdde1; white-space: nowrap; }
+        .var-val { color: #00cec9; font-weight: bold; background: rgba(0, 206, 201, 0.1); padding: 1px 6px; border-radius: 4px; }
+        .var-val.warn { color: #f1c40f; background: rgba(241, 196, 15, 0.12); }
+        .var-val.danger { color: #ff7675; background: rgba(255, 118, 117, 0.15); }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.76rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
+
+        /* Работна зона за обяснения и висока конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 22px; }
+
+        /* Поле за обяснение на стъпките */
+        .explanation-box { background: linear-gradient(135deg, #282c34, #22262e); border: 1px solid #444; border-left: 4px solid #00cec9; padding: 12px 16px; border-radius: 8px; color: #e0e0e0; font-size: 0.92rem; line-height: 1.52; box-shadow: 0 4px 10px rgba(0,0,0,0.35); flex-shrink: 0; }
+        .exp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .exp-title { color: #00cec9; font-weight: bold; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 1px; }
+        .exp-method-tag { font-family: Consolas, monospace; font-size: 0.76rem; background: rgba(253, 121, 168, 0.15); color: #fd79a8; border: 1px solid rgba(253, 121, 168, 0.4); padding: 1px 8px; border-radius: 10px; }
+        #expText { color: #dcdde1; min-height: 44px; }
+
+        /* Конзола - Значително по-голяма височина */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 24px solid #2d3436; border-radius: 8px; padding: 14px 16px; font-family: Consolas, 'Courier New', monospace; font-size: 13.5px; position: relative; box-shadow: 0 8px 15px rgba(0,0,0,0.5); flex: 1; min-height: 250px; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -19px; left: 10px; color: #b2bec3; font-size: 11px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.52; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>🕳️ Задача 5: „Дупка“ в числова редица</h1>
+        <h2>Едномерен масив • Подготовка за изпитване</h2>
+        
+        <p>Ще приемем, че в една числова редица от естествени числа има <strong>„дупка“</strong>, когато в редицата съществува число, което е с <strong>2 или повече единици по-голямо или по-малко</strong> от някое от съседните си числа.</p>
+
+        <div class="concept-cards">
+            <div class="concept-card">
+                <div class="concept-seq">1 &nbsp; 2 &nbsp; <span class="gap-hl">3 &nbsp; 5</span> &nbsp; 6</div>
+                <div>Редица <strong>с „дупка“</strong> между съседните числа <code>3</code> и <code>5</code> (разликата е <code>2 &ge; 2</code>).</div>
+            </div>
+            <div class="concept-card ok">
+                <div class="concept-seq"><span class="ok-hl">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5 &nbsp; 6 &nbsp; 7</span></div>
+                <div>Редица <strong>без „дупка“</strong> – никои две съседни числа не се различават с повече от <code>1</code>.</div>
+            </div>
+        </div>
+
+        <p>Да се напише клас <code>Test</code>, който съдържа следното скрито (<code>private</code>) поле:</p>
+        <table>
+            <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+            <tr><td><code>a</code></td><td><code>int[]</code> (масив от цели числа)</td><td>Масив от <code>n</code> цели неотрицателни числа</td></tr>
+        </table>
+
+        <h3>Конструктор и методи на класа</h3>
+        <p>Класът да съдържа публичен конструктор <code>public Test(int n)</code>, който създава масива с дължина <code>n</code> и автоматично извиква описания по-долу метод <code>Read()</code>.</p>
+        <p>В класа да се дефинират следните методи, като <strong>сами прецените кои от тях трябва да бъдат публични (<code>public</code>) и кои скрити (<code>private</code>)</strong>:</p>
+
+        <div class="method-cards">
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>1) void Read()</span>
+                    <span class="method-badge decide">Преценете достъпа</span>
+                </div>
+                <p class="method-desc">Извършва запълването на масива със стойности от клавиатурата, като извежда заглавието <code>"Запълване на масива с цели числа"</code> и подканва за всеки елемент с пореден номер във вид <code>(1): </code>, <code>(2): </code> и т.н. (вижте примерите по-долу).</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>2) bool HasGap()</span>
+                    <span class="method-badge decide">Преценете достъпа</span>
+                </div>
+                <p class="method-desc">Проверява всички съседни двойки в масива и връща <code>true</code>, ако има „дупка“ в редицата, или <code>false</code> в противен случай.</p>
+            </div>
+
+            <div class="method-card">
+                <div class="method-sig">
+                    <span>3) void Print()</span>
+                    <span class="method-badge decide">Преценете достъпа</span>
+                </div>
+                <div class="method-desc">
+                    Отпечатва резултата в следния точен формат:
+                    <div class="block-code">Отпечатване на масива
+&lt;числата от масива с по един интервал&gt;
+В редицата ? 'дупка'.</div>
+                    На мястото на <code>?</code> се извежда <code>ИМА</code> или <code>НЯМА</code> според резултата от проверката.
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Алгоритмични насоки за самостоятелна работа:</strong>
+            <ul>
+                <li><strong>Граници на цикъла при съседни елементи:</strong> Ако сравнявате текущия елемент <code>a[i]</code> със следващия му съсед <code>a[i + 1]</code>, цикълът задължително трябва да върти до <code>i &lt; a.Length - 1</code>, за да не излезете извън границите на масива!</li>
+                <li><strong>Проверка на разликата в двете посоки:</strong> Съседното число може да е както по-голямо, така и по-малко с 2 или повече единици (напр. между <code>5</code> и <code>3</code>). Най-чисто се проверява с абсолютна стойност: <code>Math.Abs(a[i] - a[i + 1]) &gt;= 2</code>.</li>
+            </ul>
+        </div>
+
+        <h3>Главна програма (Main)</h3>
+        <p>Като се използва класът <code>Test</code>, да се напише програма, която:</p>
+        <ol>
+            <li>извежда съобщението <code>"Въведете броя на числата: "</code> и прочита числото <code>n</code>;</li>
+            <li>създава обект от класа <code>Test</code> (чрез което запълва масива с цели числа);</li>
+            <li>извежда числата от масива и информация дали редицата има или няма „дупка“.</li>
+        </ol>
+
+        <h3>Примерни резултати:</h3>
+        <div class="examples-grid">
+            <div class="block-code">Въведете броя на числата: 6
+Запълване на масива с цели числа
+(1): 1
+(2): 2
+(3): 5
+(4): 3
+(5): 6
+(6): 7
+Отпечатване на масива
+1 2 5 3 6 7
+В редицата ИМА 'дупка'.</div>
+            <div class="block-code">Въведете броя на числата: 5
+Запълване на масива с цели числа
+(1): 4
+(2): 5
+(3): 4
+(4): 3
+(5): 2
+Отпечатване на масива
+4 5 4 3 2
+В редицата НЯМА 'дупка'.</div>
+        </div>
+
+    </div>
+
+    <!-- Интерактивен разделител точно по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: „Дупка“ в редица (Клас Test) ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните за двата сценария се генерират динамично -->
+        </div>
+
+        <!-- Фиксирана и компактна горна част за RAM -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="array-strip">
+                <span class="strip-label">int[] a</span>
+                <div class="array-container" id="arrayView">
+                    <!-- Клетките на масива се генерират динамично -->
+                </div>
+            </div>
+
+            <div class="vars-row">
+                <div class="var-item">n = <span class="var-val" id="vN">---</span></div>
+                <div class="var-item">i = <span class="var-val" id="vI">---</span></div>
+                <div class="var-item">|a[i] - a[i+1]| = <span class="var-val" id="vDiff">---</span></div>
+                <div class="var-item">HasGap() = <span class="var-val" id="vRes">---</span></div>
+            </div>
+        </div>
+
+        <!-- Работна зона за обяснение на стъпките и висока конзола -->
+        <div class="viz-content-wrapper">
+            <div class="explanation-box">
+                <div class="exp-header">
+                    <span class="exp-title">🔍 Обяснение на стъпката</span>
+                    <span class="exp-method-tag" id="expMethod">Готовност</span>
+                </div>
+                <div id="expText">Изберете сценарий от табовете горе и натиснете „Напред“, за да проследите стъпка по стъпка изпълнението на програмата.</div>
+            </div>
+
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Контроли на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // Конзолни състояния за Сценарий 1 (ИМА 'дупка')
+        const s1_n = "Въведете броя на числата: 6\n";
+        const s1_r0 = s1_n + "Запълване на масива с цели числа\n";
+        const s1_r1 = s1_r0 + "(1): 1\n(2): 2\n";
+        const s1_r2 = s1_r1 + "(3): 5\n(4): 3\n";
+        const s1_r3 = s1_r2 + "(5): 6\n(6): 7\n";
+        const s1_p1 = s1_r3 + "Отпечатване на масива\n1 2 5 3 6 7\n";
+        const s1_end = s1_p1 + "В редицата ИМА 'дупка'.\n";
+
+        // Конзолни състояния за Сценарий 2 (НЯМА 'дупка')
+        const s2_n = "Въведете броя на числата: 5\n";
+        const s2_r0 = s2_n + "Запълване на масива с цели числа\n";
+        const s2_r1 = s2_r0 + "(1): 4\n(2): 5\n(3): 4\n(4): 3\n(5): 2\n";
+        const s2_p1 = s2_r1 + "Отпечатване на масива\n4 5 4 3 2\n";
+        const s2_end = s2_p1 + "В редицата НЯМА 'дупка'.\n";
+
+        const tasksData = {
+            1: {
+                title: "Сценарий 1: ИМА 'дупка'",
+                steps: [
+                    {
+                        method: 'Main()',
+                        arr: [], filled: [], cmpOk: [], cmpGap: [],
+                        n: '6', i: '---', diff: '---', res: '---', resCls: '',
+                        toast: 'Въвеждане на броя на елементите n = 6',
+                        exp: 'Програмата стартира от Main(), извежда подканата "Въведете броя на числата: " и прочита цялото число n = 6.',
+                        con: s1_n
+                    },
+                    {
+                        method: 'Test(6) -> Read()',
+                        arr: ['0', '0', '0', '0', '0', '0'], filled: [], cmpOk: [], cmpGap: [],
+                        n: '6', i: '---', diff: '---', res: '---', resCls: '',
+                        toast: 'Създаване на масив new int[6] и извикване на Read()',
+                        exp: 'Конструкторът Test(6) заделя масив a от 6 цели числа (първоначално нули) и веднага извиква вътрешния метод Read() за въвеждане на елементите.',
+                        con: s1_r0
+                    },
+                    {
+                        method: 'Read() [i = 0, 1]',
+                        arr: ['1', '2', '0', '0', '0', '0'], filled: [0, 1], cmpOk: [], cmpGap: [],
+                        n: '6', i: '1', diff: '---', res: '---', resCls: '',
+                        toast: 'Въведени са a[0] = 1 и a[1] = 2',
+                        exp: 'В цикъла на Read() отпечатваме номера за потребителя като (i + 1). На позиции (1) и (2) са въведени числата 1 и 2.',
+                        con: s1_r1
+                    },
+                    {
+                        method: 'Read() [i = 2, 3]',
+                        arr: ['1', '2', '5', '3', '0', '0'], filled: [2, 3], cmpOk: [], cmpGap: [],
+                        n: '6', i: '3', diff: '---', res: '---', resCls: '',
+                        toast: 'Въведени са a[2] = 5 и a[3] = 3',
+                        exp: 'Продължаваме запълването: на индекси [2] и [3] се записват стойностите 5 и 3.',
+                        con: s1_r2
+                    },
+                    {
+                        method: 'Read() [i = 4, 5]',
+                        arr: ['1', '2', '5', '3', '6', '7'], filled: [4, 5], cmpOk: [], cmpGap: [],
+                        n: '6', i: '5', diff: '---', res: '---', resCls: '',
+                        toast: 'Масивът е запълнен: {1, 2, 5, 3, 6, 7}',
+                        exp: 'Последните две числа (6 и 7) са прочетени. Методът Read() и конструкторът Test(6) приключват изпълнението си.',
+                        con: s1_r3
+                    },
+                    {
+                        method: 'Print()',
+                        arr: ['1', '2', '5', '3', '6', '7'], filled: [0, 1, 2, 3, 4, 5], cmpOk: [], cmpGap: [],
+                        n: '6', i: '---', diff: '---', res: '---', resCls: '',
+                        toast: 'Отпечатване на елементите с интервал',
+                        exp: 'В Main() се извиква публичният метод Print(). Той извежда "Отпечатване на масива", отпечатва числата разделени с интервал (напр. със string.Join(" ", a)) и извиква HasGap().',
+                        con: s1_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 0]',
+                        arr: ['1', '2', '5', '3', '6', '7'], filled: [], cmpOk: [0, 1], cmpGap: [],
+                        n: '6', i: '0', diff: '|1 - 2| = 1', res: '---', resCls: '',
+                        toast: 'Сравнение на a[0] и a[1]: |1 - 2| = 1 < 2 (OK)',
+                        exp: 'HasGap() проверява съседните двойки от i = 0 до a.Length - 2. За първата двойка (1 и 2) абсолютната разлика Math.Abs(1 - 2) е 1 (< 2), затова няма дупка.',
+                        con: s1_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 1]',
+                        arr: ['1', '2', '5', '3', '6', '7'], filled: [], cmpOk: [], cmpGap: [1, 2],
+                        n: '6', i: '1', diff: '|2 - 5| = 3 (>= 2!)', res: 'True', resCls: 'danger',
+                        toast: 'ОТКРИТА ДУПКА между 2 и 5! |2 - 5| = 3 >= 2 -> return true!',
+                        exp: 'При i = 1 сравняваме a[1] = 2 и a[2] = 5. Разликата Math.Abs(2 - 5) = 3 е по-голяма или равна на 2! Веднага връщаме true с return, без да е нужно да проверяваме останалите двойки.',
+                        con: s1_p1
+                    },
+                    {
+                        method: 'Print() -> Край',
+                        arr: ['1', '2', '5', '3', '6', '7'], filled: [], cmpOk: [], cmpGap: [1, 2],
+                        n: '6', i: '1', diff: '3', res: 'True', resCls: 'danger',
+                        toast: 'КРАЙ: В редицата ИМА \'дупка\'.',
+                        exp: 'Тъй като HasGap() върна true, методът Print() отпечатва финалното съобщение "В редицата ИМА \'дупка\'.". Програмата приключва успешно!',
+                        con: s1_end
+                    }
+                ]
+            },
+            2: {
+                title: "Сценарий 2: НЯМА 'дупка'",
+                steps: [
+                    {
+                        method: 'Main() -> Test(5)',
+                        arr: ['4', '5', '4', '3', '2'], filled: [0, 1, 2, 3, 4], cmpOk: [], cmpGap: [],
+                        n: '5', i: '---', diff: '---', res: '---', resCls: '',
+                        toast: 'Въведени са 5 числа: {4, 5, 4, 3, 2}',
+                        exp: 'Във втория сценарий потребителят въвежда n = 5 и числата 4, 5, 4, 3, 2. Методът Print() отпечатва редицата и извиква HasGap().',
+                        con: s2_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 0]',
+                        arr: ['4', '5', '4', '3', '2'], filled: [], cmpOk: [0, 1], cmpGap: [],
+                        n: '5', i: '0', diff: '|4 - 5| = 1', res: '---', resCls: '',
+                        toast: 'Проверка a[0] и a[1]: |4 - 5| = 1 < 2 (OK)',
+                        exp: 'Сравняваме първите две съседни числа (4 и 5). Разликата им по абсолютна стойност е 1 (< 2).',
+                        con: s2_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 1]',
+                        arr: ['4', '5', '4', '3', '2'], filled: [], cmpOk: [1, 2], cmpGap: [],
+                        n: '5', i: '1', diff: '|5 - 4| = 1', res: '---', resCls: '',
+                        toast: 'Проверка a[1] и a[2]: |5 - 4| = 1 < 2 (OK)',
+                        exp: 'Сравняваме a[1] = 5 и a[2] = 4. Редицата намалява с 1 единица – разликата отново е под 2.',
+                        con: s2_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 2]',
+                        arr: ['4', '5', '4', '3', '2'], filled: [], cmpOk: [2, 3], cmpGap: [],
+                        n: '5', i: '2', diff: '|4 - 3| = 1', res: '---', resCls: '',
+                        toast: 'Проверка a[2] и a[3]: |4 - 3| = 1 < 2 (OK)',
+                        exp: 'Сравняваме a[2] = 4 и a[3] = 3. Разликата е 1 (< 2). Продължаваме към последната двойка.',
+                        con: s2_p1
+                    },
+                    {
+                        method: 'HasGap() [i = 3]',
+                        arr: ['4', '5', '4', '3', '2'], filled: [], cmpOk: [3, 4], cmpGap: [],
+                        n: '5', i: '3', diff: '|3 - 2| = 1', res: 'False', resCls: '',
+                        toast: 'Последна двойка a[3] и a[4]: |3 - 2| = 1 -> return false!',
+                        exp: 'При i = 3 (последната допустима стойност преди a.Length - 1) сравняваме a[3] = 3 и a[4] = 2. Цикълът завършва без нито една дупка и HasGap() връща false!',
+                        con: s2_p1
+                    },
+                    {
+                        method: 'Print() -> Край',
+                        arr: ['4', '5', '4', '3', '2'], filled: [0, 1, 2, 3, 4], cmpOk: [], cmpGap: [],
+                        n: '5', i: '---', diff: 'макс. 1', res: 'False', resCls: '',
+                        toast: 'КРАЙ: В редицата НЯМА \'дупка\'.',
+                        exp: 'Тъй като HasGap() върна false, методът Print() отпечатва "В редицата НЯМА \'дупка\'.". Симулацията приключи!',
+                        con: s2_end
+                    }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 2; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderArray(arr, filledIdx, cmpOkIdx, cmpGapIdx) {
+            const cont = document.getElementById('arrayView');
+            cont.innerHTML = '';
+
+            if (arr.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-arr-badge';
+                empty.innerText = 'Масивът още не е заделен в паметта';
+                cont.appendChild(empty);
+                return;
+            }
+
+            arr.forEach((val, idx) => {
+                const box = document.createElement('div');
+                box.className = 'array-box';
+
+                const cell = document.createElement('div');
+                let cls = 'array-cell';
+                if (filledIdx.includes(idx)) cls += ' filled-cell';
+                if (cmpOkIdx.includes(idx)) cls += ' compare-ok';
+                if (cmpGapIdx.includes(idx)) cls += ' compare-gap';
+                cell.className = cls;
+                cell.innerText = val;
+
+                const index = document.createElement('div');
+                index.className = 'array-index';
+                index.innerText = `[${idx}]`;
+
+                box.appendChild(cell);
+                box.appendChild(index);
+                cont.appendChild(box);
+            });
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const expText = document.getElementById('expText');
+            const expMethod = document.getElementById('expMethod');
+            const vN = document.getElementById('vN');
+            const vI = document.getElementById('vI');
+            const vDiff = document.getElementById('vDiff');
+            const vRes = document.getElementById('vRes');
+
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+
+                expText.innerText = step.exp;
+                expMethod.innerText = step.method;
+
+                vN.innerText = step.n;
+                vI.innerText = step.i;
+                vDiff.innerText = step.diff;
+                vDiff.className = 'var-val' + (step.cmpGap.length > 0 ? ' danger' : '');
+                vRes.innerText = step.res;
+                vRes.className = 'var-val' + (step.resCls ? ' ' + step.resCls : '');
+
+                renderArray(step.arr, step.filled, step.cmpOk, step.cmpGap);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('ОТКРИТА ДУПКА') || step.toast.includes('ИМА \'дупка\'')) {
+                        toast.style.borderColor = '#ff7675';
+                        toast.style.color = '#ff7675';
+                    } else if (step.toast.includes('КРАЙ') || step.toast.includes('(OK)') || step.toast.includes('return false')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                expMethod.innerText = 'Готовност';
+                expText.innerText = 'Изберете сценарий от табовете горе и натиснете „Напред“, за да проследите стъпка по стъпка изпълнението на програмата.';
+                vN.innerText = '---';
+                vI.innerText = '---';
+                vDiff.innerText = '---';
+                vDiff.className = 'var-val';
+                vRes.innerText = '---';
+                vRes.className = 'var-val';
+                renderArray([], [], [], []);
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() {
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > -1) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
