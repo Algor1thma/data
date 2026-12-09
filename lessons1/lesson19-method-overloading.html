@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предефиниране на методи - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач точно в средата */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 72px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 25px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+
+        /* Информационни кутии */
+        .info-box { background: #353b48; border-left: 4px solid #f1c40f; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+        .info-box strong { color: #f1c40f; }
+
+        .alert-box { background: #353b48; border-left: 4px solid #00cec9; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+        .alert-box strong { color: #00cec9; }
+
+        /* Таблици */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.85rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 8px 10px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
+
+        /* Вмъкнат код в текста */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 10px 12px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; }
+        .nowrap { white-space: nowrap; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 7px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 14px 22px 0 22px; }
+
+        /* Фиксирана и компактна горна част за Избор на компилатора */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 10px; padding: 22px 14px 10px 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; flex-shrink: 0; margin: 8px 22px 0 22px; }
+
+        .compiler-strip { width: 100%; background: rgba(0, 206, 201, 0.08); border: 1px solid #00cec9; border-radius: 7px; padding: 7px 12px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 42px; }
+        .mem-title { font-size: 0.76rem; font-weight: bold; text-transform: uppercase; color: #00cec9; letter-spacing: 0.5px; white-space: nowrap; }
+
+        .static-var-box { background: #1e272e; padding: 5px 14px; border-radius: 6px; border-left: 3px solid #00cec9; font-family: Consolas, monospace; font-size: 0.9rem; text-align: center; color: #dcdde1; flex: 1; min-width: 220px; }
+        .static-var-box span { color: #f1c40f; font-weight: bold; }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 2px 12px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.76rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 3px; }
+
+        /* Работна зона за код и конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; padding: 10px 22px; min-height: 0; }
+
+        /* Зона за код - Висока за цялостен поглед */
+        .code-container { background-color: #282c34; color: #abb2bf; padding: 10px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12.6px; line-height: 1.34; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); flex: 1; border: 1px solid #444; min-height: 290px; }
+        .code-line { padding: 1.5px 8px; margin: 0.5px 0; border-radius: 4px; transition: background-color 0.25s; white-space: pre; border-left: 3px solid transparent; }
+        .active-line { background-color: #3e4451; border-left: 3px solid #fd79a8; color: #ffffff; font-weight: bold; }
+
+        /* Конзола - Пропорционална и компактна */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 20px solid #2d3436; border-radius: 8px; padding: 8px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12.8px; position: relative; box-shadow: 0 6px 12px rgba(0,0,0,0.5); height: 84px; flex-shrink: 0; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -17px; left: 10px; color: #b2bec3; font-size: 10.5px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.42; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 14px; left: 22px; right: 22px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 7px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.9rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>Предефиниране на методи</h1>
+        <h2>Едно име, много възможности</h2>
+        
+        <h3>Различни методи или предефиниране?</h3>
+        <p>Представете си, че трябва да създадем методи за намиране на средно аритметично за различни случаи: за две числа, за три числа, за четири числа или за масив от числа.</p>
+        
+        <p>Ако използваме различни имена за всеки метод, кодът би изглеждал така:</p>
+        <div class="block-code">static double AvgOfTwo(int a, int b) { ... }
+static double AvgOfThree(int a, int b, int c) { ... }
+static double AvgOfFour(int a, int b, int c, int d) { ... }
+static double AvgOfArray(int[] arr) { ... }</div>
+        <p><strong>Проблемът:</strong> Трябва да помним много различни имена!</p>
+
+        <div class="info-box">
+            <strong>💡 Решението: Method Overloading</strong><br>
+            Вместо това можем да използваме едно и също име за всички тези методи (напр. <code>Avg</code>). Ключовата полза е, че правим <strong>едно и също извикване за един и същ (като логика) краен резултат</strong>!
+        </div>
+
+        <h3>Какво е предефиниране на методи?</h3>
+        <p>В C# е допустимо в един клас да се създадат няколко метода, които имат едно и също име, но различен брой и/или тип параметри. Компилаторът различава един метод от друг не само по името, но и по броя (и типа) на параметрите, предавани към съответния метод.</p>
+        <p>В литературата това е известно като: предефиниране, пренатоварване, презареждане, презаписване, разширяване, варианти на методи и английското <strong class="nowrap">method overloading</strong>.</p>
+        
+        <p>Примери от вградените класове:</p>
+        <ul>
+            <li>Методът <code>Console.WriteLine()</code> има <strong>18</strong> различни предефинирани варианта в класа <code>Console</code>.</li>
+            <li>Методът <code>Math.Abs()</code> има <strong>7</strong> различни предефинирани варианта в класа <code>Math</code>.</li>
+            <li>Методът <code>String.Join()</code> има <strong>9</strong> различни предефинирани варианта.</li>
+        </ul>
+
+        <h3>Правила за предефиниране</h3>
+        <ol>
+            <li>В рамките на същия клас се създава поне още един вариант на метода.</li>
+            <li>Името се запазва <strong>същото</strong>.</li>
+            <li>Задължително е да има промяна в <strong>списъка с параметрите</strong> (броя на параметрите, типа на параметрите или тяхното подреждане).</li>
+            <li>Типът на връщаната стойност може да остане същият или да се промени (но само промяна на връщания тип без промяна в параметрите не е достатъчна!).</li>
+        </ol>
+
+        <hr style="border-color: #444; margin: 25px 0;">
+
+        <h3>Примери от практиката</h3>
+        <p><strong>Пример 1:</strong> Метод за създаване на огледален образ (<code>Reversed</code>), който да има варианти за работа с: цяло число (<code>int</code>), голямо цяло число (<code>long</code>) и текст (<code>string</code>).</p>
+        <p><strong>Пример 2:</strong> Към клас да се добави метод <code>AddText</code>, който добавя в края на текстово поле: поредица от <em>n</em> символа <em>c</em> (<code>char c, int n</code>), или текст <em>t</em> точно <em>n</em> пъти (<code>string t, int n</code>).</p>
+
+        <div class="alert-box">
+            <strong>Добра практика:</strong> Много често се прилага следният подход: някои от версиите на метода да се състоят само от извикване на друга версия на метода, където е същинското описание на извършваните действия!
+        </div>
+    </div>
+
+    <!-- Интерактивен разделител точно по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Предефиниране ⚡
+        </div>
+
+        <!-- Фиксиран и компактен панел Избор на компилатора -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="compiler-strip">
+                <div class="mem-title">🔍 Избор на компилатора</div>
+                <div class="static-var-box" id="compilerChoice">Очаква извикване на метод...</div>
+            </div>
+        </div>
+
+        <!-- Работна зона с висок панел за код и пропорционална конзола -->
+        <div class="viz-content-wrapper">
+            <div class="code-container" id="codeContainer">
+<div class="code-line" id="line-0">class Geometry {</div>
+<div class="code-line" id="line-1">    public static double TriangleArea(double side, double height) {</div>
+<div class="code-line" id="line-2">        return side * height / 2;</div>
+<div class="code-line" id="line-3">    }</div>
+<div class="code-line" id="line-4"></div>
+<div class="code-line" id="line-5">    public static double TriangleArea(double sA, double sB, double sC) {</div>
+<div class="code-line" id="line-6">        double p = (sA + sB + sC) / 2;</div>
+<div class="code-line" id="line-7">        return Math.Sqrt(p * (p - sA) * (p - sB) * (p - sC));</div>
+<div class="code-line" id="line-8">    }</div>
+<div class="code-line" id="line-9"></div>
+<div class="code-line" id="line-10">    public static double TriangleArea(double side) {</div>
+<div class="code-line" id="line-11">        return side * side * Math.Sqrt(3) / 4;</div>
+<div class="code-line" id="line-12">    }</div>
+<div class="code-line" id="line-13">}</div>
+<div class="code-line" id="line-14"></div>
+<div class="code-line" id="line-15">class Program {</div>
+<div class="code-line" id="line-16">    static void Main() {</div>
+<div class="code-line" id="line-17">        double a1 = Geometry.TriangleArea(5, 4);</div>
+<div class="code-line" id="line-18">        Console.WriteLine($"Лице 1: {a1}");</div>
+<div class="code-line" id="line-19"></div>
+<div class="code-line" id="line-20">        double a2 = Geometry.TriangleArea(6, 7, 8);</div>
+<div class="code-line" id="line-21">        Console.WriteLine($"Лице 2: {a2:f2}");</div>
+<div class="code-line" id="line-22"></div>
+<div class="code-line" id="line-23">        double a3 = Geometry.TriangleArea(4);</div>
+<div class="code-line" id="line-24">        Console.WriteLine($"Лице 3: {a3:f2}");</div>
+<div class="code-line" id="line-25">    }</div>
+<div class="code-line" id="line-26">}</div>
+            </div>
+
+            <!-- Конзола -->
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Контроли на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        const steps = [
+            { lines: [16], choice: 'Очаква извикване...', toast: 'Започваме програмата.', con: '' },
+            { lines: [17], choice: '<span>Търсене:</span> TriangleArea(5, 4) -> 2 аргумента', toast: 'Подаваме 2 аргумента. Компилаторът търси съвпадение.', con: '' },
+            { lines: [1, 2, 3], choice: '<span>Избран:</span> TriangleArea(double side, double height)', toast: 'Намерен е методът с 2 параметъра!', con: '' },
+            { lines: [18], choice: 'Върнат резултат -> a1 = 10', toast: 'Връща резултата и го отпечатва.', con: 'Лице 1: 10\n' },
+            { lines: [20], choice: '<span>Търсене:</span> TriangleArea(6, 7, 8) -> 3 аргумента', toast: 'Подаваме 3 аргумента...', con: 'Лице 1: 10\n' },
+            { lines: [5, 6, 7, 8], choice: '<span>Избран:</span> TriangleArea(double sA, double sB, double sC)', toast: 'Намерен е методът с 3 параметъра (Херонова формула)!', con: 'Лице 1: 10\n' },
+            { lines: [21], choice: 'Върнат резултат -> a2 = 20.33', toast: 'Резултатът е отпечатан.', con: 'Лице 1: 10\nЛице 2: 20.33\n' },
+            { lines: [23], choice: '<span>Търсене:</span> TriangleArea(4) -> 1 аргумент', toast: 'Подаваме 1 аргумент...', con: 'Лице 1: 10\nЛице 2: 20.33\n' },
+            { lines: [10, 11, 12], choice: '<span>Избран:</span> TriangleArea(double side)', toast: 'Намерен е методът с 1 параметър (равностранен триъгълник)!', con: 'Лице 1: 10\nЛице 2: 20.33\n' },
+            { lines: [24], choice: '<span>Готово:</span> 3 различни варианта с едно име!', toast: 'КРАЙ: Всички извиквания бяха насочени правилно.', con: 'Лице 1: 10\nЛице 2: 20.33\nЛице 3: 6.93\n' }
+        ];
+
+        let currentStep = -1;
+
+        function updateUI() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line');
+            });
+            
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const cChoice = document.getElementById('compilerChoice');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+                
+                let firstLine = null;
+                step.lines.forEach(lineNum => {
+                    let el = document.getElementById('line-' + lineNum);
+                    if (el) {
+                        el.classList.add('active-line');
+                        if (!firstLine) firstLine = el;
+                    }
+                });
+                
+                if (firstLine) {
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                cChoice.innerHTML = step.choice;
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ') || step.toast.includes('Намерен е')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('Търси') || step.toast.includes('Подаваме')) {
+                        toast.style.borderColor = '#f1c40f';
+                        toast.style.color = '#f1c40f';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+                cChoice.innerHTML = 'Очаква извикване на метод...';
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.addEventListener('DOMContentLoaded', updateUI);
+    </script>
+</body>
+</html>
