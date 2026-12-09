@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Символни разделители - Algorithma</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #1e1e24; color: #e0e0e0; overflow: hidden; }
+        
+        /* Панели */
+        .panel { padding: 25px; overflow-y: auto; box-sizing: border-box; }
+        .left-panel { background-color: #2b2b36; flex: 0 0 50%; box-shadow: inset -5px 0 15px rgba(0,0,0,0.2); min-width: 22%; }
+        
+        /* Интерактивен плъзгач точно в средата */
+        .resizer { flex: 0 0 6px; background-color: #333; cursor: col-resize; transition: background-color 0.2s ease; z-index: 100; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .resizer:hover, .resizer.dragging { background-color: #fd79a8; }
+        
+        /* ДЕСЕН ПАНЕЛ */
+        .right-panel { display: flex; flex-direction: column; background-color: #1e1e24; flex: 1; position: relative; overflow: hidden; padding: 0 0 68px 0; min-width: 28%; }
+        
+        /* Бутон Назад */
+        .back-to-home { display: inline-block; text-decoration: none; color: #fd79a8; font-weight: bold; font-size: 0.95rem; margin-bottom: 15px; padding: 8px 15px; border: 1px solid #fd79a8; border-radius: 8px; transition: all 0.3s ease; background: transparent; }
+        .back-to-home:hover { background-color: #fd79a8; color: #1e1e24; box-shadow: 0 0 10px rgba(253, 121, 168, 0.5); }
+
+        h1 { color: #ffffff; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fd79a8; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 1px; }
+        h3 { color: #00cec9; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 25px; font-size: 1.15rem; }
+        p, ul, li { line-height: 1.55; color: #dcdde1; font-size: 0.95rem; margin-bottom: 8px; }
+        ol { margin-top: 5px; margin-bottom: 10px; padding-left: 20px; line-height: 1.6; }
+        .nowrap { white-space: nowrap; }
+
+        /* Таблици */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; font-size: 0.85rem; background-color: #353b48; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        th, td { border: 1px solid #444; padding: 8px; text-align: left; }
+        th { background-color: #2f3640; color: #fd79a8; font-weight: bold; }
+
+        /* Информационни кутии и Подсказка */
+        .info-box { background: #353b48; border-left: 4px solid #0984e3; padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 15px 0; }
+        .info-box strong { color: #0984e3; }
+
+        .hint-box { background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(0, 206, 201, 0.08)); border: 1px solid rgba(241, 196, 15, 0.4); border-left: 5px solid #f1c40f; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 18px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .hint-title { color: #f1c40f; font-weight: bold; font-size: 1.02rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+        /* Вмъкнат код в текста */
+        code { background: #1e1e24; padding: 2px 6px; border-radius: 4px; color: #fd79a8; font-family: Consolas, monospace; border: 1px solid #444; }
+        .block-code { display: block; background: #0c0c0c; padding: 10px 12px; margin: 10px 0; border-left: 4px solid #00cec9; color: #e0e0e0; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; border-radius: 0 6px 6px 0; }
+
+        /* Специален Раздел ВИЗУАЛИЗАЦИИ */
+        .viz-header { background: linear-gradient(90deg, #e84393, #fd79a8); color: #fff; padding: 6px 16px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4); flex-shrink: 0; margin: 10px 20px 0 20px; }
+
+        /* ТАБОВЕ ЗА ПРИМЕРИ */
+        .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 20px 2px 20px; flex-shrink: 0; justify-content: center; }
+        .tab-btn { background: #353b48; border: 1px solid #555; color: #b2bec3; padding: 4px 12px; border-radius: 5px; cursor: pointer; transition: 0.2s; font-size: 0.8rem; font-weight: bold; font-family: Consolas, 'Segoe UI', sans-serif; }
+        .tab-btn.active { background: #00cec9; color: #1e1e24; border-color: #00cec9; box-shadow: 0 0 8px rgba(0, 206, 201, 0.5); }
+        .tab-btn:hover:not(.active) { background: #4a5463; color: #fff; }
+
+        /* Компактен и неподвижен RAM панел */
+        .machine-panel { background: #2b2b36; border-bottom: 2px dashed #555; border-radius: 9px; padding: 20px 12px 7px 12px; display: flex; flex-direction: column; justify-content: center; position: relative; flex-shrink: 0; margin: 4px 20px 0 20px; }
+
+        .ram-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; width: 100%; }
+
+        .chars-group { display: flex; align-items: center; gap: 8px; background: #1e272e; padding: 4px 10px; border-radius: 6px; border-left: 3px solid #fd79a8; }
+        .chars-label { font-family: Consolas, monospace; font-size: 0.78rem; color: #fd79a8; font-weight: bold; padding-right: 6px; border-right: 1px solid #353b48; }
+        .array-container { display: flex; gap: 5px; align-items: center; }
+        .array-box { display: flex; flex-direction: column; align-items: center; }
+        .array-cell { min-width: 28px; height: 26px; padding: 0 6px; background-color: #2d3436; border: 1.8px solid #00cec9; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #fff; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.88rem; transition: all 0.22s; }
+        .array-index { font-size: 0.62rem; color: #95a5a6; margin-top: 1px; font-family: Consolas, monospace; }
+        .active-cell { background-color: #e84393 !important; color: #ffffff !important; border-color: #e84393 !important; box-shadow: 0 0 10px rgba(232, 67, 147, 0.75); }
+
+        /* Компактни променливи в RAM */
+        .vars-row { display: flex; gap: 12px; background: #1e272e; padding: 5px 12px; border-radius: 6px; border-left: 3px solid #00cec9; flex: 1; justify-content: space-around; align-items: center; flex-wrap: wrap; min-width: 210px; min-height: 32px; box-sizing: border-box; }
+        .var-item { font-family: Consolas, monospace; font-size: 0.8rem; color: #dcdde1; white-space: nowrap; }
+        .var-val { color: #00cec9; font-weight: bold; }
+
+        /* Validation Toast */
+        .validation-toast { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2d3436; border: 2px solid #fd79a8; color: #fd79a8; padding: 1px 11px; border-radius: 20px; font-family: Consolas, monospace; font-size: 0.74rem; font-weight: bold; opacity: 0; transition: all 0.25s; box-shadow: 0 4px 10px rgba(0,0,0,0.4); z-index: 10; white-space: nowrap; }
+        .validation-toast.show { opacity: 1; top: 2px; }
+
+        /* Работна зона за обяснение, висок код и малка конзола */
+        .viz-content-wrapper { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; padding: 8px 20px; min-height: 0; }
+
+        /* Поле за обяснение на стъпките */
+        .explanation-box { background: linear-gradient(135deg, #282c34, #22262e); border: 1px solid #444; border-left: 4px solid #00cec9; padding: 8px 13px; border-radius: 7px; color: #e0e0e0; font-size: 0.86rem; line-height: 1.45; box-shadow: 0 3px 8px rgba(0,0,0,0.3); flex-shrink: 0; }
+        .exp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+        .exp-title { color: #00cec9; font-weight: bold; text-transform: uppercase; font-size: 0.73rem; letter-spacing: 1px; }
+        .exp-tag { font-family: Consolas, monospace; font-size: 0.72rem; background: rgba(253, 121, 168, 0.15); color: #fd79a8; border: 1px solid rgba(253, 121, 168, 0.4); padding: 1px 7px; border-radius: 10px; }
+        #expText { color: #dcdde1; min-height: 24px; }
+
+        /* Зона за код - По-висока */
+        .code-container { background-color: #282c34; color: #abb2bf; padding: 10px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12.6px; line-height: 1.35; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); flex: 1; border: 1px solid #444; min-height: 235px; }
+        .code-line { padding: 2px 8px; margin: 1px 0; border-radius: 4px; transition: background-color 0.25s; white-space: pre; border-left: 4px solid transparent; }
+        .active-line { background-color: #3e4451; border-left: 4px solid #fd79a8; color: #ffffff; font-weight: bold; }
+
+        /* Конзола - Значително по-малка височина */
+        .console-box { background-color: #000; border: 1px solid #333; border-top: 18px solid #2d3436; border-radius: 8px; padding: 6px 12px; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; position: relative; box-shadow: 0 5px 12px rgba(0,0,0,0.5); height: 56px; flex-shrink: 0; overflow-y: auto; overflow-x: auto; }
+        .console-box::before { content: "C:\\Windows\\System32\\cmd.exe"; position: absolute; top: -15px; left: 10px; color: #b2bec3; font-size: 9.8px; font-family: 'Segoe UI', sans-serif; }
+        .console-output { color: #ecf0f1; white-space: pre-wrap; line-height: 1.38; }
+
+        /* КОНТРОЛИ */
+        .controls { position: absolute; bottom: 12px; left: 20px; right: 20px; display: flex; gap: 15px; justify-content: center; align-items: center; background: #2b2b36; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; z-index: 100; }
+        button.nav-btn { padding: 6px 15px; border: none; border-radius: 6px; background: linear-gradient(180deg, #fd79a8, #e84393); color: white; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-transform: uppercase; }
+        button.nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(253, 121, 168, 0.5); }
+        button.nav-btn:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        .step-indicator { color: #fd79a8; font-weight: bold; font-family: Consolas, monospace; font-size: 0.88rem; width: 135px; text-align: center; }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <a href="../index.html" class="back-to-home">← Начало</a>
+        
+        <h1>Задача 1: Символни разделители</h1>
+        <h2>Практика (Overloading)</h2>
+        
+        <p>Да се декларира клас <code>CharSeparated</code>, в който да се създадат предефинирани варианти на публично достъпен статичен метод <code>Separated</code>:</p>
+        
+        <ol>
+            <li><code>void Separated(string s, int n)</code> – отпечатва съдържанието на низа <em>s</em> с <em>n</em> на брой звездички (<code>*</code>) между всеки от знаците си.</li>
+            <li><code>void Separated(string s, char c, int n)</code> – отпечатва съдържанието на низа <em>s</em> с <em>n</em> на брой символа <em>c</em> между всеки от знаците си.</li>
+            <li><code>void Separated(string s1, string s2)</code> – отпечатва съдържанието на низа <em>s1</em> с разделител <em>s2</em> между знаците си.</li>
+            <li><code>void Separated(string s1, string s2, int n)</code> – отпечатва съдържанието на низа <em>s1</em> с разделител <em>s2</em>, повторен <em>n</em> пъти между знаците си.</li>
+        </ol>
+
+        <p>Като се използват методите от класа <code>CharSeparated</code>, да се напише програма, която:</p>
+        <ul>
+            <li>Въвежда необходимите данни.</li>
+            <li>Извежда на екрана резултат, като извиква подходящата версия на метода <code>Separated(...)</code>.</li>
+        </ul>
+
+        <hr style="border-color: #444; margin: 25px 0;">
+
+        <h3>Примери:</h3>
+        <div class="block-code">Извеждане на текст с n звездички между всеки от символите си
+Въведете текст: Ох
+Въведете N: 1
+О*х
+
+Извеждане на текст с n произволни знака между всеки от символите си
+Въведете знак за разделител: )
+О)х
+
+Извеждане на текст с произволен друг текст между всеки от символите си
+Въведете разделителен текст: (*)
+О(*)х
+
+Извеждане на текст с n повторения на произволен друг текст между всеки от символите си
+Въведете разделителен текст: *(*)*
+О*(*)**(*)*х</div>
+
+        <div class="block-code">Извеждане на текст с n звездички между всеки от символите си
+Въведете текст: B7Dj6kqbfWv
+Въведете N: 2
+B**7**D**j**6**k**q**b**f**W**v
+
+Извеждане на текст с n произволни знака между всеки от символите си
+Въведете знак за разделител: -
+B--7--D--j--6--k--q--b--f--W--v
+
+Извеждане на текст с произволен друг текст между всеки от символите си
+Въведете разделителен текст: (--)
+B(--)7(--)D(--)j(--)6(--)k(--)q(--)b(--)f(--)W(--)v
+
+Извеждане на текст с n повторения на произволен друг текст между всеки от символите си
+Въведете разделителен текст: (**)
+B(**)(**)7(**)(**)D(**)(**)j(**)(**)6(**)(**)k(**)(**)q(**)(**)b(**)(**)f(**)(**)W(**)(**)v</div>
+
+        <div class="info-box">
+            <strong>💡 Насоки за решаване (Класически подход с цикли):</strong><br><br>
+            <ul>
+                <li>Помислете как да избегнете поставянето на разделител <strong>след последния символ</strong>. Един от най-добрите подходи е цикълът да обхожда елементите само до предпоследния символ (<code>i &lt; s.Length - 1</code>), а последният символ да се отпечата отделно, извън цикъла.</li>
+                <li>За вариантите с брой повторения (<em>n пъти</em>), можете да използвате <strong>вложени цикли</strong>: външният цикъл обхожда символите на текста, а вътрешният отпечатва разделителя нужния брой пъти.</li>
+                <li>За отпечатването на екрана използвайте <code>Console.Write()</code> (без преминаване на нов ред), за да сглобите резултата, и накрая <code>Console.WriteLine()</code> за последния символ.</li>
+            </ul>
+        </div>
+
+        <div class="hint-box">
+            <div class="hint-title">🧩 Подсказка: Задачата може да се реши и по друг, много по-кратък начин!</div>
+            <p>Вместо да пишете вътрешен цикъл за повтаряне на даден символ <code>n</code> пъти, можете да използвате вградения конструктор <code>new String(символ, брой)</code>, както и да накарате предефинираните методи да се извикват един друг:</p>
+            <ul>
+                <li><strong>Без вложен цикъл при символи:</strong> Изразът <code>new String('*', n)</code> или <code>new String(c, n)</code> веднага генерира готов низ от <code>n</code> еднакви знака!</li>
+                <li><strong>Преизползване на методи (Добра ООП практика):</strong>
+                    <ul>
+                        <li><code>Separated(s, n)</code> може просто да извика <code>Separated(s, '*', n);</code></li>
+                        <li><code>Separated(s, c, n)</code> може да извика <code>Separated(s, new String(c, n));</code></li>
+                        <li>А самият базов вариант <code>Separated(s1, s2)</code> дори може да се запише на един ред чрез <code>string.Join(s2, s1.ToCharArray())</code>!</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- Интерактивен разделител точно по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <div class="panel right-panel">
+        
+        <div class="viz-header">
+            ⚡ Симулатор: Символни разделители ⚡
+        </div>
+
+        <div class="tabs" id="taskTabs">
+            <!-- Бутоните се генерират динамично от JS -->
+        </div>
+
+        <!-- Компактен и неподвижен RAM панел -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Execution...</div>
+
+            <div class="ram-strip">
+                <div class="chars-group">
+                    <span class="chars-label" id="strLabel">s</span>
+                    <div class="array-container" id="arrayView">
+                        <!-- Буквите от текста се генерират тук -->
+                    </div>
+                </div>
+
+                <div class="vars-row" id="varsRow">
+                    <!-- Променливите се инжектират динамично според таба -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Работна зона за обяснение, висок код и малка конзола -->
+        <div class="viz-content-wrapper">
+            <div class="explanation-box">
+                <div class="exp-header">
+                    <span class="exp-title">🔍 Обяснение на стъпката</span>
+                    <span class="exp-tag" id="expTag">Готовност</span>
+                </div>
+                <div id="expText">Изберете предефиниран вариант от табовете горе и натиснете „Напред“, за да проследите изпълнението на кода.</div>
+            </div>
+
+            <!-- C# Код -->
+            <div class="code-container" id="codeContainer">
+                <!-- Кодът се генерира динамично -->
+            </div>
+
+            <!-- Компактна Конзола -->
+            <div class="console-box">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Котвата на дъното -->
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" type="button" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" id="nextBtn" type="button" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Логика за Плъзгача (Разделителя)
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isHandlerDragging = false;
+
+        resizer.addEventListener('mousedown', function(e) {
+            isHandlerDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault(); 
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isHandlerDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 22) newWidth = 22;
+            if (newWidth > 78) newWidth = 78;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isHandlerDragging) {
+                isHandlerDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        const tasksData = {
+            1: {
+                title: 'Separated(string, int)',
+                strVarName: 's = "Ab"',
+                code: `class CharSeparated {
+    public static void Separated(string s, int n)
+    {
+        for (int i = 0; i < s.Length - 1; i++)
+        {
+            Console.Write(s[i]);
+            for (int j = 0; j < n; j++)
+            {
+                Console.Write('*');
+            }
+        }
+        Console.WriteLine(s[s.Length - 1]);
+    }
+}
+
+class Program {
+    static void Main() {
+        CharSeparated.Separated("Ab", 2);
+    }
+}`,
+                textStr: 'Ab',
+                steps: [
+                    {
+                        lines: [17, 1], active: [], state: {vN: '2', vI: '-', vJ: '-', vOut: '""'},
+                        tag: 'Main() -> Separated(string, int)',
+                        toast: 'Извикване с 2 аргумента: s = "Ab", n = 2',
+                        exp: 'Компилаторът разпознава типовете (string, int) и избира първия вариант на метода Separated. Дължината на низа s е 2.',
+                        con: ''
+                    },
+                    {
+                        lines: [3], active: [0], state: {vN: '2', vI: '0', vJ: '-', vOut: '""'},
+                        tag: 'Външен цикъл (i = 0)',
+                        toast: 'Външен цикъл: i = 0 < s.Length - 1 (0 < 1 е True)',
+                        exp: 'Външният цикъл обхожда индексите само до предпоследния символ (s.Length - 1 = 1), за да не постави звездички след последната буква.',
+                        con: ''
+                    },
+                    {
+                        lines: [5], active: [0], state: {vN: '2', vI: '0', vJ: '-', vOut: '"A"'},
+                        tag: 'Console.Write(s[0])',
+                        toast: 'Отпечатваме първия символ s[0] = \'A\'',
+                        exp: 'Чрез Console.Write() извеждаме символа \'A\' на текущия ред в конзолата без преминаване на нов ред.',
+                        con: 'A'
+                    },
+                    {
+                        lines: [6, 8], active: [0], state: {vN: '2', vI: '0', vJ: '0', vOut: '"A*"'},
+                        tag: 'Вътрешен цикъл (j = 0)',
+                        toast: 'Вътрешен цикъл j = 0 -> отпечатва 1-ва звездичка \'*\'',
+                        exp: 'Влизаме във вложения цикъл за разделителя. При j = 0 (0 < 2) отпечатваме първата звездичка непосредствено след \'A\'.',
+                        con: 'A*'
+                    },
+                    {
+                        lines: [6, 8], active: [0], state: {vN: '2', vI: '0', vJ: '1', vOut: '"A**"'},
+                        tag: 'Вътрешен цикъл (j = 1)',
+                        toast: 'Вътрешен цикъл j = 1 -> отпечатва 2-ра звездичка \'*\'',
+                        exp: 'При втората итерация j = 1 (1 < 2) отпечатваме втората звездичка. При j = 2 вътрешният цикъл приключва.',
+                        con: 'A**'
+                    },
+                    {
+                        lines: [3, 11], active: [1], state: {vN: '2', vI: '1', vJ: '-', vOut: '"A**b"'},
+                        tag: 'Край на метода',
+                        toast: 'КРАЙ: i = 1 прекратява цикъла; допечатваме s[1] = \'b\'!',
+                        exp: 'Външният цикъл проверява 1 < 1 (False) и спира. Извън цикъла Console.WriteLine(s[s.Length - 1]) отпечатва последния символ \'b\' без разделител след него!',
+                        con: 'A**b\n'
+                    }
+                ]
+            },
+            2: {
+                title: 'Separated(string, string, int)',
+                strVarName: 's1 = "Ox"',
+                code: `class CharSeparated {
+    public static void Separated(string s1, string s2, int n)
+    {
+        for (int i = 0; i < s1.Length - 1; i++)
+        {
+            Console.Write(s1[i]);
+            for (int j = 0; j < n; j++)
+            {
+                Console.Write(s2);
+            }
+        }
+        Console.WriteLine(s1[s1.Length - 1]);
+    }
+}
+
+class Program {
+    static void Main() {
+        CharSeparated.Separated("Ox", "(-)", 2);
+    }
+}`,
+                textStr: 'Ox',
+                steps: [
+                    {
+                        lines: [17, 1], active: [], state: {vN: '2', vI: '-', vJ: '-', vOut: '""'},
+                        tag: 'Main() -> Separated(string, string, int)',
+                        toast: 'Извикване с 3 аргумента: s1 = "Ox", s2 = "(-)", n = 2',
+                        exp: 'Подаваме два низа и цяло число. Компилаторът автоматично избира четвъртия предефиниран вариант Separated(string, string, int).',
+                        con: ''
+                    },
+                    {
+                        lines: [3, 5], active: [0], state: {vN: '2', vI: '0', vJ: '-', vOut: '"O"'},
+                        tag: 'Външен цикъл (i = 0)',
+                        toast: 'Външен цикъл i = 0 -> отпечатваме първия символ \'O\'',
+                        exp: 'Проверката 0 < 1 е вярна. Отпечатваме първия символ s1[0] (\'O\') с Console.Write() и стартираме вътрешния цикъл за текстовия разделител s2.',
+                        con: 'O'
+                    },
+                    {
+                        lines: [6, 8], active: [0], state: {vN: '2', vI: '0', vJ: '0', vOut: '"O(-)"'},
+                        tag: 'Вътрешен цикъл (j = 0)',
+                        toast: 'Първо повторение (j = 0) на разделителя s2 = "(-)"',
+                        exp: 'При j = 0 отпечатваме целия разделителен низ s2 ("(-)") наведнъж след първата буква.',
+                        con: 'O(-)'
+                    },
+                    {
+                        lines: [6, 8], active: [0], state: {vN: '2', vI: '0', vJ: '1', vOut: '"O(-)(-)"'},
+                        tag: 'Вътрешен цикъл (j = 1)',
+                        toast: 'Второ повторение (j = 1) на разделителя s2 = "(-)"',
+                        exp: 'При j = 1 долепяме второто копие на разделителя "(-)". Така между знаците се получават точно n = 2 повторения.',
+                        con: 'O(-)(-)'
+                    },
+                    {
+                        lines: [3, 11], active: [1], state: {vN: '2', vI: '1', vJ: '-', vOut: '"O(-)(-)x"'},
+                        tag: 'Край на метода',
+                        toast: 'КРАЙ: Отпечатваме последния символ s1[1] = \'x\'!',
+                        exp: 'Външният цикъл приключва при i = 1 и ред 12 извежда последния символ \'x\' с преминаване на нов ред. Резултатът "O(-)(-)x" е готов!',
+                        con: 'O(-)(-)x\n'
+                    }
+                ]
+            }
+        };
+
+        let currentTaskId = 1;
+        let currentStep = -1;
+
+        function initTabs() {
+            const tabsContainer = document.getElementById('taskTabs');
+            for (let i = 1; i <= 2; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `tab-btn ${i === 1 ? 'active' : ''}`;
+                btn.innerText = tasksData[i].title;
+                btn.onclick = () => loadTask(i, btn);
+                tabsContainer.appendChild(btn);
+            }
+        }
+
+        function renderStringAsArray(strData, activeIndices) {
+            const cont = document.getElementById('arrayView');
+            cont.innerHTML = '';
+            
+            for (let i = 0; i < strData.length; i++) {
+                const box = document.createElement('div');
+                box.className = 'array-box';
+                
+                const cell = document.createElement('div');
+                cell.className = `array-cell ${activeIndices.includes(i) ? 'active-cell' : ''}`;
+                cell.innerText = strData[i] === ' ' ? '_' : strData[i];
+
+                const index = document.createElement('div');
+                index.className = 'array-index';
+                index.innerText = `[${i}]`;
+                
+                box.appendChild(cell);
+                box.appendChild(index);
+                cont.appendChild(box);
+            }
+        }
+
+        function loadTask(id, btnElement = null) {
+            currentTaskId = id;
+            currentStep = -1;
+            const task = tasksData[id];
+
+            if (btnElement) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            document.getElementById('strLabel').innerText = task.strVarName;
+
+            const varsContainer = document.getElementById('varsRow');
+            varsContainer.innerHTML = `
+                <div class="var-item">n = <span class="var-val" id="vN">2</span></div>
+                <div class="var-item">i = <span class="var-val" id="vI">-</span></div>
+                <div class="var-item">j = <span class="var-val" id="vJ">-</span></div>
+                <div class="var-item">Изход = <span class="var-val" id="vOut" style="color:#fd79a8;">""</span></div>
+            `;
+
+            renderStringAsArray(task.textStr, []);
+
+            const codeCont = document.getElementById('codeContainer');
+            codeCont.innerHTML = '';
+            const lines = task.code.split('\n');
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = `line-${idx}`;
+                div.textContent = line;
+                codeCont.appendChild(div);
+            });
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const task = tasksData[currentTaskId];
+            const steps = task.steps;
+
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line');
+            });
+            
+            const toast = document.getElementById('valToast');
+            const conOut = document.getElementById('consoleOutput');
+            const expText = document.getElementById('expText');
+            const expTag = document.getElementById('expTag');
+            
+            if (currentStep >= 0) {
+                const step = steps[currentStep];
+                
+                let firstLine = null;
+                step.lines.forEach(lineNum => {
+                    let el = document.getElementById('line-' + lineNum);
+                    if (el) {
+                        el.classList.add('active-line');
+                        if (!firstLine) firstLine = el;
+                    }
+                });
+                
+                if (firstLine) {
+                    firstLine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                for (let key in step.state) {
+                    let el = document.getElementById(key);
+                    if (el) el.innerText = step.state[key];
+                }
+
+                expText.innerText = step.exp;
+                expTag.innerText = step.tag;
+
+                renderStringAsArray(task.textStr, step.active);
+
+                if (step.toast !== '') {
+                    toast.innerText = step.toast;
+                    toast.classList.add('show');
+                    if (step.toast.includes('КРАЙ')) {
+                        toast.style.borderColor = '#00cec9';
+                        toast.style.color = '#00cec9';
+                    } else if (step.toast.includes('Вътрешен') || step.toast.includes('повторение')) {
+                        toast.style.borderColor = '#f1c40f';
+                        toast.style.color = '#f1c40f';
+                    } else {
+                        toast.style.borderColor = '#fd79a8';
+                        toast.style.color = '#fd79a8';
+                    }
+                } else {
+                    toast.classList.remove('show');
+                }
+
+                conOut.innerText = step.con;
+                conOut.parentElement.scrollTop = conOut.parentElement.scrollHeight;
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            } else {
+                toast.classList.remove('show');
+                conOut.innerText = '';
+                expTag.innerText = 'Готовност';
+                expText.innerText = 'Изберете предефиниран вариант от табовете горе и натиснете „Напред“, за да проследите изпълнението на кода.';
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+                
+                document.getElementById('vN').innerText = '2';
+                document.getElementById('vI').innerText = '-';
+                document.getElementById('vJ').innerText = '-';
+                document.getElementById('vOut').innerText = '""';
+
+                renderStringAsArray(task.textStr, []);
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= -1;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() { 
+            const steps = tasksData[currentTaskId].steps;
+            if (currentStep < steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        
+        function prevStep() { 
+            if (currentStep > -1) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(1);
+        });
+    </script>
+</body>
+</html>
