@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулатор и Трасиране: Наследяване на класове - Algorithma</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e24;
+            --bg-panel: #2b2b36;
+            --bg-card: #353b48;
+            --bg-code: #181a20;
+            --cyan: #00cec9;
+            --pink: #fd79a8;
+            --pink-dark: #e84393;
+            --gold: #f1c40f;
+            --red: #ff7675;
+            --green: #55efc4;
+            --text-main: #e0e0e0;
+            --text-muted: #b2bec3;
+            --code-font: 12.5px;
+            --code-lh: 17px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Тънка горна навигационна лента с табовете */
+        .topbar {
+            height: 50px;
+            min-height: 50px;
+            background: #17171c;
+            border-bottom: 1px solid #333844;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 200;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .nav-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            color: var(--pink);
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 5px 12px;
+            border: 1px solid var(--pink);
+            border-radius: 7px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link-btn:hover {
+            background: var(--pink);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.45);
+        }
+
+        .nav-link-btn.home-subtle {
+            color: var(--text-muted);
+            border-color: #4b5262;
+        }
+
+        .nav-link-btn.home-subtle:hover {
+            background: #353b48;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* Табове за 4-те примера */
+        .tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: #2b2e3b;
+            border: 1px solid #454c5e;
+            color: var(--text-muted);
+            padding: 6px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.81rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #3a3f50;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--cyan);
+            color: #14161b;
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.45);
+        }
+
+        /* Двупанелна работна зона (50% / 50%) */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* ЛЯВ ПАНЕЛ: 100% посветен на пълния C# код */
+        .left-code-panel {
+            flex: 0 0 50%;
+            min-width: 26%;
+            background: var(--bg-code);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .code-toolbar {
+            height: 32px;
+            min-height: 32px;
+            background: #21252e;
+            border-bottom: 1px solid #323846;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .code-legend {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        .legend-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Consolas, monospace;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tool-mini-btn {
+            background: #2f3542;
+            border: 1px solid #485063;
+            color: #dfe6e9;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+
+        .tool-mini-btn:hover {
+            background: #3e4656;
+        }
+
+        .tool-mini-btn.fit-active {
+            background: rgba(0, 206, 201, 0.18);
+            color: var(--cyan);
+            border-color: var(--cyan);
+        }
+
+        .code-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            padding: 6px 0;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: var(--code-font);
+            line-height: var(--code-lh);
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 0 10px 0 4px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: background-color 0.12s ease;
+        }
+
+        .code-line:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .code-gutter-arrow {
+            width: 18px;
+            flex-shrink: 0;
+            text-align: center;
+            font-weight: bold;
+            user-select: none;
+            color: var(--gold);
+        }
+
+        .code-line-num {
+            width: 26px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 10px;
+            color: #636e72;
+            user-select: none;
+            font-size: 0.9em;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(253, 121, 168, 0.2) !important;
+            border-left-color: var(--pink) !important;
+        }
+
+        .code-line.caller-line {
+            background-color: rgba(0, 206, 201, 0.11) !important;
+            border-left: 3px dashed var(--cyan) !important;
+        }
+
+        /* VS Dark Syntax Colors */
+        .vs-kw { color: #569cd6; font-weight: 600; }
+        .vs-ctrl { color: #d8a0df; font-weight: 600; }
+        .vs-type { color: #4ec9b0; }
+        .vs-mth { color: #dcdcaa; }
+        .vs-str { color: #ce9178; }
+        .vs-num { color: #b5cea8; }
+        .vs-cmt { color: #6a9955; font-style: italic; }
+        .vs-plain { color: #d4d4d4; }
+
+        /* Интерактивен разделител по средата */
+        .resizer {
+            flex: 0 0 6px;
+            background-color: #2f333f;
+            cursor: col-resize;
+            transition: background-color 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 0 6px rgba(0,0,0,0.5);
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--pink);
+        }
+
+        /* ДЕСЕН ПАНЕЛ: Многопанелна визуална зона */
+        .right-viz-panel {
+            flex: 1;
+            min-width: 28%;
+            background: var(--bg-dark);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        /* Панел 1: Контролен пулт */
+        .controls-card {
+            background: var(--bg-panel);
+            border: 1px solid #3f4656;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .controls-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-btn {
+            padding: 6px 12px;
+            border: 1px solid #4b5366;
+            border-radius: 6px;
+            background: #353b48;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .ctrl-btn:hover:not(:disabled) {
+            background: #474f61;
+        }
+
+        .ctrl-btn.primary {
+            background: linear-gradient(180deg, var(--pink), var(--pink-dark));
+            border-color: var(--pink);
+            box-shadow: 0 3px 8px rgba(232, 67, 147, 0.35);
+        }
+
+        .ctrl-btn.primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(253, 121, 168, 0.55);
+        }
+
+        .ctrl-btn.auto-btn {
+            background: rgba(0, 206, 201, 0.18);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .ctrl-btn.auto-btn.playing {
+            background: rgba(241, 196, 15, 0.22);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .step-badge {
+            font-family: Consolas, monospace;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--pink);
+            background: #1e1e24;
+            padding: 4px 11px;
+            border-radius: 6px;
+            border: 1px solid #3f4656;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #1b1d24;
+            border-radius: 99px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            transition: width 0.18s ease;
+        }
+
+        /* Панел 2: RAM Памет (Стек + Обекти със слоеве Базов / Производен клас) */
+        .memory-card {
+            background: var(--bg-panel);
+            border: 1px solid #3f4656;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .panel-mini-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            border-bottom: 1px solid #394050;
+            padding-bottom: 5px;
+        }
+
+        /* Лента за Call Stack и локални променливи */
+        .stack-locals-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #1d2028;
+            border-left: 3px solid var(--gold);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+        }
+
+        .stack-trail {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            color: #dfe6e9;
+        }
+
+        .stack-frame-pill {
+            background: #2b303c;
+            padding: 1px 7px;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .stack-frame-pill.top {
+            background: rgba(241, 196, 15, 0.2);
+            color: var(--gold);
+            border: 1px solid rgba(241, 196, 15, 0.45);
+            font-weight: bold;
+        }
+
+        .locals-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .local-pill {
+            background: #282d38;
+            padding: 1px 7px;
+            border-radius: 4px;
+            color: #dcdde1;
+            border: 1px solid #3d4454;
+        }
+
+        .local-pill span {
+            color: var(--cyan);
+            font-weight: bold;
+        }
+
+        /* Контейнер за Heap Обектите */
+        .heap-objects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 10px;
+            min-height: 118px;
+            align-items: start;
+        }
+
+        .empty-heap-msg {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 112px;
+            border: 1px dashed #4a5264;
+            border-radius: 8px;
+            color: #8395a7;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            font-style: italic;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .obj-box {
+            background: #1e222b;
+            border: 1.5px solid #525c70;
+            border-radius: 9px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .obj-box.active-obj {
+            border-color: var(--pink);
+            box-shadow: 0 0 12px rgba(253, 121, 168, 0.35);
+        }
+
+        .obj-header {
+            background: #282e3b;
+            padding: 5px 10px;
+            font-family: Consolas, monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #3c4456;
+        }
+
+        .obj-type-tag {
+            font-size: 0.72rem;
+            color: var(--pink);
+            background: rgba(253, 121, 168, 0.14);
+            padding: 1px 7px;
+            border-radius: 10px;
+            border: 1px solid rgba(253, 121, 168, 0.35);
+        }
+
+        .obj-type-tag.base-only {
+            color: var(--cyan);
+            background: rgba(0, 206, 201, 0.14);
+            border-color: rgba(0, 206, 201, 0.35);
+        }
+
+        .obj-layers {
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .inheritance-layer {
+            border-radius: 6px;
+            padding: 6px 8px;
+            background: rgba(0, 206, 201, 0.07);
+            border: 1px solid rgba(0, 206, 201, 0.38);
+        }
+
+        .inheritance-layer.derived-layer {
+            background: rgba(253, 121, 168, 0.07);
+            border-color: rgba(253, 121, 168, 0.38);
+        }
+
+        .layer-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--cyan);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .inheritance-layer.derived-layer .layer-title {
+            color: var(--pink);
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-family: Consolas, monospace;
+            font-size: 0.77rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-top: 2px;
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        .field-row.highlight-field {
+            background: rgba(241, 196, 15, 0.22);
+            outline: 1px solid var(--gold);
+        }
+
+        .mod-badge {
+            font-size: 0.65rem;
+            padding: 0 5px;
+            border-radius: 3px;
+            margin-right: 4px;
+        }
+        .mod-pub { background: rgba(85, 239, 196, 0.16); color: var(--green); }
+        .mod-prot { background: rgba(241, 196, 15, 0.18); color: var(--gold); }
+        .mod-priv { background: rgba(255, 118, 117, 0.16); color: var(--red); }
+
+        .field-val {
+            color: #ffffff;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* Панел 3: Постъпково обяснение */
+        .explanation-card {
+            background: linear-gradient(135deg, #282c37, #222630);
+            border: 1px solid #434b5c;
+            border-left: 4px solid var(--cyan);
+            border-radius: 10px;
+            padding: 10px 14px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .exp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .exp-heading {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+        }
+
+        .phase-pill {
+            font-family: Consolas, monospace;
+            font-size: 0.74rem;
+            background: rgba(253, 121, 168, 0.16);
+            color: var(--pink);
+            border: 1px solid rgba(253, 121, 168, 0.4);
+            padding: 1px 8px;
+            border-radius: 10px;
+        }
+
+        .exp-body {
+            font-size: 0.89rem;
+            color: #e2e8f0;
+            line-height: 1.48;
+            min-height: 40px;
+        }
+
+        .exp-body code {
+            background: #16181f;
+            color: var(--gold);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        /* Панел 4: Конзолен терминал */
+        .console-card {
+            background: #07080a;
+            border: 1px solid #333844;
+            border-top: 22px solid #282d37;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 12.8px;
+            position: relative;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+            flex: 1;
+            min-height: 120px;
+            overflow-y: auto;
+        }
+
+        .console-card::before {
+            content: "C:\\Windows\\System32\\cmd.exe — Конзолен вход / изход";
+            position: absolute;
+            top: -18px;
+            left: 10px;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .console-content {
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            line-height: 1.45;
+        }
+
+        .con-input {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: #dfe6e9;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <!-- Тънка горна лента с навигация и 4-те примера -->
+    <header class="topbar">
+        <div class="nav-group">
+            <a href="lesson20-inheritance.html" class="nav-link-btn">← Към Урок 20</a>
+            <a href="../index.html" class="nav-link-btn home-subtle">⌂ Начало</a>
+        </div>
+
+        <div class="tabs-bar" id="tabsBar">
+            <!-- Генерират се динамично -->
+        </div>
+    </header>
+
+    <!-- Двупанелна работна среда -->
+    <div class="workspace" id="workspace">
+
+        <!-- ЛЯВ ПАНЕЛ: Пълен C# код -->
+        <section class="left-code-panel" id="leftPanel">
+            <div class="code-toolbar">
+                <div class="code-legend">
+                    <span class="legend-dot"><span style="color:var(--pink);">▶</span> Текущ ред</span>
+                    <span class="legend-dot"><span style="color:var(--cyan);">↳</span> Извикващ ред</span>
+                </div>
+                <div class="zoom-controls">
+                    <button type="button" class="tool-mini-btn fit-active" id="btnAutoFit" title="Автоматично побира целия код на екрана">Побери целия код ✓</button>
+                    <button type="button" class="tool-mini-btn" id="btnFontDec" title="Намали шрифта">A-</button>
+                    <button type="button" class="tool-mini-btn" id="btnFontInc" title="Увеличи шрифта">A+</button>
+                    <button type="button" class="tool-mini-btn" id="btnCopyCode">Копирай</button>
+                </div>
+            </div>
+            <div class="code-scroll-area" id="codeContainer"></div>
+        </section>
+
+        <!-- Интерактивен разделител по средата -->
+        <div class="resizer" id="dragMe" title="Плъзни наляво или надясно за преоразмеряване"></div>
+
+        <!-- ДЕСЕН ПАНЕЛ: Многопанелен визуализатор -->
+        <section class="right-viz-panel">
+
+            <!-- Панел 1: Контроли -->
+            <div class="controls-card">
+                <div class="controls-top">
+                    <div class="btn-row">
+                        <button type="button" class="ctrl-btn" id="btnStart" title="В началото">⏮ Начало</button>
+                        <button type="button" class="ctrl-btn" id="btnPrev" title="Предишна стъпка (←)">⏪ Назад</button>
+                        <button type="button" class="ctrl-btn primary" id="btnNext" title="Следваща стъпка (→)">Напред ⏩</button>
+                        <button type="button" class="ctrl-btn auto-btn" id="btnAuto" title="Автоматично изпълнение (Space)">⏯ Авто</button>
+                        <button type="button" class="ctrl-btn" id="btnEnd" title="До края">⏭ Край</button>
+                    </div>
+                    <div class="step-badge" id="stepBadge">Стъпка: 0 / 0</div>
+                </div>
+                <div class="progress-track" id="progressTrack" title="Кликни за преход към стъпка">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Панел 2: Памет (Heap слоеве на наследяване + Стек) -->
+            <div class="memory-card">
+                <div class="panel-mini-header">
+                    <span>🧠 Памет на обектите (Базов + Производен слой) & Стек</span>
+                    <span id="memSummaryTag" style="color:var(--text-muted); font-family:Consolas,monospace; font-size:0.72rem;">Heap: 0 обекта</span>
+                </div>
+
+                <div class="stack-locals-bar">
+                    <div class="stack-trail" id="stackTrail">
+                        <span class="stack-frame-pill">Готовност</span>
+                    </div>
+                    <div class="locals-pills" id="localsBar"></div>
+                </div>
+
+                <div class="heap-objects-grid" id="heapGrid">
+                    <div class="empty-heap-msg">Натиснете „Напред“, за да започнете поредовото трасиране.</div>
+                </div>
+            </div>
+
+            <!-- Панел 3: Постъпково обяснение -->
+            <div class="explanation-card">
+                <div class="exp-top">
+                    <span class="exp-heading">🔍 Какво се случва на този ред?</span>
+                    <span class="phase-pill" id="phasePill">Начало</span>
+                </div>
+                <div class="exp-body" id="expBody">
+                    Изберете пример от горните табове и използвайте бутона „Напред“ (или стрелките ← / → на клавиатурата), за да проследите изпълнението ред по ред.
+                </div>
+            </div>
+
+            <!-- Панел 4: Конзола -->
+            <div class="console-card" id="consoleCard">
+                <div class="console-content" id="consoleOutput"></div>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. ОЦВЕТЯВАНЕ НА C# СИНТАКСИС (Visual Studio Dark)
+        // =====================================================================
+        function esc(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightLine(raw) {
+            if (!raw) return '&nbsp;';
+            const commentIdx = raw.indexOf('//');
+            let codePart = raw;
+            let commentPart = '';
+            if (commentIdx !== -1) {
+                codePart = raw.slice(0, commentIdx);
+                commentPart = raw.slice(commentIdx);
+            }
+
+            const kw = new Set(['using', 'class', 'public', 'protected', 'private', 'static', 'void', 'string', 'int', 'bool', 'new', 'true', 'false', 'get', 'set', 'value', 'this', 'base']);
+            const ctrl = new Set(['if', 'else', 'for', 'while', 'return', 'throw']);
+            const types = new Set(['Person', 'Employee', 'Question', 'ChoiceQuestion', 'Program', 'Console', 'List', 'ArgumentException']);
+            const methods = new Set(['Main', 'Display', 'GetPersonalInfo', 'CheckAnswer', 'AddChoice', 'Print', 'WriteLine', 'Write', 'ReadLine', 'IsNullOrEmpty', 'Add', 'ToString']);
+
+            const tokenRe = /(\$"(?:[^"\\]|\\.)*"|"(?:[^"\\]|\\.)*"|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+\b)/g;
+            let out = '';
+            let last = 0;
+            let m;
+
+            while ((m = tokenRe.exec(codePart)) !== null) {
+                if (m.index > last) {
+                    out += `<span class="vs-plain">${esc(codePart.slice(last, m.index))}</span>`;
+                }
+                const t = m[0];
+                if (t.startsWith('"') || t.startsWith('$"')) {
+                    out += `<span class="vs-str">${esc(t)}</span>`;
+                } else if (/^\d+$/.test(t)) {
+                    out += `<span class="vs-num">${t}</span>`;
+                } else if (kw.has(t)) {
+                    out += `<span class="vs-kw">${t}</span>`;
+                } else if (ctrl.has(t)) {
+                    out += `<span class="vs-ctrl">${t}</span>`;
+                } else if (types.has(t)) {
+                    out += `<span class="vs-type">${t}</span>`;
+                } else if (methods.has(t)) {
+                    out += `<span class="vs-mth">${t}</span>`;
+                } else {
+                    out += `<span class="vs-plain">${esc(t)}</span>`;
+                }
+                last = tokenRe.lastIndex;
+            }
+            if (last < codePart.length) {
+                out += `<span class="vs-plain">${esc(codePart.slice(last))}</span>`;
+            }
+            if (commentPart) {
+                out += `<span class="vs-cmt">${esc(commentPart)}</span>`;
+            }
+            return out;
+        }
+
+        // =====================================================================
+        // 2. БАЗА ДАННИ ЗА 4-ТЕ ПРИМЕРА ОТ УРОКА И ТЯХНОТО ПОРЕДОВО ТРАСИРАНЕ
+        // =====================================================================
+        const examplesData = {
+            1: {
+                tabTitle: '1. Полета (protected)',
+                code: `using System;
+
+class Person {
+    protected string name;
+    public string address;
+
+    public Person() {
+        name = "Unknown";
+        address = "My address";
+    }
+}
+
+class Employee : Person {
+    private string company;
+
+    public Employee() {
+        company = "My company";
+    }
+
+    public void Display() {
+        Console.WriteLine($"Employee data: {name}, {address}, {company}");
+    }
+}
+
+class Program {
+    static void Main(string[] args) {
+        Employee emp = new Employee();
+        emp.Display();
+    }
+}`,
+                steps: [
+                    {
+                        line: 26, caller: null, phase: 'Входна точка Main()',
+                        stack: ['Program.Main()'], locals: [], objects: [],
+                        exp: 'Програмата стартира от <code>static void Main</code>. Все още няма заделени обекти в Heap паметта.',
+                        con: []
+                    },
+                    {
+                        line: 27, caller: null, phase: 'Оператор new Employee()',
+                        stack: ['Program.Main()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: 'null', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Заделя се памет за обект <code>emp</code> от класа <code>Employee</code>. Забележете в RAM панела: обектът съдържа <strong>базов слой Person</strong> (с наследените полета <code>name</code> и <code>address</code>) и <strong>производен слой Employee</strong> (със собственото поле <code>company</code>).',
+                        con: []
+                    },
+                    {
+                        line: 7, caller: 27, phase: '1-ви: Базов конструктор Person()',
+                        stack: ['Program.Main()', 'Employee()', 'Person()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: 'null', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Преди да се изпълни тялото на конструктора <code>Employee()</code>, автоматично се извиква конструкторът на базовия клас <code>Person()</code>!',
+                        con: []
+                    },
+                    {
+                        line: 8, caller: 27, phase: 'Инициализация в Person()',
+                        stack: ['Program.Main()', 'Employee()', 'Person()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: true },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Базовият конструктор записва <code>"Unknown"</code> в защитеното (<code>protected</code>) поле <code>name</code>.',
+                        con: []
+                    },
+                    {
+                        line: 9, caller: 27, phase: 'Инициализация в Person()',
+                        stack: ['Program.Main()', 'Employee()', 'Person()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Базовият конструктор записва <code>"My address"</code> в публичното поле <code>address</code> и приключва.',
+                        con: []
+                    },
+                    {
+                        line: 16, caller: 27, phase: '2-ри: Производен конструктор Employee()',
+                        stack: ['Program.Main()', 'Employee()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'След базовия клас управлението преминава в конструктора на производния клас <code>Employee()</code>.',
+                        con: []
+                    },
+                    {
+                        line: 17, caller: 27, phase: 'Собствено поле company',
+                        stack: ['Program.Main()', 'Employee()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'Инициализира се собственото поле на наследника: <code>company = "My company"</code>. Конструирането на <code>emp</code> е завършено!',
+                        con: []
+                    },
+                    {
+                        line: 28, caller: null, phase: 'Извикване на emp.Display()',
+                        stack: ['Program.Main()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'В <code>Main()</code> извикваме метода <code>emp.Display()</code>. (Забележка: оттук <code>emp.name</code> НЕ е достъпно, защото е <code>protected</code>, но вътре в <code>Employee</code> е напълно достъпно!).',
+                        con: []
+                    },
+                    {
+                        line: 21, caller: 28, phase: 'Директен достъп до protected & public',
+                        stack: ['Program.Main()', 'Employee.Display()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: true },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'В <code>Employee.Display()</code> четем директно наследеното <code>protected</code> поле <code>name</code>, наследеното <code>public</code> поле <code>address</code> и собственото поле <code>company</code> и отпечатваме реда!',
+                        con: [{ t: 'Employee data: Unknown, My address, My company\n', inp: false }]
+                    },
+                    {
+                        line: 29, caller: null, phase: 'Край на програмата',
+                        stack: ['Program.Main() (приключил)'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: false,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'protected', modCls: 'mod-prot', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'public', modCls: 'mod-pub', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Изпълнението на Пример 1 приключи успешно!',
+                        con: [{ t: 'Employee data: Unknown, My address, My company\n', inp: false }]
+                    }
+                ]
+            },
+            2: {
+                tabTitle: '2. Свойства (get/set)',
+                code: `using System;
+
+class Person {
+    private string name, address;
+
+    public string Name {
+        get { return name; }
+        set {
+            if (!string.IsNullOrEmpty(value)) name = value;
+            else throw new ArgumentException("No or empty name!");
+        }
+    }
+    public string Address {
+        get { return address; }
+        set {
+            if (!string.IsNullOrEmpty(value)) address = value;
+            else throw new ArgumentException("No or empty address!");
+        }
+    }
+}
+
+class Employee : Person {
+    private string company;
+    public Employee() { company = "My Company"; }
+
+    public void Display() {
+        Console.WriteLine($"Employee data: {Name}; {Address}; {company}");
+    }
+}
+
+class Program {
+    static void Main(string[] args) {
+        Employee emp = new Employee();
+        emp.Name = Console.ReadLine();
+        emp.Address = Console.ReadLine();
+        emp.Display();
+    }
+}`,
+                steps: [
+                    {
+                        line: 33, caller: null, phase: 'Създаване на Employee',
+                        stack: ['Program.Main()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: 'null', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Заделя се обектът <code>emp</code>. Полетата <code>name</code> и <code>address</code> са <code>private</code> в <code>Person</code> – те съществуват в паметта на <code>emp</code>, но са достъпни само чрез наследените публични свойства <code>Name</code> и <code>Address</code>!',
+                        con: []
+                    },
+                    {
+                        line: 24, caller: 33, phase: 'Конструктор Employee()',
+                        stack: ['Program.Main()', 'Employee()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: 'null', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'Конструкторът <code>Employee()</code> записва <code>company = "My Company"</code>.',
+                        con: []
+                    },
+                    {
+                        line: 34, caller: null, phase: 'Четене на име + Name.set',
+                        stack: ['Program.Main()'], locals: [{ k: 'ReadLine()', v: '"Peter Petrov"' }],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: 'null', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Потребителят въвежда <code>"Peter Petrov"</code>. Присвояването към <code>emp.Name</code> извиква наследеното свойство <code>Name</code> (блока <code>set</code>) в класа <code>Person</code>!',
+                        con: [{ t: 'Peter Petrov\n', inp: true }]
+                    },
+                    {
+                        line: 9, caller: 34, phase: 'Валидация в Person.Name.set',
+                        stack: ['Program.Main()', 'Person.Name.set'], locals: [{ k: 'value', v: '"Peter Petrov"' }],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Peter Petrov"', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Проверката <code>!string.IsNullOrEmpty(value)</code> е успешна и <code>Person</code> записва <code>"Peter Petrov"</code> в своето частно поле <code>name</code>.',
+                        con: [{ t: 'Peter Petrov\n', inp: true }]
+                    },
+                    {
+                        line: 35, caller: null, phase: 'Четене на адрес + Address.set',
+                        stack: ['Program.Main()'], locals: [{ k: 'ReadLine()', v: '"My Country, My City, My Street"' }],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Peter Petrov"', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Потребителят въвежда адреса. Извиква се наследеното свойство <code>emp.Address</code> (блок <code>set</code>).',
+                        con: [{ t: 'Peter Petrov\nMy Country, My City, My Street\n', inp: true }]
+                    },
+                    {
+                        line: 16, caller: 35, phase: 'Валидация в Person.Address.set',
+                        stack: ['Program.Main()', 'Person.Address.set'], locals: [{ k: 'value', v: '"My Country, My City, My Street"' }],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Peter Petrov"', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My Country, My City, My Street"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Валидацията преминава успешно и стойността се записва в частното поле <code>address</code>.',
+                        con: [{ t: 'Peter Petrov\nMy Country, My City, My Street\n', inp: true }]
+                    },
+                    {
+                        line: 27, caller: 36, phase: 'Четене през get в Display()',
+                        stack: ['Program.Main()', 'Employee.Display()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person (private полета 🔒)', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Peter Petrov"', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My Country, My City, My Street"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My Company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'В <code>Employee.Display()</code> няма директен достъп до <code>name</code> и <code>address</code>, но методът извиква наследените публични аксесори <code>Name</code> (ред 7) и <code>Address</code> (ред 14) и отпечатва пълната информация!',
+                        con: [
+                            { t: 'Peter Petrov\nMy Country, My City, My Street\n', inp: true },
+                            { t: 'Employee data: Peter Petrov; My Country, My City, My Street; My Company\n', inp: false }
+                        ]
+                    }
+                ]
+            },
+            3: {
+                tabTitle: '3. Методи',
+                code: `using System;
+
+class Person {
+    private string name, address;
+
+    public Person() {
+        name = "Unknown";
+        address = "My address";
+    }
+    public string GetPersonalInfo() {
+        return $"{name}; {address}";
+    }
+}
+
+class Employee : Person {
+    private string company;
+
+    public Employee() {
+        company = "My company";
+    }
+    public void Display() {
+        Console.WriteLine($"Employee data: {GetPersonalInfo()}; {company}");
+    }
+}
+
+class Program {
+    static void Main(string[] args) {
+        Employee emp = new Employee();
+        emp.Display();
+    }
+}`,
+                steps: [
+                    {
+                        line: 28, caller: null, phase: 'Създаване на обект Employee',
+                        stack: ['Program.Main()'], locals: [], objects: [],
+                        exp: 'Извикваме <code>new Employee()</code>. Отново първо ще се изпълни конструкторът на базовия клас <code>Person()</code>, а след него – <code>Employee()</code>.',
+                        con: []
+                    },
+                    {
+                        line: 7, caller: 28, phase: 'Базов конструктор Person()',
+                        stack: ['Program.Main()', 'Employee()', 'Person()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Unknown"', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My address"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: 'null', hl: false }
+                            ]}
+                        }],
+                        exp: 'Конструкторът <code>Person()</code> инициализира своите частни полета <code>name = "Unknown"</code> и <code>address = "My address"</code>.',
+                        con: []
+                    },
+                    {
+                        line: 19, caller: 28, phase: 'Производен конструктор Employee()',
+                        stack: ['Program.Main()', 'Employee()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'Конструкторът <code>Employee()</code> инициализира полето <code>company = "My company"</code>.',
+                        con: []
+                    },
+                    {
+                        line: 22, caller: 29, phase: 'Извикване на наследен метод',
+                        stack: ['Program.Main()', 'Employee.Display()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'В <code>Display()</code> директно се извиква наследеният публичен метод <code>GetPersonalInfo()</code>, дефиниран в класа <code>Person</code>!',
+                        con: []
+                    },
+                    {
+                        line: 11, caller: 22, phase: 'Изпълнение на Person.GetPersonalInfo()',
+                        stack: ['Program.Main()', 'Employee.Display()', 'Person.GetPersonalInfo()'], locals: [],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Unknown"', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My address"', hl: true }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: false }
+                            ]}
+                        }],
+                        exp: 'Тъй като <code>GetPersonalInfo()</code> принадлежи на <code>Person</code>, той има пълен достъп до частните полета <code>name</code> и <code>address</code> и връща низа <code>"Unknown; My address"</code>.',
+                        con: []
+                    },
+                    {
+                        line: 22, caller: 29, phase: 'Отпечатване на резултата',
+                        stack: ['Program.Main()', 'Employee.Display()'], locals: [{ k: 'върнат низ', v: '"Unknown; My address"' }],
+                        objects: [{
+                            name: 'emp', type: 'Employee : Person', active: true,
+                            baseLayer: { title: 'Базов слой: Person', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'name', val: '"Unknown"', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'address', val: '"My address"', hl: false }
+                            ]},
+                            derivedLayer: { title: 'Производен слой: Employee', fields: [
+                                { mod: 'private', modCls: 'mod-priv', name: 'company', val: '"My company"', hl: true }
+                            ]}
+                        }],
+                        exp: 'Върнатият резултат от <code>GetPersonalInfo()</code> се обединява с полето <code>company</code> и се извежда в конзолата!',
+                        con: [{ t: 'Employee data: Unknown; My address; My company\n', inp: false }]
+                    }
+                ]
+            },
+            4: {
+                tabTitle: '4. Задача: Тест (Question)',
+                code: `using System;
+using System.Collections.Generic;
+
+class Question {
+    private string text, answer;
+    public string Text {
+        get { return text; }
+        set { if (!string.IsNullOrEmpty(value)) text = value; else throw new ArgumentException(); }
+    }
+    public string Answer {
+        get { return answer; }
+        set { if (!string.IsNullOrEmpty(value)) answer = value; else throw new ArgumentException(); }
+    }
+    public bool CheckAnswer(string ans) { return ans == answer; }
+    public void Display() { Console.WriteLine(text); }
+}
+
+class ChoiceQuestion : Question {
+    private List<string> choices = new List<string>();
+    public void AddChoice(string txt, bool isCorrect) {
+        choices.Add(txt);
+        if (isCorrect) Answer = choices.Count.ToString();
+    }
+    public void Print() {
+        Display();
+        for (int i = 0; i < choices.Count; i++)
+            Console.WriteLine($"{i + 1}: {choices[i]}");
+    }
+}
+
+class Program {
+    static void Main(string[] args) {
+        Question q1 = new Question();
+        q1.Text = "Коя компания създава програмния език C#?";
+        q1.Answer = "Microsoft";
+        q1.Display();
+        Console.Write("Вашият отговор е: ");
+        string ans = Console.ReadLine();
+        if (q1.CheckAnswer(ans)) Console.WriteLine("Верен отговор :)");
+        else Console.WriteLine("Грешен отговор :)");
+
+        ChoiceQuestion q2 = new ChoiceQuestion();
+        q2.Text = "През коя година е създаден езикът C#?";
+        q2.AddChoice("1985", false);
+        q2.AddChoice("2000", true);
+        q2.AddChoice("2005", false);
+        q2.AddChoice("1995", false);
+        q2.Print();
+        Console.Write("Вашият отговор е: ");
+        ans = Console.ReadLine();
+        if (q2.CheckAnswer(ans)) Console.WriteLine("Верен отговор :)");
+        else Console.WriteLine("Грешен отговор :)");
+    }
+}`,
+                steps: [
+                    {
+                        line: 33, caller: null, phase: 'Обект от базовия клас Question',
+                        stack: ['Program.Main()'], locals: [],
+                        objects: [{
+                            name: 'q1', type: 'Question (Базов)', baseOnly: true, active: true,
+                            baseLayer: { title: 'Базов клас: Question', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: 'null', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: 'null', hl: false }
+                            ]},
+                            derivedLayer: null
+                        }],
+                        exp: 'Създаваме обект <code>q1</code> от базовия клас <code>Question</code>. Забележете в RAM паметта: <code>q1</code> има <strong>само базов слой</strong> (няма списък <code>choices</code>).',
+                        con: []
+                    },
+                    {
+                        line: 35, caller: null, phase: 'Задаване на Text и Answer на q1',
+                        stack: ['Program.Main()', 'Question.Answer.set'], locals: [],
+                        objects: [{
+                            name: 'q1', type: 'Question (Базов)', baseOnly: true, active: true,
+                            baseLayer: { title: 'Базов клас: Question', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: true }
+                            ]},
+                            derivedLayer: null
+                        }],
+                        exp: 'Чрез свойствата <code>q1.Text</code> (ред 8) и <code>q1.Answer</code> (ред 12) валидираме и записваме текста на първия въпрос и верния отговор <code>"Microsoft"</code>.',
+                        con: []
+                    },
+                    {
+                        line: 15, caller: 36, phase: 'q1.Display() + Четене на отговор',
+                        stack: ['Program.Main()', 'Question.Display()'], locals: [],
+                        objects: [{
+                            name: 'q1', type: 'Question (Базов)', baseOnly: true, active: true,
+                            baseLayer: { title: 'Базов клас: Question', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: true },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                            ]},
+                            derivedLayer: null
+                        }],
+                        exp: 'Методът <code>q1.Display()</code> отпечатва текста на въпроса в конзолата.',
+                        con: [{ t: 'Коя компания създава програмния език C#?\n', inp: false }]
+                    },
+                    {
+                        line: 38, caller: null, phase: 'Потребителски вход за q1',
+                        stack: ['Program.Main()'], locals: [{ k: 'ans', v: '"Google"' }],
+                        objects: [{
+                            name: 'q1', type: 'Question (Базов)', baseOnly: true, active: true,
+                            baseLayer: { title: 'Базов клас: Question', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                            ]},
+                            derivedLayer: null
+                        }],
+                        exp: 'Извежда се подканата и потребителят въвежда <code>"Google"</code>, което се записва в променливата <code>ans</code>.',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true }
+                        ]
+                    },
+                    {
+                        line: 14, caller: 39, phase: 'Проверка q1.CheckAnswer(ans)',
+                        stack: ['Program.Main()', 'Question.CheckAnswer()'], locals: [{ k: 'ans', v: '"Google"' }],
+                        objects: [{
+                            name: 'q1', type: 'Question (Базов)', baseOnly: true, active: true,
+                            baseLayer: { title: 'Базов клас: Question', fields: [
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: true }
+                            ]},
+                            derivedLayer: null
+                        }],
+                        exp: '<code>CheckAnswer("Google")</code> сравнява <code>"Google" == "Microsoft"</code> ➔ връща <code>false</code>, затова на ред 40 се извежда <code>"Грешен отговор :)"</code>.',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 42, caller: null, phase: 'Обект от наследника ChoiceQuestion',
+                        stack: ['Program.Main()'], locals: [{ k: 'ans', v: '"Google"' }],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: 'null', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: 'null', hl: false }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '[] (Count=0)', hl: true }
+                                ]}
+                            }
+                        ],
+                        exp: 'Създаваме <code>q2 = new ChoiceQuestion()</code>! Сравнете <code>q1</code> и <code>q2</code> в RAM панела: <code>q2</code> притежава <strong>целия базов слой на Question</strong> ПЛЮС своя собствен слой със списъка <code>choices</code>!',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 43, caller: null, phase: 'Наследено свойство q2.Text',
+                        stack: ['Program.Main()', 'Question.Text.set'], locals: [],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: true },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: 'null', hl: false }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '[] (Count=0)', hl: false }
+                                ]}
+                            }
+                        ],
+                        exp: 'Задаваме текста на въпроса чрез <strong>наследеното свойство</strong> <code>q2.Text</code>, дефинирано в базовия клас <code>Question</code>.',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 21, caller: 44, phase: 'AddChoice("1985", false)',
+                        stack: ['Program.Main()', 'ChoiceQuestion.AddChoice()'], locals: [{ k: 'txt', v: '"1985"' }, { k: 'isCorrect', v: 'false' }],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: 'null', hl: false }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '["1985"]', hl: true }
+                                ]}
+                            }
+                        ],
+                        exp: 'Добавяме първия възможен отговор <code>"1985"</code> в <code>choices</code>. Тъй като <code>isCorrect</code> е <code>false</code>, не променяме <code>Answer</code>.',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 22, caller: 45, phase: 'AddChoice("2000", true) -> Запис на Answer!',
+                        stack: ['Program.Main()', 'ChoiceQuestion.AddChoice()', 'Question.Answer.set'],
+                        locals: [{ k: 'txt', v: '"2000"' }, { k: 'isCorrect', v: 'true' }, { k: 'Count', v: '2' }],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"2"', hl: true }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '["1985", "2000"]', hl: true }
+                                ]}
+                            }
+                        ],
+                        exp: 'Ключов момент! Добавяме <code>"2000"</code> с <code>isCorrect = true</code>. В момента <code>choices.Count</code> е <code>2</code>, затова чрез наследеното свойство <code>Answer = "2"</code> запазваме номера на верния отговор в базовия слой!',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 47, caller: null, phase: 'Добавяне на останалите опции',
+                        stack: ['Program.Main()'], locals: [],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"2"', hl: false }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '["1985", "2000", "2005", "1995"]', hl: true }
+                                ]}
+                            }
+                        ],
+                        exp: 'Добавяме третия (<code>"2005"</code>) и четвъртия (<code>"1995"</code>) отговор с <code>false</code>. Полето <code>answer</code> остава <code>"2"</code>.',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 25, caller: 48, phase: 'q2.Print() -> вика наследения Display()',
+                        stack: ['Program.Main()', 'ChoiceQuestion.Print()', 'Question.Display()'], locals: [],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: true },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"2"', hl: false }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '["1985", "2000", "2005", "1995"]', hl: false }
+                                ]}
+                            }
+                        ],
+                        exp: 'В <code>q2.Print()</code> първо се извиква наследеният метод <code>Display()</code> от <code>Question</code>, който отпечатва условието на въпроса, а след това цикълът на редове 26–27 отпечатва номерираните отговори 1..4!',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\nПрез коя година е създаден езикът C#?\n1: 1985\n2: 2000\n3: 2005\n4: 1995\n', inp: false }
+                        ]
+                    },
+                    {
+                        line: 51, caller: null, phase: 'Наследен метод q2.CheckAnswer("2")',
+                        stack: ['Program.Main()', 'Question.CheckAnswer()'], locals: [{ k: 'ans', v: '"2"' }],
+                        objects: [
+                            {
+                                name: 'q1', type: 'Question', baseOnly: true, active: false,
+                                baseLayer: { title: 'Базов клас: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"Коя компания..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"Microsoft"', hl: false }
+                                ]},
+                                derivedLayer: null
+                            },
+                            {
+                                name: 'q2', type: 'ChoiceQuestion : Question', baseOnly: false, active: true,
+                                baseLayer: { title: 'Наследен слой: Question', fields: [
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'text', val: '"През коя година..."', hl: false },
+                                    { mod: 'private 🔒', modCls: 'mod-priv', name: 'answer', val: '"2"', hl: true }
+                                ]},
+                                derivedLayer: { title: 'Собствен слой: ChoiceQuestion', fields: [
+                                    { mod: 'private', modCls: 'mod-priv', name: 'choices', val: '["1985", "2000", "2005", "1995"]', hl: false }
+                                ]}
+                            }
+                        ],
+                        exp: 'Потребителят въвежда <code>"2"</code>. Без да сме писали нов метод за проверка в <code>ChoiceQuestion</code>, извикваме <strong>наследения метод</strong> <code>q2.CheckAnswer("2")</code>! Той сравнява <code>"2" == "2"</code> (<code>true</code>) и извежда <code>"Верен отговор :)"</code>!',
+                        con: [
+                            { t: 'Коя компания създава програмния език C#?\nВашият отговор е: ', inp: false },
+                            { t: 'Google\n', inp: true },
+                            { t: 'Грешен отговор :)\nПрез коя година е създаден езикът C#?\n1: 1985\n2: 2000\n3: 2005\n4: 1995\nВашият отговор е: ', inp: false },
+                            { t: '2\n', inp: true },
+                            { t: 'Верен отговор :)\n', inp: false }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // =====================================================================
+        // 3. СЪСТОЯНИЕ, АВТО-ПОБИРАНЕ НА КОДА И РЕНДЕРИРАНЕ
+        // =====================================================================
+        let currentExId = 1;
+        let currentStepIdx = -1;
+        let autoFitEnabled = true;
+        let manualFontSize = 12.5;
+        let autoTimer = null;
+
+        function applyCodeSizing() {
+            const codeArea = document.getElementById('codeContainer');
+            const totalLines = examplesData[currentExId].code.split('\n').length;
+
+            if (autoFitEnabled) {
+                const availH = codeArea.clientHeight - 14;
+                let lineH = Math.floor((availH / totalLines) * 10) / 10;
+                lineH = Math.max(11.2, Math.min(21, lineH));
+                let fontS = Math.round((lineH * 0.78) * 10) / 10;
+                fontS = Math.max(9.8, Math.min(13.8, fontS));
+
+                document.documentElement.style.setProperty('--code-lh', lineH + 'px');
+                document.documentElement.style.setProperty('--code-font', fontS + 'px');
+            } else {
+                const lh = Math.round(manualFontSize * 1.38 * 10) / 10;
+                document.documentElement.style.setProperty('--code-font', manualFontSize + 'px');
+                document.documentElement.style.setProperty('--code-lh', lh + 'px');
+            }
+        }
+
+        function stopAuto() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+            const btn = document.getElementById('btnAuto');
+            btn.innerText = '⏯ Авто';
+            btn.classList.remove('playing');
+        }
+
+        function toggleAuto() {
+            if (autoTimer) {
+                stopAuto();
+                return;
+            }
+            const steps = examplesData[currentExId].steps;
+            if (currentStepIdx >= steps.length - 1) {
+                currentStepIdx = -1;
+                renderStep();
+            }
+            const btn = document.getElementById('btnAuto');
+            btn.innerText = '⏸ Пауза';
+            btn.classList.add('playing');
+
+            autoTimer = setInterval(() => {
+                const st = examplesData[currentExId].steps;
+                if (currentStepIdx < st.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                } else {
+                    stopAuto();
+                }
+            }, 1350);
+        }
+
+        function renderCode() {
+            const cont = document.getElementById('codeContainer');
+            const lines = examplesData[currentExId].code.split('\n');
+            cont.innerHTML = lines.map((ln, idx) => {
+                const num = idx + 1;
+                return `<div class="code-line" id="cline-${num}">` +
+                    `<span class="code-gutter-arrow" id="carrow-${num}"></span>` +
+                    `<span class="code-line-num">${num}</span>` +
+                    `<span>${highlightLine(ln)}</span>` +
+                    `</div>`;
+            }).join('');
+            applyCodeSizing();
+        }
+
+        function renderHeap(objects) {
+            const grid = document.getElementById('heapGrid');
+            const tag = document.getElementById('memSummaryTag');
+
+            if (!objects || objects.length === 0) {
+                tag.innerText = 'Heap: 0 обекта';
+                grid.innerHTML = '<div class="empty-heap-msg">Няма създадени обекти в Heap паметта на тази стъпка.</div>';
+                return;
+            }
+
+            tag.innerText = `Heap: ${objects.length} ${objects.length === 1 ? 'обект' : 'обекта'}`;
+            grid.innerHTML = objects.map(obj => {
+                const baseFieldsHtml = obj.baseLayer.fields.map(f => `
+                    <div class="field-row ${f.hl ? 'highlight-field' : ''}">
+                        <span><span class="mod-badge ${f.modCls}">${esc(f.mod)}</span>${esc(f.name)}</span>
+                        <span class="field-val">${esc(f.val)}</span>
+                    </div>
+                `).join('');
+
+                let derivedHtml = '';
+                if (obj.derivedLayer) {
+                    const derFieldsHtml = obj.derivedLayer.fields.map(f => `
+                        <div class="field-row ${f.hl ? 'highlight-field' : ''}">
+                            <span><span class="mod-badge ${f.modCls}">${esc(f.mod)}</span>${esc(f.name)}</span>
+                            <span class="field-val">${esc(f.val)}</span>
+                        </div>
+                    `).join('');
+                    derivedHtml = `
+                        <div class="inheritance-layer derived-layer">
+                            <div class="layer-title"><span>${esc(obj.derivedLayer.title)}</span><span>собствен</span></div>
+                            ${derFieldsHtml}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="obj-box ${obj.active ? 'active-obj' : ''}">
+                        <div class="obj-header">
+                            <span>📦 ${esc(obj.name)}</span>
+                            <span class="obj-type-tag ${obj.baseOnly ? 'base-only' : ''}">${esc(obj.type)}</span>
+                        </div>
+                        <div class="obj-layers">
+                            <div class="inheritance-layer">
+                                <div class="layer-title"><span>${esc(obj.baseLayer.title)}</span><span>${obj.baseOnly ? 'основен' : 'наследен'}</span></div>
+                                ${baseFieldsHtml}
+                            </div>
+                            ${derivedHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStep() {
+            const ex = examplesData[currentExId];
+            const steps = ex.steps;
+
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line', 'caller-line');
+            });
+            document.querySelectorAll('.code-gutter-arrow').forEach(el => {
+                el.innerText = '';
+            });
+
+            const stepBadge = document.getElementById('stepBadge');
+            const progressFill = document.getElementById('progressFill');
+            const stackTrail = document.getElementById('stackTrail');
+            const localsBar = document.getElementById('localsBar');
+            const phasePill = document.getElementById('phasePill');
+            const expBody = document.getElementById('expBody');
+            const conOut = document.getElementById('consoleOutput');
+
+            if (currentStepIdx < 0) {
+                stepBadge.innerText = `Стъпка: 0 / ${steps.length}`;
+                progressFill.style.width = '0%';
+                stackTrail.innerHTML = '<span class="stack-frame-pill">Готовност за старт</span>';
+                localsBar.innerHTML = '';
+                phasePill.innerText = 'Начало';
+                expBody.innerHTML = 'Целият код на примера се вижда вляво. Натиснете <strong>„Напред ⏩“</strong> (или клавиша <code>→</code>), за да проследите изпълнението ред по ред.';
+                document.getElementById('memSummaryTag').innerText = 'Heap: 0 обекта';
+                document.getElementById('heapGrid').innerHTML = '<div class="empty-heap-msg">Натиснете „Напред“, за да започнете поредовото трасиране.</div>';
+                conOut.innerHTML = '<span class="cursor-blink"></span>';
+            } else {
+                const st = steps[currentStepIdx];
+                stepBadge.innerText = `Стъпка: ${currentStepIdx + 1} / ${steps.length}`;
+                const pct = ((currentStepIdx + 1) / steps.length) * 100;
+                progressFill.style.width = pct + '%';
+
+                const activeEl = document.getElementById('cline-' + st.line);
+                const arrowEl = document.getElementById('carrow-' + st.line);
+                if (activeEl) {
+                    activeEl.classList.add('active-line');
+                    if (arrowEl) arrowEl.innerText = '▶';
+                    if (!autoFitEnabled) {
+                        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+
+                if (st.caller) {
+                    const callerEl = document.getElementById('cline-' + st.caller);
+                    const callerArrow = document.getElementById('carrow-' + st.caller);
+                    if (callerEl && st.caller !== st.line) {
+                        callerEl.classList.add('caller-line');
+                        if (callerArrow) callerArrow.innerHTML = '<span style="color:var(--cyan);">↳</span>';
+                    }
+                }
+
+                stackTrail.innerHTML = st.stack.map((fr, idx) => {
+                    const isTop = idx === st.stack.length - 1;
+                    return (idx > 0 ? '<span style="color:#7f8fa6;">➔</span>' : '') +
+                        `<span class="stack-frame-pill ${isTop ? 'top' : ''}">${esc(fr)}</span>`;
+                }).join('');
+
+                localsBar.innerHTML = (st.locals || []).map(l =>
+                    `<span class="local-pill">${esc(l.k)} = <span>${esc(l.v)}</span></span>`
+                ).join('');
+
+                renderHeap(st.objects);
+
+                phasePill.innerText = st.phase;
+                expBody.innerHTML = st.exp;
+
+                const conHtml = (st.con || []).map(seg =>
+                    seg.inp ? `<span class="con-input">${esc(seg.t)}</span>` : `<span>${esc(seg.t)}</span>`
+                ).join('');
+                conOut.innerHTML = conHtml + '<span class="cursor-blink"></span>';
+                const conCard = document.getElementById('consoleCard');
+                conCard.scrollTop = conCard.scrollHeight;
+            }
+
+            document.getElementById('btnStart').disabled = currentStepIdx < 0;
+            document.getElementById('btnPrev').disabled = currentStepIdx < 0;
+            document.getElementById('btnNext').disabled = currentStepIdx >= steps.length - 1;
+            document.getElementById('btnEnd').disabled = currentStepIdx >= steps.length - 1;
+        }
+
+        function loadExample(id) {
+            stopAuto();
+            currentExId = id;
+            currentStepIdx = -1;
+
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === id);
+            });
+
+            renderCode();
+            renderStep();
+        }
+
+        // =====================================================================
+        // 4. ИНИЦИАЛИЗАЦИЯ, ПЛЪЗГАЧ И КЛАВИАТУРНИ КОМАНДИ
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Генериране на табовете
+            const tabsBar = document.getElementById('tabsBar');
+            Object.keys(examplesData).forEach(k => {
+                const id = Number(k);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tab-btn';
+                btn.innerText = examplesData[id].tabTitle;
+                btn.addEventListener('click', () => loadExample(id));
+                tabsBar.appendChild(btn);
+            });
+
+            // Проверка за URL параметър ?ex=1..4 от страницата на урока
+            const params = new URLSearchParams(window.location.search);
+            const exParam = Number(params.get('ex'));
+            const startEx = (exParam >= 1 && exParam <= 4) ? exParam : 1;
+            loadExample(startEx);
+
+            window.addEventListener('resize', applyCodeSizing);
+
+            // Бутони за размер на кода
+            const btnAutoFit = document.getElementById('btnAutoFit');
+            btnAutoFit.addEventListener('click', () => {
+                autoFitEnabled = !autoFitEnabled;
+                btnAutoFit.classList.toggle('fit-active', autoFitEnabled);
+                btnAutoFit.innerText = autoFitEnabled ? 'Побери целия код ✓' : 'Побери целия код';
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnFontDec').addEventListener('click', () => {
+                autoFitEnabled = false;
+                btnAutoFit.classList.remove('fit-active');
+                btnAutoFit.innerText = 'Побери целия код';
+                manualFontSize = Math.max(10, manualFontSize - 0.8);
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnFontInc').addEventListener('click', () => {
+                autoFitEnabled = false;
+                btnAutoFit.classList.remove('fit-active');
+                btnAutoFit.innerText = 'Побери целия код';
+                manualFontSize = Math.min(16, manualFontSize + 0.8);
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnCopyCode').addEventListener('click', function() {
+                const ta = document.createElement('textarea');
+                ta.value = examplesData[currentExId].code;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                this.innerText = 'Копирано ✓';
+                setTimeout(() => { this.innerText = 'Копирай'; }, 1400);
+            });
+
+            // Контроли за стъпки
+            document.getElementById('btnStart').addEventListener('click', () => {
+                stopAuto();
+                currentStepIdx = -1;
+                renderStep();
+            });
+            document.getElementById('btnPrev').addEventListener('click', () => {
+                stopAuto();
+                if (currentStepIdx >= 0) {
+                    currentStepIdx--;
+                    renderStep();
+                }
+            });
+            document.getElementById('btnNext').addEventListener('click', () => {
+                stopAuto();
+                const steps = examplesData[currentExId].steps;
+                if (currentStepIdx < steps.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                }
+            });
+            document.getElementById('btnEnd').addEventListener('click', () => {
+                stopAuto();
+                currentStepIdx = examplesData[currentExId].steps.length - 1;
+                renderStep();
+            });
+            document.getElementById('btnAuto').addEventListener('click', toggleAuto);
+
+            document.getElementById('progressTrack').addEventListener('click', (e) => {
+                stopAuto();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                const steps = examplesData[currentExId].steps;
+                currentStepIdx = Math.round(ratio * (steps.length - 1));
+                renderStep();
+            });
+
+            // Клавиатурна навигация
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stopAuto();
+                    const steps = examplesData[currentExId].steps;
+                    if (currentStepIdx < steps.length - 1) {
+                        currentStepIdx++;
+                        renderStep();
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopAuto();
+                    if (currentStepIdx >= 0) {
+                        currentStepIdx--;
+                        renderStep();
+                    }
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleAuto();
+                }
+            });
+
+            // Интерактивен разделител по средата
+            const resizer = document.getElementById('dragMe');
+            const leftPanel = document.getElementById('leftPanel');
+            let isDragging = false;
+
+            resizer.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                resizer.classList.add('dragging');
+                document.body.style.cursor = 'col-resize';
+                e.preventDefault();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                let pct = (e.clientX / window.innerWidth) * 100;
+                pct = Math.max(26, Math.min(72, pct));
+                leftPanel.style.flex = `0 0 ${pct}%`;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    resizer.classList.remove('dragging');
+                    document.body.style.cursor = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 20: Наследяване на класове - Algorithma</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e24;
+            --bg-panel: #2b2b36;
+            --bg-card: #353b48;
+            --bg-code: #16181d;
+            --cyan: #00cec9;
+            --pink: #fd79a8;
+            --pink-dark: #e84393;
+            --gold: #f1c40f;
+            --red: #ff7675;
+            --green: #55efc4;
+            --text-main: #e0e0e0;
+            --text-muted: #b2bec3;
+            --border: #444b59;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Горна навигационна лента */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(30, 30, 36, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333;
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--pink);
+            font-weight: bold;
+            font-size: 0.92rem;
+            padding: 7px 15px;
+            border: 1px solid var(--pink);
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .back-to-home:hover {
+            background-color: var(--pink);
+            color: var(--bg-dark);
+            box-shadow: 0 0 12px rgba(253, 121, 168, 0.5);
+        }
+
+        .lesson-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--cyan);
+            background: rgba(0, 206, 201, 0.12);
+            border: 1px solid rgba(0, 206, 201, 0.35);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .viz-launch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: linear-gradient(90deg, var(--pink-dark), var(--pink));
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 9px 18px;
+            border-radius: 9px;
+            box-shadow: 0 4px 14px rgba(232, 67, 147, 0.45);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .viz-launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(253, 121, 168, 0.65);
+        }
+
+        .viz-launch-btn.cyan-btn {
+            background: linear-gradient(90deg, #00b894, var(--cyan));
+            color: #15171c;
+            box-shadow: 0 4px 14px rgba(0, 206, 201, 0.35);
+        }
+
+        .viz-launch-btn.cyan-btn:hover {
+            box-shadow: 0 6px 18px rgba(0, 206, 201, 0.55);
+        }
+
+        /* Основна обвивка със странично съдържание */
+        .page-layout {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 28px 24px 70px 24px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+            .toc-sidebar {
+                position: static !important;
+            }
+        }
+
+        /* Странична навигация (Съдържание) */
+        .toc-sidebar {
+            position: sticky;
+            top: 82px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+        }
+
+        .toc-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--pink);
+            margin: 0 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #3d4352;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: #dcdde1;
+            font-size: 0.88rem;
+            padding: 7px 10px;
+            border-radius: 7px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .toc-list a:hover {
+            background: rgba(0, 206, 201, 0.1);
+            color: var(--cyan);
+            border-left-color: var(--cyan);
+        }
+
+        .toc-cta-box {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(232, 67, 147, 0.16), rgba(0, 206, 201, 0.12));
+            border: 1px solid rgba(253, 121, 168, 0.35);
+            text-align: center;
+        }
+
+        .toc-cta-box p {
+            margin: 0 0 10px 0;
+            font-size: 0.8rem;
+            color: #dfe6e9;
+            line-height: 1.4;
+        }
+
+        /* Основно съдържание на урока */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            min-width: 0;
+        }
+
+        /* Hero Карта */
+        .hero-card {
+            background: linear-gradient(135deg, #2b2b36 0%, #232734 60%, #2d2336 100%);
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--cyan);
+            border-radius: 14px;
+            padding: 28px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-card h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-subtitle {
+            color: var(--pink);
+            font-size: 1.02rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+
+        .hero-lead {
+            margin: 0;
+            color: #dcdde1;
+            font-size: 1rem;
+            max-width: 820px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        /* Секционни карти */
+        .section-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px 28px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            scroll-margin-top: 86px;
+        }
+
+        .section-card h2 {
+            margin: 0 0 16px 0;
+            font-size: 1.35rem;
+            color: var(--cyan);
+            border-bottom: 1px solid #3f4554;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-card h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin: 20px 0 10px 0;
+        }
+
+        p { margin: 0 0 12px 0; color: #dcdde1; }
+        ul, ol { margin: 8px 0 14px 0; padding-left: 22px; color: #dcdde1; }
+        li { margin-bottom: 7px; }
+
+        code {
+            background: var(--bg-dark);
+            padding: 2px 7px;
+            border-radius: 5px;
+            color: var(--pink);
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92em;
+            border: 1px solid #3d4352;
+        }
+
+        /* Терминологични карти 2 колони */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .term-card {
+            background: var(--bg-card);
+            border: 1px solid #4d5566;
+            border-top: 4px solid var(--cyan);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+
+        .term-card.derived {
+            border-top-color: var(--pink);
+        }
+
+        .term-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--cyan);
+            margin-bottom: 4px;
+        }
+
+        .term-card.derived .term-title {
+            color: var(--pink);
+        }
+
+        .term-en {
+            font-family: Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Визуална UML Йерархична Диаграма */
+        .hierarchy-diagram {
+            background: #20232c;
+            border: 1px dashed #525b6e;
+            border-radius: 12px;
+            padding: 22px 18px;
+            margin: 18px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .diagram-caption {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .uml-box {
+            background: #2d3436;
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            min-width: 220px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+            text-align: center;
+        }
+
+        .uml-box.derived-box {
+            border-color: var(--pink);
+            min-width: 205px;
+        }
+
+        .uml-header {
+            background: rgba(0, 206, 201, 0.18);
+            color: var(--cyan);
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            font-size: 1.02rem;
+            padding: 8px 14px;
+            border-bottom: 1px solid rgba(0, 206, 201, 0.35);
+        }
+
+        .uml-box.derived-box .uml-header {
+            background: rgba(253, 121, 168, 0.18);
+            color: var(--pink);
+            border-bottom-color: rgba(253, 121, 168, 0.35);
+        }
+
+        .uml-role {
+            display: block;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #dfe6e9;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .uml-body {
+            padding: 10px 14px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            color: #ecf0f1;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .uml-inherited-note {
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            border-top: 1px dashed #4a5362;
+            margin-top: 6px;
+            padding-top: 5px;
+        }
+
+        .uml-connectors {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .uml-arrow-head {
+            color: var(--cyan);
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .uml-stem {
+            width: 2px;
+            height: 14px;
+            background: var(--cyan);
+        }
+
+        .uml-branch-bar {
+            width: 62%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--pink), var(--cyan), var(--pink));
+        }
+
+        .uml-children-row {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* 3 Предимства карти */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            margin: 14px 0;
+        }
+
+        .benefit-item {
+            background: var(--bg-card);
+            border: 1px solid #485060;
+            border-left: 4px solid var(--gold);
+            border-radius: 9px;
+            padding: 14px 16px;
+        }
+
+        .benefit-item strong {
+            display: block;
+            color: var(--gold);
+            margin-bottom: 5px;
+            font-size: 0.96rem;
+        }
+
+        /* Инфо и предупредителни кутии */
+        .info-box {
+            background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9));
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            border-radius: 0 9px 9px 0;
+            margin: 16px 0;
+        }
+        .info-box strong { color: var(--gold); }
+
+        .alert-box {
+            background: rgba(255, 118, 117, 0.1);
+            border: 1px solid rgba(255, 118, 117, 0.4);
+            border-left: 4px solid var(--red);
+            padding: 14px 18px;
+            border-radius: 0 9px 9px 0;
+            margin: 16px 0;
+        }
+        .alert-box strong { color: var(--red); }
+
+        /* Схема за достъп Базов -> Производен */
+        .access-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: #20232c;
+            border: 1px solid #454d5e;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 14px 0;
+        }
+
+        .access-node {
+            background: var(--bg-card);
+            border: 1.5px solid var(--cyan);
+            border-radius: 8px;
+            padding: 12px 16px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .access-node.child {
+            border-color: var(--pink);
+        }
+
+        .access-arrow {
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Таблица за модификаторите */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.9rem;
+            background: var(--bg-card);
+            border-radius: 9px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+        th, td {
+            border: 1px solid #464e5e;
+            padding: 10px 13px;
+            text-align: left;
+        }
+        th {
+            background: #282e38;
+            color: var(--pink);
+            font-weight: 700;
+        }
+        .yes-tag { color: var(--green); font-weight: 700; }
+        .no-tag { color: var(--red); font-weight: 700; }
+
+        /* Кодови блокове с VS Dark подсветка */
+        .example-block {
+            background: #232630;
+            border: 1px solid #444b5c;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+        }
+
+        .example-header {
+            background: #2f3542;
+            padding: 11px 16px;
+            border-bottom: 1px solid #444b5c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trace-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            background: rgba(0, 206, 201, 0.16);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .trace-link-btn:hover {
+            background: var(--cyan);
+            color: #15171c;
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.45);
+        }
+
+        .code-pre {
+            margin: 0;
+            padding: 16px 18px;
+            background: var(--bg-code);
+            color: #d4d4d4;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .console-preview {
+            background: #08090c;
+            border-top: 1px solid #333;
+            padding: 12px 18px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.86rem;
+            color: #ecf0f1;
+            white-space: pre-wrap;
+        }
+
+        .console-label {
+            display: block;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .user-in { color: var(--green); font-weight: bold; }
+
+        /* VS Dark Syntax Colors */
+        .kw { color: #569cd6; font-weight: 600; }
+        .type { color: #4ec9b0; }
+        .mth { color: #dcdcaa; }
+        .str { color: #ce9178; }
+        .cmt { color: #6a9955; font-style: italic; }
+        .num { color: #b5cea8; }
+
+        /* Финален банер за симулатора */
+        .bottom-cta-banner {
+            background: linear-gradient(135deg, rgba(232, 67, 147, 0.2), rgba(0, 206, 201, 0.18));
+            border: 1.5px solid var(--pink);
+            border-radius: 14px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .bottom-cta-banner h3 {
+            margin: 0 0 6px 0;
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        .bottom-cta-banner p {
+            margin: 0;
+            color: #dfe6e9;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <!-- Горна лента -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="../index.html" class="back-to-home">← Начало</a>
+            <span class="lesson-badge">Модул 1 • Урок 20</span>
+        </div>
+        <a href="lesson20-inheritance-viz.html" class="viz-launch-btn">
+            ⚡ Интерактивен симулатор и трасиране →
+        </a>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- Странично меню за бърза навигация -->
+        <aside class="toc-sidebar">
+            <div class="toc-title">Съдържание на урока</div>
+            <ul class="toc-list">
+                <li><a href="#sec-idea">1. Основна идея и връзка „е“</a></li>
+                <li><a href="#sec-why">2. Предимства и механизъм</a></li>
+                <li><a href="#sec-access">3. Достъп (public / protected)</a></li>
+                <li><a href="#sec-syntax">4. Синтаксис и примери</a></li>
+                <li><a href="#sec-quiz">5. Задача: Създаване на тест</a></li>
+            </ul>
+
+            <div class="toc-cta-box">
+                <p>Разгледайте паметта на обектите и изпълнението ред по ред с целия видим код:</p>
+                <a href="lesson20-inheritance-viz.html" class="viz-launch-btn" style="width:100%; justify-content:center; font-size:0.84rem; padding:8px 12px;">
+                    ⚡ Отвори Симулатора
+                </a>
+            </div>
+        </aside>
+
+        <!-- Основен текст на урока -->
+        <main class="lesson-main">
+
+            <!-- Hero секция -->
+            <section class="hero-card">
+                <p class="hero-subtitle">Обектно-ориентирано програмиране с C#</p>
+                <h1>🧬 Наследяване на класове</h1>
+                <p class="hero-lead">
+                    Точно както в природата децата наследяват черти от своите родители, но развиват и собствени качества, в ООП можем да изградим нов клас върху вече съществуващ, вместо да го пишем „от нулата“.
+                </p>
+                <div class="hero-actions">
+                    <a href="lesson20-inheritance-viz.html" class="viz-launch-btn">
+                        ⚡ Отвори лабораторията за поредово трасиране →
+                    </a>
+                    <a href="#sec-quiz" class="viz-launch-btn cyan-btn">
+                        📝 Към практическата задача „Тест“
+                    </a>
+                </div>
+            </section>
+
+            <!-- Секция 1: Основна идея -->
+            <section class="section-card" id="sec-idea">
+                <h2>1. Връзка от тип родител – наследник</h2>
+                <p>
+                    Често в една програма работим с близки по смисъл обекти – например <em>човек</em>, <em>ученик</em> и <em>служител</em>. Вместо да описваме едни и същи данни (име, адрес) многократно във всеки клас, създаваме един общ основен клас и изграждаме останалите върху него.
+                </p>
+                <p>
+                    Логическата връзка между класовете при наследяване е от вида <strong>„е“ (<em>is-a</em>)</strong>: всеки ученик <strong>е</strong> човек (<code>Student</code> <em>is a</em> <code>Person</code>) и всеки служител <strong>е</strong> човек (<code>Employee</code> <em>is a</em> <code>Person</code>).
+                </p>
+
+                <div class="two-col-grid">
+                    <div class="term-card">
+                        <div class="term-title">Базов клас (Родителски / Основен)</div>
+                        <span class="term-en">Base class / Parent class</span>
+                        <p style="margin:0; font-size:0.92rem;">
+                            Класът, който служи за основа и предоставя своите елементи (полета, свойства и методи) на своите наследници.
+                        </p>
+                    </div>
+                    <div class="term-card derived">
+                        <div class="term-title">Производен клас (Клас-наследник)</div>
+                        <span class="term-en">Derived class / Child class</span>
+                        <p style="margin:0; font-size:0.92rem;">
+                            Класът, който се създава на основата на базовия клас – той автоматично наследява елементите му и добавя свои собствени.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Визуална UML диаграма на йерархията -->
+                <div class="hierarchy-diagram">
+                    <div class="diagram-caption">Йерархия от класове (стрелките сочат към базовия клас)</div>
+                    <div class="uml-box">
+                        <div class="uml-header">
+                            Person
+                            <span class="uml-role">Базов клас</span>
+                        </div>
+                        <div class="uml-body">
+                            string name<br>
+                            string address
+                        </div>
+                    </div>
+
+                    <div class="uml-connectors">
+                        <div class="uml-arrow-head">▲</div>
+                        <div class="uml-stem"></div>
+                        <div class="uml-branch-bar"></div>
+                    </div>
+
+                    <div class="uml-children-row">
+                        <div class="uml-box derived-box">
+                            <div class="uml-header">
+                                Employee
+                                <span class="uml-role">Производен клас</span>
+                            </div>
+                            <div class="uml-body">
+                                string company
+                                <div class="uml-inherited-note">+ наследени: name, address</div>
+                            </div>
+                        </div>
+
+                        <div class="uml-box derived-box">
+                            <div class="uml-header">
+                                Student
+                                <span class="uml-role">Производен клас</span>
+                            </div>
+                            <div class="uml-body">
+                                string school
+                                <div class="uml-inherited-note">+ наследени: name, address</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 2: Защо и механизъм -->
+            <section class="section-card" id="sec-why">
+                <h2>2. Защо да използваме наследяване? Механизъм</h2>
+
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <strong>🏛️ Естествено моделиране</strong>
+                        Позволява да изградим йерархия от класове, която точно отразява връзките между обектите в реалния свят.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>⚡ Икономия на код и памет</strong>
+                        Избягва се многократното писане на едни и същи полета и методи – общата логика се описва само веднъж в базовия клас.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>📚 Готови библиотеки</strong>
+                        Позволява предварително създадени библиотечни класове да се използват като основа за нови специализирани класове.
+                    </div>
+                </div>
+
+                <h3>Основни правила на механизма в C#:</h3>
+                <ul>
+                    <li>Производният клас автоматично наследява структурата на основния клас – неговите <strong>полета, свойства и методи</strong>.</li>
+                    <li>Освен наследените членове, производният клас може да дефинира <strong>свои собствени</strong> полета, свойства и методи.</li>
+                    <li>Един базов клас може да има <strong>няколко производни класа</strong>, а всеки производен клас от своя страна може да стане базов за следващи класове.</li>
+                </ul>
+
+                <div class="alert-box">
+                    <strong>⚠️ Единично наследяване в C#:</strong> В езика C# един производен клас може да наследи <strong>само един основен клас</strong>! C# не поддържа множествено наследяване на класове.
+                </div>
+            </section>
+
+            <!-- Секция 3: Модификатори за достъп -->
+            <section class="section-card" id="sec-access">
+                <h2>3. Ефекти и модификатори за достъп (protected)</h2>
+                <p>
+                    При създаване на производен клас <strong>всички елементи на базовия клас се добавят в структурата на наследника</strong>, но директният достъп до тях от кода на производния клас зависи от техния модификатор за достъп!
+                </p>
+
+                <div class="access-flow">
+                    <div class="access-node">
+                        <strong style="color:var(--cyan);">Базов клас (Base class)</strong>
+                        <p style="margin:6px 0 0 0; font-size:0.88rem;">Дефинира <code>public</code>, <code>protected</code> и <code>private</code> членове.</p>
+                    </div>
+                    <div class="access-arrow">➔</div>
+                    <div class="access-node child">
+                        <strong style="color:var(--pink);">Производен клас (Derived class)</strong>
+                        <p style="margin:6px 0 0 0; font-size:0.88rem;">Получава <strong>директен достъп</strong> само до <code>public</code> и <code>protected</code> елементите на базовия клас!</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>🔑 Новият модификатор <code>protected</code> (защитен):</strong><br>
+                    Елемент, обявен като <code>protected</code>, е достъпен вътре в самия базов клас и във <strong>всички негови производни класове</strong>, но остава напълно скрит (като <code>private</code>) за външния свят (например за метода <code>Main</code> в клас <code>Program</code>).
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Модификатор в базовия клас</th>
+                        <th>Достъп в базовия клас</th>
+                        <th>Директен достъп в производния клас</th>
+                        <th>Достъп от външен клас (Main)</th>
+                    </tr>
+                    <tr>
+                        <td><code>public</code></td>
+                        <td class="yes-tag">✔ Да</td>
+                        <td class="yes-tag">✔ Да</td>
+                        <td class="yes-tag">✔ Да (чрез обект)</td>
+                    </tr>
+                    <tr>
+                        <td><code>protected</code></td>
+                        <td class="yes-tag">✔ Да</td>
+                        <td class="yes-tag">✔ Да</td>
+                        <td class="no-tag">✖ Не (защитен)</td>
+                    </tr>
+                    <tr>
+                        <td><code>private</code> (по подразбиране)</td>
+                        <td class="yes-tag">✔ Да</td>
+                        <td class="no-tag">✖ Не (само през свойства/методи)</td>
+                        <td class="no-tag">✖ Не</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Секция 4: Синтаксис и Примери -->
+            <section class="section-card" id="sec-syntax">
+                <h2>4. Синтаксис на наследяване и базови примери</h2>
+                <p>В C# наследяването се записва с оператора <strong>двоеточие <code>:</code></strong> след името на производния клас:</p>
+
+                <pre class="code-pre" style="border-radius:9px; border-left:4px solid var(--cyan); margin-bottom:20px;"><span class="kw">class</span> <span class="type">DerivedClass</span> : <span class="type">BaseClass</span>
+{
+    <span class="cmt">// Собствени полета, свойства и методи на производния клас</span>
+}
+
+<span class="kw">class</span> <span class="type">Person</span> { ... }             <span class="cmt">// Базов клас</span>
+<span class="kw">class</span> <span class="type">Student</span> : <span class="type">Person</span> { ... }   <span class="cmt">// Student е наследник на Person</span>
+<span class="kw">class</span> <span class="type">Employee</span> : <span class="type">Person</span> { ... }  <span class="cmt">// Employee е наследник на Person</span></pre>
+
+                <!-- ПРИМЕР 1 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">📌 Пример 1: Наследяване на полета (protected и public)</span>
+                        <a href="lesson20-inheritance-viz.html?ex=1" class="trace-link-btn">▶ Трасирай Пример 1 поредово →</a>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Person</span>
+{
+    <span class="kw">protected string</span> name;
+    <span class="kw">public string</span> address;
+    <span class="kw">public</span> <span class="mth">Person</span>()
+    {
+        name = <span class="str">"Unknown"</span>;
+        address = <span class="str">"My address"</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">Employee</span> : <span class="type">Person</span>
+{
+    <span class="kw">string</span> company;
+    <span class="kw">public</span> <span class="mth">Employee</span>()
+    {
+        company = <span class="str">"My company"</span>;
+    }
+    <span class="kw">public void</span> <span class="mth">Display</span>()
+    {
+        <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee data: {name}, {address}, {company}"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="type">Program</span>
+{
+    <span class="kw">static void</span> <span class="mth">Main</span>(<span class="kw">string</span>[] args)
+    {
+        <span class="type">Employee</span> emp = <span class="kw">new</span> <span class="type">Employee</span>();
+        emp.<span class="mth">Display</span>();
+    }
+}</pre>
+                    <div class="console-preview"><span class="console-label">Изход в конзолата:</span>Employee data: Unknown, My address, My company</div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Ред на изпълнение на конструкторите:</strong> Когато извикаме <code>new Employee()</code>, <strong>първо автоматично се изпълнява базовият конструктор <code>Person()</code></strong> (задава <code>name</code> и <code>address</code>), и веднага след него се изпълнява <code>Employee()</code> (задава <code>company</code>).
+                </div>
+
+                <!-- ПРИМЕР 2 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">📌 Пример 2: Наследяване на свойства с валидация</span>
+                        <a href="lesson20-inheritance-viz.html?ex=2" class="trace-link-btn">▶ Трасирай Пример 2 поредово →</a>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Person</span>
+{
+    <span class="kw">string</span> name, address; <span class="cmt">// private по подразбиране – защитени чрез свойства!</span>
+    <span class="kw">public string</span> Name
+    {
+        <span class="kw">get</span> { <span class="kw">return</span> name; }
+        <span class="kw">set</span>
+        {
+            <span class="kw">if</span> (!<span class="kw">string</span>.<span class="mth">IsNullOrEmpty</span>(<span class="kw">value</span>)) name = <span class="kw">value</span>;
+            <span class="kw">else throw new</span> <span class="type">ArgumentException</span>(<span class="str">"No or empty name!"</span>);
+        }
+    }
+    <span class="kw">public string</span> Address
+    {
+        <span class="kw">get</span> { <span class="kw">return</span> address; }
+        <span class="kw">set</span>
+        {
+            <span class="kw">if</span> (!<span class="kw">string</span>.<span class="mth">IsNullOrEmpty</span>(<span class="kw">value</span>)) address = <span class="kw">value</span>;
+            <span class="kw">else throw new</span> <span class="type">ArgumentException</span>(<span class="str">"No or empty address!"</span>);
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="type">Employee</span> : <span class="type">Person</span>
+{
+    <span class="kw">string</span> company;
+    <span class="kw">public</span> <span class="mth">Employee</span>() { company = <span class="str">"My Company"</span>; }
+    <span class="kw">public void</span> <span class="mth">Display</span>()
+    {
+        <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee data: {Name}; {Address}; {company}"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="type">Program</span>
+{
+    <span class="kw">static void</span> <span class="mth">Main</span>(<span class="kw">string</span>[] args)
+    {
+        <span class="type">Employee</span> emp = <span class="kw">new</span> <span class="type">Employee</span>();
+        emp.Name = <span class="type">Console</span>.<span class="mth">ReadLine</span>();
+        emp.Address = <span class="type">Console</span>.<span class="mth">ReadLine</span>();
+        emp.<span class="mth">Display</span>();
+    }
+}</pre>
+                    <div class="console-preview"><span class="console-label">Примерен вход и изход в конзолата:</span><span class="user-in">Peter Petrov</span>
+<span class="user-in">My Country, My City, My Street</span>
+Employee data: Peter Petrov; My Country, My City, My Street; My Company</div>
+                </div>
+
+                <!-- ПРИМЕР 3 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">📌 Пример 3: Наследяване на методи</span>
+                        <a href="lesson20-inheritance-viz.html?ex=3" class="trace-link-btn">▶ Трасирай Пример 3 поредово →</a>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Person</span>
+{
+    <span class="kw">string</span> name, address;
+    <span class="kw">public</span> <span class="mth">Person</span>()
+    {
+        name = <span class="str">"Unknown"</span>;
+        address = <span class="str">"My address"</span>;
+    }
+    <span class="kw">public string</span> <span class="mth">GetPersonalInfo</span>()
+    {
+        <span class="kw">return</span> <span class="str">$"{name}; {address}"</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">Employee</span> : <span class="type">Person</span>
+{
+    <span class="kw">string</span> company;
+    <span class="kw">public</span> <span class="mth">Employee</span>() { company = <span class="str">"My company"</span>; }
+    <span class="kw">public void</span> <span class="mth">Display</span>()
+    {
+        <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee data: {GetPersonalInfo()}; {company}"</span>);
+    }
+}</pre>
+                    <div class="console-preview"><span class="console-label">Изход в конзолата:</span>Employee data: Unknown; My address; My company</div>
+                </div>
+            </section>
+
+            <!-- Секция 5: Задача Създаване на тест -->
+            <section class="section-card" id="sec-quiz">
+                <h2>5. Практически модел: Задача „Създаване на тест“</h2>
+                <p>
+                    Да дефинираме йерархия за електронен тест! В основата стои базовият клас <code>Question</code> (отворен въпрос с текст и верен отговор), а от него наследява производният клас <code>ChoiceQuestion</code> (въпрос с избираем отговор измежду няколко възможности).
+                </p>
+
+                <div class="hierarchy-diagram" style="padding:18px;">
+                    <div class="uml-box">
+                        <div class="uml-header">Question <span class="uml-role">Базов клас</span></div>
+                        <div class="uml-body">
+                            Text, Answer<br>
+                            CheckAnswer(ans), Display()
+                        </div>
+                    </div>
+                    <div class="uml-arrow-head" style="margin-top:4px;">▲</div>
+                    <div class="uml-stem"></div>
+                    <div class="uml-box derived-box">
+                        <div class="uml-header">ChoiceQuestion <span class="uml-role">Производен клас</span></div>
+                        <div class="uml-body">
+                            List&lt;string&gt; choices<br>
+                            AddChoice(txt, isCorrect), Print()
+                        </div>
+                    </div>
+                </div>
+
+                <h3>С какво <code>ChoiceQuestion</code> разширява базовия клас <code>Question</code>?</h3>
+                <ol>
+                    <li>Съхранява списък с възможните отговори в полето <code>List&lt;string&gt; choices</code>.</li>
+                    <li>Съдържа метод <code>AddChoice(string txt, bool isCorrect)</code>, който добавя отговор в списъка, а ако <code>isCorrect</code> е <code>true</code>, записва поредния му номер в наследеното свойство <code>Answer</code>!</li>
+                    <li>Съдържа метод <code>Print()</code>, който извиква наследения метод <code>Display()</code> за текста на въпроса и след него номерира всички възможности от <code>1</code> до <code>choices.Count</code>.</li>
+                </ol>
+
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">🏆 Пълна реализация: Question + ChoiceQuestion + Main</span>
+                        <a href="lesson20-inheritance-viz.html?ex=4" class="trace-link-btn">▶ Трасирай целия Тест поредово →</a>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Question</span>
+{
+    <span class="kw">string</span> text, answer;
+    <span class="kw">public string</span> Text
+    {
+        <span class="kw">get</span> { <span class="kw">return</span> text; }
+        <span class="kw">set</span>
+        {
+            <span class="kw">if</span> (!<span class="kw">string</span>.<span class="mth">IsNullOrEmpty</span>(<span class="kw">value</span>)) text = <span class="kw">value</span>;
+            <span class="kw">else throw new</span> <span class="type">ArgumentException</span>();
+        }
+    }
+    <span class="kw">public string</span> Answer
+    {
+        <span class="kw">get</span> { <span class="kw">return</span> answer; }
+        <span class="kw">set</span>
+        {
+            <span class="kw">if</span> (!<span class="kw">string</span>.<span class="mth">IsNullOrEmpty</span>(<span class="kw">value</span>)) answer = <span class="kw">value</span>;
+            <span class="kw">else throw new</span> <span class="type">ArgumentException</span>();
+        }
+    }
+    <span class="kw">public bool</span> <span class="mth">CheckAnswer</span>(<span class="kw">string</span> ans) { <span class="kw">return</span> ans == answer; }
+    <span class="kw">public void</span> <span class="mth">Display</span>() { <span class="type">Console</span>.<span class="mth">WriteLine</span>(text); }
+}
+
+<span class="kw">class</span> <span class="type">ChoiceQuestion</span> : <span class="type">Question</span>
+{
+    <span class="type">List</span>&lt;<span class="kw">string</span>&gt; choices = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">string</span>&gt;();
+
+    <span class="kw">public void</span> <span class="mth">AddChoice</span>(<span class="kw">string</span> txt, <span class="kw">bool</span> isCorrect)
+    {
+        choices.<span class="mth">Add</span>(txt);
+        <span class="cmt">// Запомня номера на верния отговор в наследеното свойство Answer</span>
+        <span class="kw">if</span> (isCorrect) Answer = choices.Count.<span class="mth">ToString</span>();
+    }
+
+    <span class="kw">public void</span> <span class="mth">Print</span>()
+    {
+        <span class="mth">Display</span>(); <span class="cmt">// Наследен метод за текста на въпроса</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; choices.Count; i++)
+        {
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"{i + 1}: {choices[i]}"</span>);
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="type">Program</span>
+{
+    <span class="kw">static void</span> <span class="mth">Main</span>(<span class="kw">string</span>[] args)
+    {
+        <span class="cmt">// 1. Въпрос от базовия клас</span>
+        <span class="type">Question</span> q1 = <span class="kw">new</span> <span class="type">Question</span>();
+        q1.Text = <span class="str">"Коя компания създава програмния език C#?"</span>;
+        q1.Answer = <span class="str">"Microsoft"</span>;
+        q1.<span class="mth">Display</span>();
+        <span class="type">Console</span>.<span class="mth">Write</span>(<span class="str">"Вашият отговор е: "</span>);
+        <span class="kw">string</span> ans = <span class="type">Console</span>.<span class="mth">ReadLine</span>();
+        <span class="kw">if</span> (q1.<span class="mth">CheckAnswer</span>(ans)) <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Верен отговор :)"</span>);
+        <span class="kw">else</span> <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Грешен отговор :)"</span>);
+
+        <span class="cmt">// 2. Въпрос от класа наследник</span>
+        <span class="type">ChoiceQuestion</span> q2 = <span class="kw">new</span> <span class="type">ChoiceQuestion</span>();
+        q2.Text = <span class="str">"През коя година е създаден езикът C#?"</span>;
+        q2.<span class="mth">AddChoice</span>(<span class="str">"1985"</span>, <span class="kw">false</span>);
+        q2.<span class="mth">AddChoice</span>(<span class="str">"2000"</span>, <span class="kw">true</span>);
+        q2.<span class="mth">AddChoice</span>(<span class="str">"2005"</span>, <span class="kw">false</span>);
+        q2.<span class="mth">AddChoice</span>(<span class="str">"1995"</span>, <span class="kw">false</span>);
+        q2.<span class="mth">Print</span>();
+        <span class="type">Console</span>.<span class="mth">Write</span>(<span class="str">"Вашият отговор е: "</span>);
+        ans = <span class="type">Console</span>.<span class="mth">ReadLine</span>();
+        <span class="kw">if</span> (q2.<span class="mth">CheckAnswer</span>(ans)) <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Верен отговор :)"</span>);
+        <span class="kw">else</span> <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Грешен отговор :)"</span>);
+    }
+}</pre>
+                    <div class="console-preview"><span class="console-label">Примерен диалог в конзолата:</span>Коя компания създава програмния език C#?
+Вашият отговор е: <span class="user-in">Google</span>
+Грешен отговор :)
+През коя година е създаден езикът C#?
+1: 1985
+2: 2000
+3: 2005
+4: 1995
+Вашият отговор е: <span class="user-in">2</span>
+Верен отговор :)</div>
+                </div>
+            </section>
+
+            <!-- Финален банер към отделната страница за визуализации -->
+            <div class="bottom-cta-banner">
+                <div>
+                    <h3>⚡ Готови ли сте да проследите кода в действие?</h3>
+                    <p>Отворете специалната страница за визуализации – целият програмен код се вижда наведнъж вляво, докато вдясно следите слоевете на обектите в RAM, стека и конзолата.</p>
+                </div>
+                <a href="lesson20-inheritance-viz.html" class="viz-launch-btn" style="font-size:1rem; padding:12px 22px;">
+                    Отвори Симулатора →
+                </a>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>
