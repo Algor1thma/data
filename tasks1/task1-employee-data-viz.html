@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулатор и Трасиране: Данни за служител (Наследяване) - Algorithma</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e24;
+            --bg-panel: #2b2b36;
+            --bg-card: #353b48;
+            --bg-code: #181a20;
+            --cyan: #00cec9;
+            --pink: #fd79a8;
+            --pink-dark: #e84393;
+            --gold: #f1c40f;
+            --red: #ff7675;
+            --green: #55efc4;
+            --text-main: #e0e0e0;
+            --text-muted: #b2bec3;
+            --code-font: 12.5px;
+            --code-lh: 17px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Тънка горна навигационна лента с табовете */
+        .topbar {
+            height: 50px;
+            min-height: 50px;
+            background: #17171c;
+            border-bottom: 1px solid #333844;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 200;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .nav-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            color: var(--pink);
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 5px 12px;
+            border: 1px solid var(--pink);
+            border-radius: 7px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link-btn:hover {
+            background: var(--pink);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.45);
+        }
+
+        .nav-link-btn.home-subtle {
+            color: var(--text-muted);
+            border-color: #4b5262;
+        }
+
+        .nav-link-btn.home-subtle:hover {
+            background: #353b48;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* Табове за тестовете */
+        .tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: #2b2e3b;
+            border: 1px solid #454c5e;
+            color: var(--text-muted);
+            padding: 6px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.81rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #3a3f50;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--cyan);
+            color: #14161b;
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.45);
+        }
+
+        /* Двупанелна работна зона (50% / 50%) */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* ЛЯВ ПАНЕЛ: Пълен C# код */
+        .left-code-panel {
+            flex: 0 0 50%;
+            min-width: 26%;
+            background: var(--bg-code);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .code-toolbar {
+            height: 32px;
+            min-height: 32px;
+            background: #21252e;
+            border-bottom: 1px solid #323846;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .code-legend {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        .legend-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Consolas, monospace;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tool-mini-btn {
+            background: #2f3542;
+            border: 1px solid #485063;
+            color: #dfe6e9;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+
+        .tool-mini-btn:hover {
+            background: #3e4656;
+        }
+
+        .tool-mini-btn.fit-active {
+            background: rgba(0, 206, 201, 0.18);
+            color: var(--cyan);
+            border-color: var(--cyan);
+        }
+
+        .code-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            padding: 6px 0;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: var(--code-font);
+            line-height: var(--code-lh);
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 0 10px 0 4px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: background-color 0.12s ease;
+        }
+
+        .code-line:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .code-gutter-arrow {
+            width: 18px;
+            flex-shrink: 0;
+            text-align: center;
+            font-weight: bold;
+            user-select: none;
+            color: var(--gold);
+        }
+
+        .code-line-num {
+            width: 26px;
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 10px;
+            color: #636e72;
+            user-select: none;
+            font-size: 0.9em;
+        }
+
+        .code-line.active-line {
+            background-color: rgba(253, 121, 168, 0.2) !important;
+            border-left-color: var(--pink) !important;
+        }
+
+        .code-line.caller-line {
+            background-color: rgba(0, 206, 201, 0.11) !important;
+            border-left: 3px dashed var(--cyan) !important;
+        }
+
+        /* VS Dark Syntax Colors */
+        .vs-kw { color: #569cd6; font-weight: 600; }
+        .vs-ctrl { color: #d8a0df; font-weight: 600; }
+        .vs-type { color: #4ec9b0; }
+        .vs-mth { color: #dcdcaa; }
+        .vs-str { color: #ce9178; }
+        .vs-num { color: #b5cea8; }
+        .vs-plain { color: #d4d4d4; }
+
+        /* Интерактивен разделител по средата */
+        .resizer {
+            flex: 0 0 6px;
+            background-color: #2f333f;
+            cursor: col-resize;
+            transition: background-color 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 0 6px rgba(0,0,0,0.5);
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--pink);
+        }
+
+        /* ДЕСЕН ПАНЕЛ: Многопанелна визуална зона */
+        .right-viz-panel {
+            flex: 1;
+            min-width: 28%;
+            background: var(--bg-dark);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        /* Чекмедже за собствен вход */
+        .custom-drawer {
+            display: none;
+            background: var(--bg-panel);
+            border: 1px solid var(--cyan);
+            border-radius: 10px;
+            padding: 10px 12px;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .custom-drawer.open {
+            display: flex;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .field-group label {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .field-group input {
+            background: #1a1d24;
+            border: 1px solid #4a5264;
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: #ffffff;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .field-group input:focus {
+            border-color: var(--cyan);
+        }
+
+        .apply-custom-btn {
+            background: var(--cyan);
+            color: #14161b;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-weight: 700;
+            font-size: 0.81rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .apply-custom-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Панел 1: Контролен пулт */
+        .controls-card {
+            background: var(--bg-panel);
+            border: 1px solid #3f4656;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .controls-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-btn {
+            padding: 6px 12px;
+            border: 1px solid #4b5366;
+            border-radius: 6px;
+            background: #353b48;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .ctrl-btn:hover:not(:disabled) {
+            background: #474f61;
+        }
+
+        .ctrl-btn.primary {
+            background: linear-gradient(180deg, var(--pink), var(--pink-dark));
+            border-color: var(--pink);
+            box-shadow: 0 3px 8px rgba(232, 67, 147, 0.35);
+        }
+
+        .ctrl-btn.primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(253, 121, 168, 0.55);
+        }
+
+        .ctrl-btn.auto-btn {
+            background: rgba(0, 206, 201, 0.18);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .ctrl-btn.auto-btn.playing {
+            background: rgba(241, 196, 15, 0.22);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .step-badge {
+            font-family: Consolas, monospace;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--pink);
+            background: #1e1e24;
+            padding: 4px 11px;
+            border-radius: 6px;
+            border: 1px solid #3f4656;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #1b1d24;
+            border-radius: 99px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            transition: width 0.18s ease;
+        }
+
+        /* Панел 2: RAM Памет (Стек + Обект със слоеве Person / Contact) */
+        .memory-card {
+            background: var(--bg-panel);
+            border: 1px solid #3f4656;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .panel-mini-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            border-bottom: 1px solid #394050;
+            padding-bottom: 5px;
+        }
+
+        .stack-locals-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #1d2028;
+            border-left: 3px solid var(--gold);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+        }
+
+        .stack-trail {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            color: #dfe6e9;
+        }
+
+        .stack-frame-pill {
+            background: #2b303c;
+            padding: 1px 7px;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .stack-frame-pill.top {
+            background: rgba(241, 196, 15, 0.2);
+            color: var(--gold);
+            border: 1px solid rgba(241, 196, 15, 0.45);
+            font-weight: bold;
+        }
+
+        .locals-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .local-pill {
+            background: #282d38;
+            padding: 1px 7px;
+            border-radius: 4px;
+            color: #dcdde1;
+            border: 1px solid #3d4454;
+        }
+
+        .local-pill span {
+            color: var(--cyan);
+            font-weight: bold;
+        }
+
+        /* Heap обект */
+        .heap-objects-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            min-height: 112px;
+            align-items: start;
+        }
+
+        .empty-heap-msg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 108px;
+            border: 1px dashed #4a5264;
+            border-radius: 8px;
+            color: #8395a7;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            font-style: italic;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .obj-box {
+            background: #1e222b;
+            border: 1.5px solid var(--pink);
+            border-radius: 9px;
+            overflow: hidden;
+            box-shadow: 0 0 12px rgba(253, 121, 168, 0.25);
+        }
+
+        .obj-header {
+            background: #282e3b;
+            padding: 5px 12px;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #3c4456;
+        }
+
+        .obj-type-tag {
+            font-size: 0.72rem;
+            color: var(--pink);
+            background: rgba(253, 121, 168, 0.14);
+            padding: 1px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(253, 121, 168, 0.35);
+        }
+
+        .obj-layers {
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px;
+        }
+
+        .inheritance-layer {
+            border-radius: 6px;
+            padding: 7px 10px;
+            background: rgba(0, 206, 201, 0.08);
+            border: 1px solid rgba(0, 206, 201, 0.4);
+        }
+
+        .inheritance-layer.derived-layer {
+            background: rgba(253, 121, 168, 0.08);
+            border-color: rgba(253, 121, 168, 0.4);
+        }
+
+        .layer-title {
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--cyan);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .inheritance-layer.derived-layer .layer-title {
+            color: var(--pink);
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-family: Consolas, monospace;
+            font-size: 0.79rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .field-row.highlight-field {
+            background: rgba(241, 196, 15, 0.24);
+            outline: 1px solid var(--gold);
+        }
+
+        .mod-badge {
+            font-size: 0.66rem;
+            padding: 0 5px;
+            border-radius: 3px;
+            margin-right: 5px;
+            background: rgba(255, 118, 117, 0.16);
+            color: var(--red);
+        }
+
+        .field-val {
+            color: #ffffff;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* Панел 3: Постъпково обяснение */
+        .explanation-card {
+            background: linear-gradient(135deg, #282c37, #222630);
+            border: 1px solid #434b5c;
+            border-left: 4px solid var(--cyan);
+            border-radius: 10px;
+            padding: 10px 14px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .exp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .exp-heading {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+        }
+
+        .phase-pill {
+            font-family: Consolas, monospace;
+            font-size: 0.74rem;
+            background: rgba(253, 121, 168, 0.16);
+            color: var(--pink);
+            border: 1px solid rgba(253, 121, 168, 0.4);
+            padding: 1px 8px;
+            border-radius: 10px;
+        }
+
+        .exp-body {
+            font-size: 0.89rem;
+            color: #e2e8f0;
+            line-height: 1.48;
+            min-height: 42px;
+        }
+
+        .exp-body code {
+            background: #16181f;
+            color: var(--gold);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        /* Панел 4: Конзолен терминал */
+        .console-card {
+            background: #07080a;
+            border: 1px solid #333844;
+            border-top: 22px solid #282d37;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 12.8px;
+            position: relative;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+            flex: 1;
+            min-height: 135px;
+            overflow-y: auto;
+        }
+
+        .console-card::before {
+            content: "C:\\Windows\\System32\\cmd.exe — personnel.exe";
+            position: absolute;
+            top: -18px;
+            left: 10px;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .console-content {
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            line-height: 1.46;
+        }
+
+        .con-input {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: #dfe6e9;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <!-- Тънка горна навигационна лента -->
+    <header class="topbar">
+        <div class="nav-group">
+            <a href="task1-employee-data.html" class="nav-link-btn">← Към Задача 1</a>
+            <a href="../lessons1/lesson20-inheritance.html" class="nav-link-btn home-subtle">📖 Урок 20</a>
+            <a href="../index.html" class="nav-link-btn home-subtle">⌂ Начало</a>
+        </div>
+
+        <div class="tabs-bar">
+            <button type="button" class="tab-btn active" id="tabBtn1">1. Тест 1 (Salamandar Petrov)</button>
+            <button type="button" class="tab-btn" id="tabBtn2">2. Тест 2 (Redzhina Sakramoto)</button>
+            <button type="button" class="tab-btn" id="tabBtnCustom">✏️ Собствен вход</button>
+        </div>
+    </header>
+
+    <!-- Двупанелна работна среда -->
+    <div class="workspace" id="workspace">
+
+        <!-- ЛЯВ ПАНЕЛ: Целият 50-редов C# код (без коментари, с интерполация) -->
+        <section class="left-code-panel" id="leftPanel">
+            <div class="code-toolbar">
+                <div class="code-legend">
+                    <span class="legend-dot"><span style="color:var(--pink);">▶</span> Текущ ред</span>
+                    <span class="legend-dot"><span style="color:var(--cyan);">↳</span> Извикващ ред</span>
+                </div>
+                <div class="zoom-controls">
+                    <button type="button" class="tool-mini-btn fit-active" id="btnAutoFit" title="Автоматично побира целия код на екрана">Побери целия код ✓</button>
+                    <button type="button" class="tool-mini-btn" id="btnFontDec" title="Намали шрифта">A-</button>
+                    <button type="button" class="tool-mini-btn" id="btnFontInc" title="Увеличи шрифта">A+</button>
+                    <button type="button" class="tool-mini-btn" id="btnCopyCode">Копирай</button>
+                </div>
+            </div>
+            <div class="code-scroll-area" id="codeContainer"></div>
+        </section>
+
+        <!-- Интерактивен разделител по средата -->
+        <div class="resizer" id="dragMe" title="Плъзни наляво или надясно за преоразмеряване"></div>
+
+        <!-- ДЕСЕН ПАНЕЛ: Многопанелен визуализатор -->
+        <section class="right-viz-panel">
+
+            <!-- Чекмедже за собствен вход -->
+            <div class="custom-drawer" id="customDrawer">
+                <div class="field-group">
+                    <label for="inpCustomName">Име на служител (ReadLine 1):</label>
+                    <input type="text" id="inpCustomName" value="Иван Петров" maxlength="40">
+                </div>
+                <div class="field-group">
+                    <label for="inpCustomAddr">Адрес на служител (ReadLine 2):</label>
+                    <input type="text" id="inpCustomAddr" value="гр. Варна, бул. Сливница 24" maxlength="50">
+                </div>
+                <button type="button" class="apply-custom-btn" id="btnApplyCustom">⚡ Зареди трасиране</button>
+            </div>
+
+            <!-- Панел 1: Контроли -->
+            <div class="controls-card">
+                <div class="controls-top">
+                    <div class="btn-row">
+                        <button type="button" class="ctrl-btn" id="btnStart" title="В началото">⏮ Начало</button>
+                        <button type="button" class="ctrl-btn" id="btnPrev" title="Предишна стъпка (←)">⏪ Назад</button>
+                        <button type="button" class="ctrl-btn primary" id="btnNext" title="Следваща стъпка (→)">Напред ⏩</button>
+                        <button type="button" class="ctrl-btn auto-btn" id="btnAuto" title="Автоматично изпълнение (Space)">⏯ Авто</button>
+                        <button type="button" class="ctrl-btn" id="btnEnd" title="До края">⏭ Край</button>
+                    </div>
+                    <div class="step-badge" id="stepBadge">Стъпка: 0 / 0</div>
+                </div>
+                <div class="progress-track" id="progressTrack" title="Кликни за преход към стъпка">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Панел 2: Памет (Heap слоеве на наследяване + Стек) -->
+            <div class="memory-card">
+                <div class="panel-mini-header">
+                    <span>🧠 Памет на обекта contact (Person + Contact) & Стек</span>
+                    <span id="memSummaryTag" style="color:var(--text-muted); font-family:Consolas,monospace; font-size:0.72rem;">Heap: 0 обекта</span>
+                </div>
+
+                <div class="stack-locals-bar">
+                    <div class="stack-trail" id="stackTrail">
+                        <span class="stack-frame-pill">Готовност</span>
+                    </div>
+                    <div class="locals-pills" id="localsBar"></div>
+                </div>
+
+                <div class="heap-objects-grid" id="heapGrid">
+                    <div class="empty-heap-msg">Натиснете „Напред“, за да започнете поредовото трасиране.</div>
+                </div>
+            </div>
+
+            <!-- Панел 3: Постъпково обяснение -->
+            <div class="explanation-card">
+                <div class="exp-top">
+                    <span class="exp-heading">🔍 Какво се случва на този ред?</span>
+                    <span class="phase-pill" id="phasePill">Начало</span>
+                </div>
+                <div class="exp-body" id="expBody">
+                    Целият код се вижда вляво. Натиснете „Напред ⏩“ (или стрелките ← / → на клавиатурата), за да проследите изпълнението ред по ред.
+                </div>
+            </div>
+
+            <!-- Панел 4: Конзола -->
+            <div class="console-card" id="consoleCard">
+                <div class="console-content" id="consoleOutput"></div>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. ПЪЛЕН C# КОД (БЕЗ КОМЕНТАРИ И СЪС СТРИНГОВА ИНТЕРПОЛАЦИЯ)
+        // =====================================================================
+        const SOURCE_CODE = `using System;
+
+namespace personnel
+{
+    class Person
+    {
+        private string name;
+
+        public Person() { name = "Unknown"; }
+
+        public void SetName(string nm) { name = nm; }
+
+        public void Print()
+        {
+            Console.WriteLine($"Employee name: {name}");
+        }
+    }
+
+    class Contact : Person
+    {
+        private string address;
+
+        public Contact() { address = "No permanent address"; }
+
+        public void SetAddress(string adr) { address = adr; }
+
+        public void PrintInfo()
+        {
+            Print();
+            Console.WriteLine($"Employee address: {address}");
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Contact contact = new Contact();
+            Console.WriteLine("Enter an employee name:");
+            contact.SetName(Console.ReadLine());
+            Console.WriteLine("Enter an employee address:");
+            contact.SetAddress(Console.ReadLine());
+            Console.WriteLine(new String('=', 35));
+            Console.WriteLine("Employee details");
+            Console.WriteLine(new String('-', 35));
+            contact.PrintInfo();
+            Console.ReadKey(true);
+        }
+    }
+}`;
+
+        function esc(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightLine(raw) {
+            if (!raw) return '&nbsp;';
+            const kw = new Set(['using', 'namespace', 'class', 'public', 'private', 'static', 'void', 'string', 'char', 'int', 'bool', 'new', 'true', 'false']);
+            const types = new Set(['Person', 'Contact', 'Program', 'Console', 'String']);
+            const methods = new Set(['Main', 'SetName', 'Print', 'SetAddress', 'PrintInfo', 'WriteLine', 'ReadLine', 'ReadKey']);
+
+            const tokenRe = /(\$"(?:[^"\\]|\\.)*"|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+\b)/g;
+            let out = '';
+            let last = 0;
+            let m;
+
+            while ((m = tokenRe.exec(raw)) !== null) {
+                if (m.index > last) {
+                    out += `<span class="vs-plain">${esc(raw.slice(last, m.index))}</span>`;
+                }
+                const t = m[0];
+                if (t.startsWith('"') || t.startsWith('$"') || t.startsWith("'")) {
+                    out += `<span class="vs-str">${esc(t)}</span>`;
+                } else if (/^\d+$/.test(t)) {
+                    out += `<span class="vs-num">${t}</span>`;
+                } else if (kw.has(t)) {
+                    out += `<span class="vs-kw">${t}</span>`;
+                } else if (types.has(t)) {
+                    out += `<span class="vs-type">${t}</span>`;
+                } else if (methods.has(t)) {
+                    out += `<span class="vs-mth">${t}</span>`;
+                } else {
+                    out += `<span class="vs-plain">${esc(t)}</span>`;
+                }
+                last = tokenRe.lastIndex;
+            }
+            if (last < raw.length) {
+                out += `<span class="vs-plain">${esc(raw.slice(last))}</span>`;
+            }
+            return out;
+        }
+
+        // =====================================================================
+        // 2. ГЕНЕРАТОР НА ТОЧНО ПОРЕДОВО ТРАСИРАНЕ ЗА ВСЯКО ИМЕ И АДРЕС
+        // =====================================================================
+        function makeObjState(nameVal, addrVal, hlName, hlAddr) {
+            return [{
+                varName: 'contact',
+                typeName: 'Contact : Person',
+                nameVal,
+                addrVal,
+                hlName,
+                hlAddr
+            }];
+        }
+
+        function buildTrace(empName, empAddr) {
+            const eqLine = '='.repeat(35);
+            const dashLine = '-'.repeat(35);
+
+            const cPrompt1 = [{ t: 'Enter an employee name:\n', inp: false }];
+            const cRead1 = [...cPrompt1, { t: empName + '\n', inp: true }];
+            const cPrompt2 = [...cRead1, { t: 'Enter an employee address:\n', inp: false }];
+            const cRead2 = [...cPrompt2, { t: empAddr + '\n', inp: true }];
+            const cEq = [...cRead2, { t: eqLine + '\n', inp: false }];
+            const cTitle = [...cEq, { t: 'Employee details\n', inp: false }];
+            const cDash = [...cTitle, { t: dashLine + '\n', inp: false }];
+            const cOutName = [...cDash, { t: `Employee name: ${empName}\n`, inp: false }];
+            const cOutFull = [...cOutName, { t: `Employee address: ${empAddr}\n`, inp: false }];
+
+            return [
+                {
+                    line: 36, caller: null, phase: 'Входна точка Main()',
+                    stack: ['Program.Main()'], locals: [], objects: [],
+                    exp: 'Програмата стартира от статичния метод <code>Main(string[] args)</code>. Все още не е заделена памет за обекта <code>contact</code>.',
+                    con: []
+                },
+                {
+                    line: 38, caller: null, phase: 'Оператор new Contact()',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState('null', 'null', false, false),
+                    exp: 'Операторът <code>new Contact()</code> заделя памет за един обект в Heap-а, съставен от два слоя: <strong>базов слой Person</strong> (с полето <code>private string name</code>) и <strong>производен слой Contact</strong> (с полето <code>private string address</code>).',
+                    con: []
+                },
+                {
+                    line: 9, caller: 38, phase: '1-ви: Базов конструктор Person()',
+                    stack: ['Program.Main()', 'Contact()', 'Person()'], locals: [],
+                    objects: makeObjState('"Unknown"', 'null', true, false),
+                    exp: 'При наследяване <strong>винаги първо</strong> се изпълнява конструкторът на базовия клас <code>Person()</code>! Той записва началната стойност по подразбиране <code>name = "Unknown"</code>.',
+                    con: []
+                },
+                {
+                    line: 23, caller: 38, phase: '2-ри: Производен конструктор Contact()',
+                    stack: ['Program.Main()', 'Contact()'], locals: [],
+                    objects: makeObjState('"Unknown"', '"No permanent address"', false, true),
+                    exp: 'Веднага след базовия конструктор се изпълнява конструкторът на наследника <code>Contact()</code>, който записва <code>address = "No permanent address"</code>.',
+                    con: []
+                },
+                {
+                    line: 39, caller: null, phase: 'Подкана за име',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState('"Unknown"', '"No permanent address"', false, false),
+                    exp: 'Отпечатваме в конзолата подканата <code>"Enter an employee name:"</code>.',
+                    con: cPrompt1
+                },
+                {
+                    line: 40, caller: null, phase: 'Четене от клавиатурата + SetName()',
+                    stack: ['Program.Main()'], locals: [{ k: 'ReadLine()', v: `"${empName}"` }],
+                    objects: makeObjState('"Unknown"', '"No permanent address"', false, false),
+                    exp: `Първо се изпълнява <code>Console.ReadLine()</code>, който прочита <code>"${esc(empName)}"</code>, и върнатият низ се предава като аргумент на <strong>наследения метод</strong> <code>contact.SetName(...)</code>!`,
+                    con: cRead1
+                },
+                {
+                    line: 11, caller: 40, phase: 'Изпълнение на Person.SetName(nm)',
+                    stack: ['Program.Main()', 'Person.SetName()'], locals: [{ k: 'nm', v: `"${empName}"` }],
+                    objects: makeObjState(`"${empName}"`, '"No permanent address"', true, false),
+                    exp: `Управлението влиза в метода <code>SetName(string nm)</code> на базовия клас <code>Person</code>. Стойността на параметъра <code>nm</code> презаписва частното поле <code>name = "${esc(empName)}"</code>.`,
+                    con: cRead1
+                },
+                {
+                    line: 41, caller: null, phase: 'Подкана за адрес',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, '"No permanent address"', false, false),
+                    exp: 'Отпечатваме втората подкана в конзолата: <code>"Enter an employee address:"</code>.',
+                    con: cPrompt2
+                },
+                {
+                    line: 42, caller: null, phase: 'Четене от клавиатурата + SetAddress()',
+                    stack: ['Program.Main()'], locals: [{ k: 'ReadLine()', v: `"${empAddr}"` }],
+                    objects: makeObjState(`"${empName}"`, '"No permanent address"', false, false),
+                    exp: `<code>Console.ReadLine()</code> прочита <code>"${esc(empAddr)}"</code> и го подава на собствения метод на наследника <code>contact.SetAddress(...)</code>.`,
+                    con: cRead2
+                },
+                {
+                    line: 25, caller: 42, phase: 'Изпълнение на Contact.SetAddress(adr)',
+                    stack: ['Program.Main()', 'Contact.SetAddress()'], locals: [{ k: 'adr', v: `"${empAddr}"` }],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, true),
+                    exp: `В <code>Contact.SetAddress(string adr)</code> частното поле <code>address</code> получава новата си стойност <code>"${esc(empAddr)}"</code>.`,
+                    con: cRead2
+                },
+                {
+                    line: 43, caller: null, phase: 'Горна рамка (35 знака \'=\')',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: 'Конструкторът <code>new String(\'=\', 35)</code> генерира разделителен ред от 35 знака за равенство.',
+                    con: cEq
+                },
+                {
+                    line: 44, caller: null, phase: 'Заглавие на справката',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: 'Извежда се заглавието на секцията <code>"Employee details"</code>.',
+                    con: cTitle
+                },
+                {
+                    line: 45, caller: null, phase: 'Долна рамка (35 знака \'-\')',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: 'Отпечатва се ред от 35 тирета чрез <code>new String(\'-\', 35)</code>.',
+                    con: cDash
+                },
+                {
+                    line: 46, caller: null, phase: 'Извикване на contact.PrintInfo()',
+                    stack: ['Program.Main()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: 'Извикваме метода <code>contact.PrintInfo()</code> от производния клас <code>Contact</code> за отпечатване на пълните данни.',
+                    con: cDash
+                },
+                {
+                    line: 29, caller: 46, phase: 'Извикване на наследения Print()',
+                    stack: ['Program.Main()', 'Contact.PrintInfo()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: 'Вътре в <code>Contact.PrintInfo()</code> полето <code>name</code> е недостъпно директно (защото е <code>private</code> в <code>Person</code>), затова се извиква наследеният публичен метод <code>Print()</code>!',
+                    con: cDash
+                },
+                {
+                    line: 15, caller: 29, phase: 'Интерполиран печат на името в Person.Print()',
+                    stack: ['Program.Main()', 'Contact.PrintInfo()', 'Person.Print()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, true, false),
+                    exp: `Методът <code>Person.Print()</code> има достъп до своето частно поле <code>name</code> и чрез стрингова интерполация <code>$"Employee name: {name}"</code> извежда името на служителя.`,
+                    con: cOutName
+                },
+                {
+                    line: 30, caller: 46, phase: 'Интерполиран печат на адреса в Contact.PrintInfo()',
+                    stack: ['Program.Main()', 'Contact.PrintInfo()'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, true),
+                    exp: `Управлението се връща в <code>Contact.PrintInfo()</code> и на ред 30 чрез интерполация <code>$"Employee address: {address}"</code> се отпечатва адресът!`,
+                    con: cOutFull
+                },
+                {
+                    line: 47, caller: null, phase: 'Край на програмата (ReadKey)',
+                    stack: ['Program.Main() (приключил)'], locals: [],
+                    objects: makeObjState(`"${empName}"`, `"${empAddr}"`, false, false),
+                    exp: '<code>Console.ReadKey(true)</code> изчаква натискане на клавиш. Трасирането на задачата приключи успешно!',
+                    con: cOutFull
+                }
+            ];
+        }
+
+        // =====================================================================
+        // 3. СЪСТОЯНИЕ, АВТО-ПОБИРАНЕ НА КОДА И РЕНДЕРИРАНЕ
+        // =====================================================================
+        let activeSteps = [];
+        let currentStepIdx = -1;
+        let autoFitEnabled = true;
+        let manualFontSize = 12.5;
+        let autoTimer = null;
+
+        function applyCodeSizing() {
+            const codeArea = document.getElementById('codeContainer');
+            const totalLines = SOURCE_CODE.split('\n').length;
+
+            if (autoFitEnabled) {
+                const availH = codeArea.clientHeight - 14;
+                let lineH = Math.floor((availH / totalLines) * 10) / 10;
+                lineH = Math.max(11.4, Math.min(20, lineH));
+                let fontS = Math.round((lineH * 0.78) * 10) / 10;
+                fontS = Math.max(10, Math.min(13.6, fontS));
+
+                document.documentElement.style.setProperty('--code-lh', lineH + 'px');
+                document.documentElement.style.setProperty('--code-font', fontS + 'px');
+            } else {
+                const lh = Math.round(manualFontSize * 1.38 * 10) / 10;
+                document.documentElement.style.setProperty('--code-font', manualFontSize + 'px');
+                document.documentElement.style.setProperty('--code-lh', lh + 'px');
+            }
+        }
+
+        function renderCode() {
+            const cont = document.getElementById('codeContainer');
+            const lines = SOURCE_CODE.split('\n');
+            cont.innerHTML = lines.map((ln, idx) => {
+                const num = idx + 1;
+                return `<div class="code-line" id="cline-${num}">` +
+                    `<span class="code-gutter-arrow" id="carrow-${num}"></span>` +
+                    `<span class="code-line-num">${num}</span>` +
+                    `<span>${highlightLine(ln)}</span>` +
+                    `</div>`;
+            }).join('');
+            applyCodeSizing();
+        }
+
+        function stopAuto() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+            const btn = document.getElementById('btnAuto');
+            btn.innerText = '⏯ Авто';
+            btn.classList.remove('playing');
+        }
+
+        function toggleAuto() {
+            if (autoTimer) {
+                stopAuto();
+                return;
+            }
+            if (currentStepIdx >= activeSteps.length - 1) {
+                currentStepIdx = -1;
+                renderStep();
+            }
+            const btn = document.getElementById('btnAuto');
+            btn.innerText = '⏸ Пауза';
+            btn.classList.add('playing');
+
+            autoTimer = setInterval(() => {
+                if (currentStepIdx < activeSteps.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                } else {
+                    stopAuto();
+                }
+            }, 1300);
+        }
+
+        function renderHeap(objects) {
+            const grid = document.getElementById('heapGrid');
+            const tag = document.getElementById('memSummaryTag');
+
+            if (!objects || objects.length === 0) {
+                tag.innerText = 'Heap: 0 обекта';
+                grid.innerHTML = '<div class="empty-heap-msg">Няма заделен обект в Heap паметта на тази стъпка.</div>';
+                return;
+            }
+
+            tag.innerText = 'Heap: 1 обект (contact)';
+            const obj = objects[0];
+            grid.innerHTML = `
+                <div class="obj-box">
+                    <div class="obj-header">
+                        <span>📦 ${esc(obj.varName)}</span>
+                        <span class="obj-type-tag">${esc(obj.typeName)}</span>
+                    </div>
+                    <div class="obj-layers">
+                        <div class="inheritance-layer">
+                            <div class="layer-title"><span>Базов слой: Person</span><span>наследен</span></div>
+                            <div class="field-row ${obj.hlName ? 'highlight-field' : ''}">
+                                <span><span class="mod-badge">private 🔒</span>name</span>
+                                <span class="field-val">${esc(obj.nameVal)}</span>
+                            </div>
+                        </div>
+                        <div class="inheritance-layer derived-layer">
+                            <div class="layer-title"><span>Производен слой: Contact</span><span>собствен</span></div>
+                            <div class="field-row ${obj.hlAddr ? 'highlight-field' : ''}">
+                                <span><span class="mod-badge">private 🔒</span>address</span>
+                                <span class="field-val">${esc(obj.addrVal)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStep() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line', 'caller-line');
+            });
+            document.querySelectorAll('.code-gutter-arrow').forEach(el => {
+                el.innerText = '';
+            });
+
+            const stepBadge = document.getElementById('stepBadge');
+            const progressFill = document.getElementById('progressFill');
+            const stackTrail = document.getElementById('stackTrail');
+            const localsBar = document.getElementById('localsBar');
+            const phasePill = document.getElementById('phasePill');
+            const expBody = document.getElementById('expBody');
+            const conOut = document.getElementById('consoleOutput');
+
+            if (currentStepIdx < 0) {
+                stepBadge.innerText = `Стъпка: 0 / ${activeSteps.length}`;
+                progressFill.style.width = '0%';
+                stackTrail.innerHTML = '<span class="stack-frame-pill">Готовност за старт</span>';
+                localsBar.innerHTML = '';
+                phasePill.innerText = 'Начало';
+                expBody.innerHTML = 'Целият код на задачата се вижда вляво. Натиснете <strong>„Напред ⏩“</strong> (или клавиша <code>→</code>), за да проследите изпълнението ред по ред.';
+                document.getElementById('memSummaryTag').innerText = 'Heap: 0 обекта';
+                document.getElementById('heapGrid').innerHTML = '<div class="empty-heap-msg">Натиснете „Напред“, за да започнете поредовото трасиране.</div>';
+                conOut.innerHTML = '<span class="cursor-blink"></span>';
+            } else {
+                const st = activeSteps[currentStepIdx];
+                stepBadge.innerText = `Стъпка: ${currentStepIdx + 1} / ${activeSteps.length}`;
+                progressFill.style.width = (((currentStepIdx + 1) / activeSteps.length) * 100) + '%';
+
+                const activeEl = document.getElementById('cline-' + st.line);
+                const arrowEl = document.getElementById('carrow-' + st.line);
+                if (activeEl) {
+                    activeEl.classList.add('active-line');
+                    if (arrowEl) arrowEl.innerText = '▶';
+                    if (!autoFitEnabled) {
+                        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+
+                if (st.caller) {
+                    const callerEl = document.getElementById('cline-' + st.caller);
+                    const callerArrow = document.getElementById('carrow-' + st.caller);
+                    if (callerEl && st.caller !== st.line) {
+                        callerEl.classList.add('caller-line');
+                        if (callerArrow) callerArrow.innerHTML = '<span style="color:var(--cyan);">↳</span>';
+                    }
+                }
+
+                stackTrail.innerHTML = st.stack.map((fr, idx) => {
+                    const isTop = idx === st.stack.length - 1;
+                    return (idx > 0 ? '<span style="color:#7f8fa6;">➔</span>' : '') +
+                        `<span class="stack-frame-pill ${isTop ? 'top' : ''}">${esc(fr)}</span>`;
+                }).join('');
+
+                localsBar.innerHTML = (st.locals || []).map(l =>
+                    `<span class="local-pill">${esc(l.k)} = <span>${esc(l.v)}</span></span>`
+                ).join('');
+
+                renderHeap(st.objects);
+
+                phasePill.innerText = st.phase;
+                expBody.innerHTML = st.exp;
+
+                const conHtml = (st.con || []).map(seg =>
+                    seg.inp ? `<span class="con-input">${esc(seg.t)}</span>` : `<span>${esc(seg.t)}</span>`
+                ).join('');
+                conOut.innerHTML = conHtml + '<span class="cursor-blink"></span>';
+                const conCard = document.getElementById('consoleCard');
+                conCard.scrollTop = conCard.scrollHeight;
+            }
+
+            document.getElementById('btnStart').disabled = currentStepIdx < 0;
+            document.getElementById('btnPrev').disabled = currentStepIdx < 0;
+            document.getElementById('btnNext').disabled = currentStepIdx >= activeSteps.length - 1;
+            document.getElementById('btnEnd').disabled = currentStepIdx >= activeSteps.length - 1;
+        }
+
+        function setActiveTabButton(activeId) {
+            ['tabBtn1', 'tabBtn2', 'tabBtnCustom'].forEach(id => {
+                document.getElementById(id).classList.toggle('active', id === activeId);
+            });
+        }
+
+        function loadScenario(empName, empAddr, tabId, keepDrawerOpen = false) {
+            stopAuto();
+            setActiveTabButton(tabId);
+            document.getElementById('customDrawer').classList.toggle('open', keepDrawerOpen);
+            activeSteps = buildTrace(empName, empAddr);
+            currentStepIdx = -1;
+            renderStep();
+        }
+
+        // =====================================================================
+        // 4. ИНИЦИАЛИЗАЦИЯ, СЪБИТИЯ И ПЛЪЗГАЧ
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCode();
+            window.addEventListener('resize', applyCodeSizing);
+
+            // Табове
+            document.getElementById('tabBtn1').addEventListener('click', () => {
+                loadScenario('Salamandar Petrov', 'Street 1234', 'tabBtn1', false);
+            });
+
+            document.getElementById('tabBtn2').addEventListener('click', () => {
+                loadScenario('Redzhina Sakramoto', 'Down Street 26', 'tabBtn2', false);
+            });
+
+            document.getElementById('tabBtnCustom').addEventListener('click', () => {
+                const drawer = document.getElementById('customDrawer');
+                const willOpen = !drawer.classList.contains('open');
+                setActiveTabButton('tabBtnCustom');
+                drawer.classList.toggle('open', willOpen || true);
+                const n = document.getElementById('inpCustomName').value.trim() || 'Иван Петров';
+                const a = document.getElementById('inpCustomAddr').value.trim() || 'гр. Варна';
+                loadScenario(n, a, 'tabBtnCustom', true);
+            });
+
+            document.getElementById('btnApplyCustom').addEventListener('click', () => {
+                const n = document.getElementById('inpCustomName').value.trim() || 'Иван Петров';
+                const a = document.getElementById('inpCustomAddr').value.trim() || 'гр. Варна';
+                loadScenario(n, a, 'tabBtnCustom', true);
+            });
+
+            // Проверка за URL параметър ?ex=1 или ?ex=2
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('ex') === '2') {
+                loadScenario('Redzhina Sakramoto', 'Down Street 26', 'tabBtn2', false);
+            } else {
+                loadScenario('Salamandar Petrov', 'Street 1234', 'tabBtn1', false);
+            }
+
+            // Контроли за мащаб на кода
+            const btnAutoFit = document.getElementById('btnAutoFit');
+            btnAutoFit.addEventListener('click', () => {
+                autoFitEnabled = !autoFitEnabled;
+                btnAutoFit.classList.toggle('fit-active', autoFitEnabled);
+                btnAutoFit.innerText = autoFitEnabled ? 'Побери целия код ✓' : 'Побери целия код';
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnFontDec').addEventListener('click', () => {
+                autoFitEnabled = false;
+                btnAutoFit.classList.remove('fit-active');
+                btnAutoFit.innerText = 'Побери целия код';
+                manualFontSize = Math.max(10, manualFontSize - 0.8);
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnFontInc').addEventListener('click', () => {
+                autoFitEnabled = false;
+                btnAutoFit.classList.remove('fit-active');
+                btnAutoFit.innerText = 'Побери целия код';
+                manualFontSize = Math.min(16, manualFontSize + 0.8);
+                applyCodeSizing();
+            });
+
+            document.getElementById('btnCopyCode').addEventListener('click', function () {
+                const ta = document.createElement('textarea');
+                ta.value = SOURCE_CODE;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                this.innerText = 'Копирано ✓';
+                setTimeout(() => { this.innerText = 'Копирай'; }, 1400);
+            });
+
+            // Навигация по стъпки
+            document.getElementById('btnStart').addEventListener('click', () => {
+                stopAuto();
+                currentStepIdx = -1;
+                renderStep();
+            });
+            document.getElementById('btnPrev').addEventListener('click', () => {
+                stopAuto();
+                if (currentStepIdx >= 0) {
+                    currentStepIdx--;
+                    renderStep();
+                }
+            });
+            document.getElementById('btnNext').addEventListener('click', () => {
+                stopAuto();
+                if (currentStepIdx < activeSteps.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                }
+            });
+            document.getElementById('btnEnd').addEventListener('click', () => {
+                stopAuto();
+                currentStepIdx = activeSteps.length - 1;
+                renderStep();
+            });
+            document.getElementById('btnAuto').addEventListener('click', toggleAuto);
+
+            document.getElementById('progressTrack').addEventListener('click', (e) => {
+                stopAuto();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                currentStepIdx = Math.round(ratio * (activeSteps.length - 1));
+                renderStep();
+            });
+
+            // Клавишни комбинации
+            window.addEventListener('keydown', (e) => {
+                const tag = document.activeElement ? document.activeElement.tagName : '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stopAuto();
+                    if (currentStepIdx < activeSteps.length - 1) {
+                        currentStepIdx++;
+                        renderStep();
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stopAuto();
+                    if (currentStepIdx >= 0) {
+                        currentStepIdx--;
+                        renderStep();
+                    }
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleAuto();
+                }
+            });
+
+            // Интерактивен разделител по средата
+            const resizer = document.getElementById('dragMe');
+            const leftPanel = document.getElementById('leftPanel');
+            let isDragging = false;
+
+            resizer.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                resizer.classList.add('dragging');
+                document.body.style.cursor = 'col-resize';
+                e.preventDefault();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                let pct = (e.clientX / window.innerWidth) * 100;
+                pct = Math.max(26, Math.min(72, pct));
+                leftPanel.style.flex = `0 0 ${pct}%`;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    resizer.classList.remove('dragging');
+                    document.body.style.cursor = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

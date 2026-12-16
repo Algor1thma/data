@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок - Задача 1: Данни за служител (Наследяване) - Algorithma</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e24;
+            --bg-panel: #2b2b36;
+            --bg-card: #353b48;
+            --bg-code: #16181d;
+            --cyan: #00cec9;
+            --pink: #fd79a8;
+            --pink-dark: #e84393;
+            --gold: #f1c40f;
+            --red: #ff7675;
+            --green: #55efc4;
+            --blue-vs: #74b9ff;
+            --text-main: #e0e0e0;
+            --text-muted: #b2bec3;
+            --border: #444b59;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Горна навигационна лента */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(30, 30, 36, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333;
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--pink);
+            font-weight: bold;
+            font-size: 0.92rem;
+            padding: 7px 15px;
+            border: 1px solid var(--pink);
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .back-to-home:hover {
+            background-color: var(--pink);
+            color: var(--bg-dark);
+            box-shadow: 0 0 12px rgba(253, 121, 168, 0.5);
+        }
+
+        .lesson-ref-link {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 7px 13px;
+            border: 1px solid #4b5262;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .lesson-ref-link:hover {
+            background: #353b48;
+            color: #ffffff;
+            border-color: var(--cyan);
+        }
+
+        .lesson-badge {
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--cyan);
+            background: rgba(0, 206, 201, 0.12);
+            border: 1px solid rgba(0, 206, 201, 0.35);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .viz-launch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: linear-gradient(90deg, var(--pink-dark), var(--pink));
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 9px 18px;
+            border-radius: 9px;
+            box-shadow: 0 4px 14px rgba(232, 67, 147, 0.45);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            border: none;
+            cursor: pointer;
+        }
+
+        .viz-launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(253, 121, 168, 0.65);
+        }
+
+        .viz-launch-btn.cyan-btn {
+            background: linear-gradient(90deg, #00b894, var(--cyan));
+            color: #15171c;
+            box-shadow: 0 4px 14px rgba(0, 206, 201, 0.35);
+        }
+
+        .viz-launch-btn.cyan-btn:hover {
+            box-shadow: 0 6px 18px rgba(0, 206, 201, 0.55);
+        }
+
+        /* Основна обвивка със странично меню */
+        .page-layout {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 28px 24px 70px 24px;
+            display: grid;
+            grid-template-columns: 255px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+            .toc-sidebar {
+                position: static !important;
+            }
+        }
+
+        /* Странична навигация (Съдържание) */
+        .toc-sidebar {
+            position: sticky;
+            top: 82px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+        }
+
+        .toc-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--pink);
+            margin: 0 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #3d4352;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: #dcdde1;
+            font-size: 0.88rem;
+            padding: 7px 10px;
+            border-radius: 7px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .toc-list a:hover {
+            background: rgba(0, 206, 201, 0.1);
+            color: var(--cyan);
+            border-left-color: var(--cyan);
+        }
+
+        .toc-cta-box {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(232, 67, 147, 0.16), rgba(0, 206, 201, 0.12));
+            border: 1px solid rgba(253, 121, 168, 0.35);
+            text-align: center;
+        }
+
+        .toc-cta-box p {
+            margin: 0 0 10px 0;
+            font-size: 0.8rem;
+            color: #dfe6e9;
+            line-height: 1.4;
+        }
+
+        /* Основно съдържание */
+        .lesson-main {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            min-width: 0;
+        }
+
+        /* Hero Карта */
+        .hero-card {
+            background: linear-gradient(135deg, #2b2b36 0%, #232734 60%, #2d2336 100%);
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--cyan);
+            border-radius: 14px;
+            padding: 28px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-card h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+        }
+
+        .hero-subtitle {
+            color: var(--pink);
+            font-size: 0.98rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+
+        .hero-lead {
+            margin: 0;
+            color: #dcdde1;
+            font-size: 1rem;
+            max-width: 850px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        /* Секционни карти */
+        .section-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px 28px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            scroll-margin-top: 86px;
+        }
+
+        .section-card h2 {
+            margin: 0 0 16px 0;
+            font-size: 1.35rem;
+            color: var(--cyan);
+            border-bottom: 1px solid #3f4554;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-card h3 {
+            color: #ffffff;
+            font-size: 1.08rem;
+            margin: 20px 0 10px 0;
+        }
+
+        p { margin: 0 0 12px 0; color: #dcdde1; }
+        ul, ol { margin: 8px 0 14px 0; padding-left: 22px; color: #dcdde1; }
+        li { margin-bottom: 7px; }
+
+        code {
+            background: var(--bg-dark);
+            padding: 2px 7px;
+            border-radius: 5px;
+            color: var(--pink);
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92em;
+            border: 1px solid #3d4352;
+        }
+
+        /* Класова диаграма в стил Visual Studio Class Designer */
+        .vs-diagram-stage {
+            background: #20232c;
+            border: 1px dashed #525b6e;
+            border-radius: 12px;
+            padding: 22px 20px;
+            margin: 16px 0 22px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .diagram-caption {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+        }
+
+        .vs-diagram-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .vs-class-card {
+            width: 240px;
+            background: #282d38;
+            border: 2px solid var(--cyan);
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.38);
+        }
+
+        .vs-class-card.derived-card {
+            border-color: var(--pink);
+        }
+
+        .vs-card-head {
+            background: linear-gradient(135deg, rgba(0, 206, 201, 0.22), rgba(0, 206, 201, 0.08));
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(0, 206, 201, 0.35);
+        }
+
+        .vs-class-card.derived-card .vs-card-head {
+            background: linear-gradient(135deg, rgba(253, 121, 168, 0.22), rgba(253, 121, 168, 0.08));
+            border-bottom-color: rgba(253, 121, 168, 0.35);
+        }
+
+        .vs-class-name {
+            font-family: Consolas, monospace;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .vs-class-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            font-family: Consolas, monospace;
+        }
+
+        .vs-section-group {
+            padding: 8px 14px 10px 14px;
+            border-bottom: 1px solid #394050;
+        }
+
+        .vs-section-group:last-child {
+            border-bottom: none;
+        }
+
+        .vs-group-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .vs-member-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: Consolas, monospace;
+            font-size: 0.86rem;
+            color: #ecf0f1;
+            padding: 2px 0;
+        }
+
+        .vs-icon {
+            font-size: 0.8rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .vs-inherit-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--cyan);
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+            padding: 0 6px;
+        }
+
+        .vs-arrow-graphic {
+            font-size: 1.55rem;
+            line-height: 1;
+            color: var(--pink);
+            letter-spacing: -2px;
+        }
+
+        /* Двуколонни карти за спецификация на класовете */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin: 16px 0;
+        }
+
+        .spec-card {
+            background: var(--bg-card);
+            border: 1px solid #4a5264;
+            border-top: 4px solid var(--cyan);
+            border-radius: 11px;
+            padding: 18px 20px;
+        }
+
+        .spec-card.derived {
+            border-top-color: var(--pink);
+        }
+
+        .spec-card-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--cyan);
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .spec-card.derived .spec-card-title {
+            color: var(--pink);
+        }
+
+        .role-pill {
+            font-family: Consolas, monospace;
+            font-size: 0.72rem;
+            background: rgba(0, 206, 201, 0.15);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 206, 201, 0.35);
+            padding: 2px 9px;
+            border-radius: 12px;
+        }
+
+        .spec-card.derived .role-pill {
+            background: rgba(253, 121, 168, 0.15);
+            color: var(--pink);
+            border-color: rgba(253, 121, 168, 0.35);
+        }
+
+        /* Таблици */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 0.87rem;
+            background: #2b303c;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #454d5e;
+            padding: 8px 11px;
+            text-align: left;
+        }
+
+        th {
+            background: #232732;
+            color: var(--pink);
+            font-weight: 700;
+        }
+
+        /* Инфо и акцентни кутии */
+        .info-box {
+            background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9));
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            border-radius: 0 9px 9px 0;
+            margin: 16px 0;
+        }
+        .info-box strong { color: var(--gold); }
+
+        .cyan-box {
+            background: linear-gradient(135deg, rgba(0, 206, 201, 0.12), rgba(43, 43, 54, 0.9));
+            border: 1px solid rgba(0, 206, 201, 0.35);
+            border-left: 4px solid var(--cyan);
+            padding: 14px 18px;
+            border-radius: 0 9px 9px 0;
+            margin: 16px 0;
+        }
+        .cyan-box strong { color: var(--cyan); }
+
+        /* Схема за веригата от конструктори */
+        .ctor-chain {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #20232c;
+            border: 1px solid #454d5e;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 16px 0;
+        }
+
+        .ctor-step {
+            background: var(--bg-card);
+            border: 1.5px solid var(--cyan);
+            border-radius: 8px;
+            padding: 10px 15px;
+            flex: 1;
+            min-width: 200px;
+            font-size: 0.88rem;
+        }
+
+        .ctor-step.second {
+            border-color: var(--pink);
+        }
+
+        .ctor-arrow {
+            font-size: 1.35rem;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Кодови блокове с VS Dark подсветка */
+        .example-block {
+            background: #232630;
+            border: 1px solid #444b5c;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 18px 0;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+        }
+
+        .example-header {
+            background: #2f3542;
+            padding: 11px 16px;
+            border-bottom: 1px solid #444b5c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.96rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .trace-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            background: rgba(0, 206, 201, 0.16);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            font-size: 0.81rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 7px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .trace-link-btn:hover {
+            background: var(--cyan);
+            color: #15171c;
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.45);
+        }
+
+        .copy-code-btn {
+            background: rgba(253, 121, 168, 0.15);
+            color: var(--pink);
+            border: 1px solid var(--pink);
+            font-size: 0.81rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--pink);
+            color: #15171c;
+        }
+
+        .code-pre {
+            margin: 0;
+            padding: 16px 18px;
+            background: var(--bg-code);
+            color: #d4d4d4;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.88rem;
+            line-height: 1.52;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .console-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .console-preview {
+            background: #08090c;
+            border: 1px solid #333844;
+            border-top: 22px solid #282d37;
+            border-radius: 9px;
+            padding: 12px 16px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            position: relative;
+            line-height: 1.48;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+        }
+
+        .console-preview::before {
+            content: attr(data-title);
+            position: absolute;
+            top: -18px;
+            left: 10px;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .user-in { color: var(--green); font-weight: bold; }
+
+        /* VS Dark Syntax Colors */
+        .kw { color: #569cd6; font-weight: 600; }
+        .type { color: #4ec9b0; }
+        .mth { color: #dcdcaa; }
+        .str { color: #ce9178; }
+        .num { color: #b5cea8; }
+
+        /* Финален банер към симулатора */
+        .bottom-cta-banner {
+            background: linear-gradient(135deg, rgba(232, 67, 147, 0.2), rgba(0, 206, 201, 0.18));
+            border: 1.5px solid var(--pink);
+            border-radius: 14px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .bottom-cta-banner h3 {
+            margin: 0 0 6px 0;
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        .bottom-cta-banner p {
+            margin: 0;
+            color: #dfe6e9;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <!-- Горна навигационна лента -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="../index.html" class="back-to-home">← Начало</a>
+            <a href="../lessons1/lesson20-inheritance.html" class="lesson-ref-link">📖 Урок 20: Наследяване</a>
+            <span class="lesson-badge">Наследяване • Урок - Задача 1</span>
+        </div>
+        <a href="task1-employee-data-viz.html" class="viz-launch-btn">
+            ⚡ Интерактивен симулатор и трасиране →
+        </a>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- Странично меню за бърза навигация -->
+        <aside class="toc-sidebar">
+            <div class="toc-title">План на задачата</div>
+            <ul class="toc-list">
+                <li><a href="#sec-problem">1. Условие и класов модел</a></li>
+                <li><a href="#sec-person">2. Стъпка 1: Базов клас Person</a></li>
+                <li><a href="#sec-contact">3. Стъпка 2: Наследник Contact</a></li>
+                <li><a href="#sec-main">4. Стъпка 3: Главна програма</a></li>
+                <li><a href="#sec-solution">5. Пълно решение и примери</a></li>
+            </ul>
+
+            <div class="toc-cta-box">
+                <p>Вижте целия код и проследете ред по ред как се създава и попълва обектът <code>Contact</code>:</p>
+                <a href="task1-employee-data-viz.html" class="viz-launch-btn" style="width:100%; justify-content:center; font-size:0.84rem; padding:8px 12px;">
+                    ⚡ Отвори Симулатора
+                </a>
+            </div>
+        </aside>
+
+        <!-- Основно съдържание на Урока - Задача -->
+        <main class="lesson-main">
+
+            <!-- Hero секция -->
+            <section class="hero-card">
+                <p class="hero-subtitle">Практически Урок - Задача • Наследяване на класове</p>
+                <h1>🪪 Задача 1: Данни за служител</h1>
+                <p class="hero-lead">
+                    Първа практическа задача към темата „Наследяване“! Ще изградим стъпка по стъпка базовия клас <code>Person</code> и производния клас <code>Contact</code>, ще проследим как работят техните конструктори по подразбиране и как наследникът използва наследени публични методи за работа с капсулирани (<code>private</code>) данни.
+                </p>
+                <div class="hero-actions">
+                    <a href="task1-employee-data-viz.html" class="viz-launch-btn">
+                        ⚡ Отвори лабораторията за поредово трасиране →
+                    </a>
+                    <a href="#sec-solution" class="viz-launch-btn cyan-btn">
+                        💻 Към пълното C# решение
+                    </a>
+                </div>
+            </section>
+
+            <!-- Секция 1: Условие и програмен модел -->
+            <section class="section-card" id="sec-problem">
+                <h2>1. Условие на задачата и програмен модел</h2>
+                <p>
+                    Разгледайте класовата диаграма по-долу. Класът <code>Contact</code> наследява базовия клас <code>Person</code> (стрелката за наследяване сочи от наследника към родителя), като всеки от двата класа пази свое собствено скрито (<code>private</code> 🔒) поле и предоставя публични методи за запис и извеждане.
+                </p>
+
+                <!-- Визуална диаграма в стил Visual Studio Class Designer -->
+                <div class="vs-diagram-stage">
+                    <div class="diagram-caption">Програмен модел (Class Diagram)</div>
+                    <div class="vs-diagram-row">
+                        <!-- Person Card -->
+                        <div class="vs-class-card">
+                            <div class="vs-card-head">
+                                <div class="vs-class-name">Person</div>
+                                <div class="vs-class-sub">Class (Базов клас)</div>
+                            </div>
+                            <div class="vs-section-group">
+                                <div class="vs-group-label">▾ Fields</div>
+                                <div class="vs-member-item"><span class="vs-icon">🔒</span><span>name</span></div>
+                            </div>
+                            <div class="vs-section-group">
+                                <div class="vs-group-label">▾ Methods</div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>Person()</span></div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>Print()</span></div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>SetName(nm)</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Стрелка за наследяване -->
+                        <div class="vs-inherit-arrow">
+                            <span>наследява</span>
+                            <div class="vs-arrow-graphic">◄──────</div>
+                            <span>Contact : Person</span>
+                        </div>
+
+                        <!-- Contact Card -->
+                        <div class="vs-class-card derived-card">
+                            <div class="vs-card-head">
+                                <div class="vs-class-name">Contact</div>
+                                <div class="vs-class-sub">Class → Person</div>
+                            </div>
+                            <div class="vs-section-group">
+                                <div class="vs-group-label">▾ Fields</div>
+                                <div class="vs-member-item"><span class="vs-icon">🔒</span><span>address</span></div>
+                            </div>
+                            <div class="vs-section-group">
+                                <div class="vs-group-label">▾ Methods</div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>Contact()</span></div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>PrintInfo()</span></div>
+                                <div class="vs-member-item"><span class="vs-icon">🟣</span><span>SetAddress(adr)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Спецификация на двата класа -->
+                <div class="two-col-grid">
+                    <div class="spec-card">
+                        <div class="spec-card-title">
+                            <span>Клас Person</span>
+                            <span class="role-pill">Базов клас</span>
+                        </div>
+                        <table>
+                            <tr><th>Поле (private)</th><th>Тип</th><th>Описание</th></tr>
+                            <tr><td><code>name</code></td><td><code>string</code></td><td>Име на служител (човек)</td></tr>
+                        </table>
+                        <ul>
+                            <li><strong>Конструктор <code>Person()</code></strong> – конструктор по подразбиране, който записва <code>"Unknown"</code> в полето <code>name</code>.</li>
+                            <li><strong>Метод <code>public void SetName(string nm)</code></strong> – записва стойността на параметъра <code>nm</code> в полето <code>name</code>.</li>
+                            <li><strong>Метод <code>public void Print()</code></strong> – отпечатва името във формат:<br>
+                                <code>Employee name: ?</code> (на мястото на <code>?</code> е името).</li>
+                        </ul>
+                    </div>
+
+                    <div class="spec-card derived">
+                        <div class="spec-card-title">
+                            <span>Клас Contact : Person</span>
+                            <span class="role-pill">Производен клас</span>
+                        </div>
+                        <table>
+                            <tr><th>Поле (private)</th><th>Тип</th><th>Описание</th></tr>
+                            <tr><td><code>address</code></td><td><code>string</code></td><td>Адрес на служител (човек)</td></tr>
+                        </table>
+                        <ul>
+                            <li><strong>Конструктор <code>Contact()</code></strong> – конструктор по подразбиране, който записва <code>"No permanent address"</code> в полето <code>address</code>.</li>
+                            <li><strong>Метод <code>public void SetAddress(string adr)</code></strong> – записва стойността на параметъра <code>adr</code> в полето <code>address</code>.</li>
+                            <li><strong>Метод <code>public void PrintInfo()</code></strong> – отпечатва пълната информация в два реда:<br>
+                                <code>Employee name: ?</code><br>
+                                <code>Employee address: ??</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Изисквания към главната програма (<code>Main</code>):</h3>
+                <p>Като се използват класовете <code>Person</code> и <code>Contact</code>, да се напише програма, която:</p>
+                <ol>
+                    <li>създава нов контакт (обект от класа <code>Contact</code>);</li>
+                    <li>извежда текста <code>"Enter an employee name:"</code> и извиква метода за записване на име с текст, въведен от клавиатурата;</li>
+                    <li>извежда текста <code>"Enter an employee address:"</code> и извиква метода за записване на адрес с текст, въведен от клавиатурата;</li>
+                    <li>оформя заглавната рамка (35 знака <code>'='</code>, текста <code>"Employee details"</code> и 35 знака <code>'-'</code>) и извиква подходящия метод за отпечатване на пълната информация за служителя.</li>
+                </ol>
+            </section>
+
+            <!-- Секция 2: Разбор на Базов клас Person -->
+            <section class="section-card" id="sec-person">
+                <h2>2. Стъпка 1: Изграждане на базовия клас Person</h2>
+                <p>
+                    Започваме от основата на йерархията – класа <code>Person</code>. Полето <code>name</code> е обявено като <code>private</code>, което гарантира <strong>капсулация</strong>: никой външен клас (дори и бъдещият наследник!) не може да го променя произволно, освен чрез предвидените публични методи.
+                </p>
+                <ul>
+                    <li>Конструкторът по подразбиране <code>public Person()</code> гарантира, че всеки новосъздаден обект тръгва с валидно начално име <code>"Unknown"</code>, вместо с празна референция <code>null</code>.</li>
+                    <li>В метода <code>Print()</code> използваме <strong>стрингова интерполация</strong> <code>$"Employee name: {name}"</code> за чист и четим конзолен изход.</li>
+                </ul>
+
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">🧱 Базов клас Person</span>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Person</span>
+{
+    <span class="kw">private string</span> name;
+
+    <span class="kw">public</span> <span class="mth">Person</span>() { name = <span class="str">"Unknown"</span>; }
+
+    <span class="kw">public void</span> <span class="mth">SetName</span>(<span class="kw">string</span> nm) { name = nm; }
+
+    <span class="kw">public void</span> <span class="mth">Print</span>()
+    {
+        <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee name: {name}"</span>);
+    }
+}</pre>
+                </div>
+            </section>
+
+            <!-- Секция 3: Разбор на Производен клас Contact -->
+            <section class="section-card" id="sec-contact">
+                <h2>3. Стъпка 2: Изграждане на производния клас Contact</h2>
+                <p>
+                    Дефинираме класа наследник чрез оператора двоеточие: <code>class Contact : Person</code>. Така всеки обект от тип <code>Contact</code> автоматично получава в паметта си както наследеното поле <code>name</code>, така и своето ново поле <code>address</code>.
+                </p>
+
+                <div class="info-box">
+                    <strong>🔑 Важен въпрос: Може ли <code>Contact</code> да достъпи директно полето <code>name</code>?</strong><br>
+                    <strong>Не!</strong> Тъй като <code>name</code> е обявено като <code>private</code> в <code>Person</code>, директно обръщение към <code>name</code> вътре в <code>PrintInfo()</code> би довело до компилационна грешка. Вместо това <code>PrintInfo()</code> постъпва елегантно – просто <strong>извиква наследения публичен метод <code>Print()</code></strong> за първия ред, а след него допечатва адреса!
+                </div>
+
+                <h3>Какво се случва в паметта при <code>new Contact()</code>?</h3>
+                <div class="ctor-chain">
+                    <div class="ctor-step">
+                        <strong style="color:var(--cyan);">1. Първо: <code>Person()</code></strong><br>
+                        Автоматично се изпълнява базовият конструктор и записва <code>name = "Unknown"</code>.
+                    </div>
+                    <div class="ctor-arrow">➔</div>
+                    <div class="ctor-step second">
+                        <strong style="color:var(--pink);">2. Второ: <code>Contact()</code></strong><br>
+                        Веднага след него се изпълнява конструкторът на наследника и записва <code>address = "No permanent address"</code>.
+                    </div>
+                </div>
+
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">🧬 Производен клас Contact : Person</span>
+                    </div>
+                    <pre class="code-pre"><span class="kw">class</span> <span class="type">Contact</span> : <span class="type">Person</span>
+{
+    <span class="kw">private string</span> address;
+
+    <span class="kw">public</span> <span class="mth">Contact</span>() { address = <span class="str">"No permanent address"</span>; }
+
+    <span class="kw">public void</span> <span class="mth">SetAddress</span>(<span class="kw">string</span> adr) { address = adr; }
+
+    <span class="kw">public void</span> <span class="mth">PrintInfo</span>()
+    {
+        <span class="mth">Print</span>();
+        <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee address: {address}"</span>);
+    }
+}</pre>
+                </div>
+            </section>
+
+            <!-- Секция 4: Разбор на Main -->
+            <section class="section-card" id="sec-main">
+                <h2>4. Стъпка 3: Сглобяване на главната програма (Main)</h2>
+                <p>
+                    В метода <code>Main()</code> работим <strong>само с един обект</strong> – <code>Contact contact = new Contact();</code>, но чрез него използваме методи и от двата класа в йерархията:
+                </p>
+                <ul>
+                    <li><code>contact.SetName(Console.ReadLine());</code> – извикваме <strong>наследения метод</strong> от класа <code>Person</code>, като директно му подаваме прочетения от клавиатурата ред.</li>
+                    <li><code>contact.SetAddress(Console.ReadLine());</code> – извикваме <strong>собствения метод</strong> на класа <code>Contact</code>.</li>
+                    <li><code>new String('=', 35)</code> и <code>new String('-', 35)</code> – генерират разделителните линии с дължина 35 символа без нужда от цикъл.</li>
+                    <li><code>contact.PrintInfo();</code> – извежда пълната справка за служителя.</li>
+                </ul>
+
+                <div class="cyan-box">
+                    <strong>💡 Защо извикваме <code>contact.PrintInfo()</code>, а не <code>contact.Print()</code>?</strong><br>
+                    Обектът <code>contact</code> притежава и двата метода! Но <code>Print()</code> е от базовия клас и знае само за името, докато <code>PrintInfo()</code> от производния клас обединява <code>Print()</code> с отпечатването на адреса.
+                </div>
+            </section>
+
+            <!-- Секция 5: Пълно решение и Примери -->
+            <section class="section-card" id="sec-solution">
+                <h2>5. Пълно решение на C# и примерни резултати</h2>
+                <p>
+                    По-долу е пълният програмен код на решението в пространството от имена <code>personnel</code>, изчистен от коментари и оформен със стрингова интерполация:
+                </p>
+
+                <div class="example-block">
+                    <div class="example-header">
+                        <span class="example-title">💻 Пълен програмен код (Program.cs)</span>
+                        <div class="header-btns">
+                            <button type="button" class="copy-code-btn" id="copyFullSolutionBtn">📋 Копирай кода</button>
+                            <a href="task1-employee-data-viz.html?ex=1" class="trace-link-btn">▶ Трасирай Тест 1 →</a>
+                            <a href="task1-employee-data-viz.html?ex=2" class="trace-link-btn">▶ Трасирай Тест 2 →</a>
+                        </div>
+                    </div>
+                    <pre class="code-pre" id="fullSolutionCode"><span class="kw">using</span> System;
+
+<span class="kw">namespace</span> personnel
+{
+    <span class="kw">class</span> <span class="type">Person</span>
+    {
+        <span class="kw">private string</span> name;
+
+        <span class="kw">public</span> <span class="mth">Person</span>() { name = <span class="str">"Unknown"</span>; }
+
+        <span class="kw">public void</span> <span class="mth">SetName</span>(<span class="kw">string</span> nm) { name = nm; }
+
+        <span class="kw">public void</span> <span class="mth">Print</span>()
+        {
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee name: {name}"</span>);
+        }
+    }
+
+    <span class="kw">class</span> <span class="type">Contact</span> : <span class="type">Person</span>
+    {
+        <span class="kw">private string</span> address;
+
+        <span class="kw">public</span> <span class="mth">Contact</span>() { address = <span class="str">"No permanent address"</span>; }
+
+        <span class="kw">public void</span> <span class="mth">SetAddress</span>(<span class="kw">string</span> adr) { address = adr; }
+
+        <span class="kw">public void</span> <span class="mth">PrintInfo</span>()
+        {
+            <span class="mth">Print</span>();
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">$"Employee address: {address}"</span>);
+        }
+    }
+
+    <span class="kw">class</span> <span class="type">Program</span>
+    {
+        <span class="kw">static void</span> <span class="mth">Main</span>(<span class="kw">string</span>[] args)
+        {
+            <span class="type">Contact</span> contact = <span class="kw">new</span> <span class="type">Contact</span>();
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Enter an employee name:"</span>);
+            contact.<span class="mth">SetName</span>(<span class="type">Console</span>.<span class="mth">ReadLine</span>());
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Enter an employee address:"</span>);
+            contact.<span class="mth">SetAddress</span>(<span class="type">Console</span>.<span class="mth">ReadLine</span>());
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="kw">new</span> <span class="type">String</span>(<span class="str">'='</span>, <span class="num">35</span>));
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="str">"Employee details"</span>);
+            <span class="type">Console</span>.<span class="mth">WriteLine</span>(<span class="kw">new</span> <span class="type">String</span>(<span class="str">'-'</span>, <span class="num">35</span>));
+            contact.<span class="mth">PrintInfo</span>();
+            <span class="type">Console</span>.<span class="mth">ReadKey</span>(<span class="kw">true</span>);
+        }
+    }
+}</pre>
+                </div>
+
+                <h3>Примерни входно-изходни резултати:</h3>
+                <div class="console-grid">
+                    <div class="console-preview" data-title="C:\Windows\System32\cmd.exe — Пример 1">Enter an employee name:
+<span class="user-in">Salamandar Petrov</span>
+Enter an employee address:
+<span class="user-in">Street 1234</span>
+===================================
+Employee details
+-----------------------------------
+Employee name: Salamandar Petrov
+Employee address: Street 1234</div>
+
+                    <div class="console-preview" data-title="C:\Windows\System32\cmd.exe — Пример 2">Enter an employee name:
+<span class="user-in">Redzhina Sakramoto</span>
+Enter an employee address:
+<span class="user-in">Down Street 26</span>
+===================================
+Employee details
+-----------------------------------
+Employee name: Redzhina Sakramoto
+Employee address: Down Street 26</div>
+                </div>
+            </section>
+
+            <!-- Финален банер за отваряне на интерактивната лаборатория -->
+            <div class="bottom-cta-banner">
+                <div>
+                    <h3>⚡ Проследи изпълнението ред по ред в RAM паметта!</h3>
+                    <p>Отвори интерактивния симулатор към задачата – целият 50-редов код се вижда наведнъж вляво, а вдясно можеш да проследиш двата примерни теста или да въведеш собствено име и адрес.</p>
+                </div>
+                <a href="task1-employee-data-viz.html" class="viz-launch-btn" style="font-size:1rem; padding:12px 22px;">
+                    Отвори Симулатора →
+                </a>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('copyFullSolutionBtn').addEventListener('click', function () {
+            const codeEl = document.getElementById('fullSolutionCode');
+            const rawText = codeEl.innerText;
+            const ta = document.createElement('textarea');
+            ta.value = rawText;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+
+            const btn = this;
+            btn.innerText = '✓ Копирано!';
+            setTimeout(() => { btn.innerText = '📋 Копирай кода'; }, 1500);
+        });
+    </script>
+</body>
+</html>
