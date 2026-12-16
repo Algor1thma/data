@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача 2: Самолети (Наследяване) - Algorithma</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e24;
+            --bg-panel: #2b2b36;
+            --bg-card: #353b48;
+            --bg-deep: #181a20;
+            --cyan: #00cec9;
+            --pink: #fd79a8;
+            --pink-dark: #e84393;
+            --gold: #f1c40f;
+            --red: #ff7675;
+            --green: #55efc4;
+            --text-main: #e0e0e0;
+            --text-muted: #b2bec3;
+            --border: #444b59;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Панели 50% / 50% */
+        .panel {
+            padding: 24px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .left-panel {
+            background-color: var(--bg-panel);
+            flex: 0 0 50%;
+            min-width: 25%;
+            box-shadow: inset -5px 0 15px rgba(0, 0, 0, 0.22);
+            scroll-behavior: smooth;
+        }
+
+        /* Интерактивен разделител по средата */
+        .resizer {
+            flex: 0 0 6px;
+            background-color: #333844;
+            cursor: col-resize;
+            transition: background-color 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--pink);
+        }
+
+        /* Десен панел */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            flex: 1;
+            min-width: 28%;
+            position: relative;
+            overflow: hidden;
+            padding: 0 0 72px 0;
+        }
+
+        /* Навигационни бутони горе вляво */
+        .top-nav-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--pink);
+            font-weight: bold;
+            font-size: 0.92rem;
+            padding: 7px 14px;
+            border: 1px solid var(--pink);
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            background: transparent;
+        }
+
+        .back-to-home:hover {
+            background-color: var(--pink);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+        }
+
+        .lesson-link {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 7px 12px;
+            border: 1px solid #4a5264;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .lesson-link:hover {
+            background: var(--bg-card);
+            color: #fff;
+            border-color: var(--cyan);
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 1.68rem;
+            margin: 0 0 4px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            color: var(--pink);
+            font-size: 1rem;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            color: var(--cyan);
+            border-bottom: 1px solid #444b59;
+            padding-bottom: 5px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            font-size: 1.13rem;
+        }
+
+        p, ul, li {
+            line-height: 1.55;
+            color: #dcdde1;
+            font-size: 0.94rem;
+            margin-bottom: 8px;
+        }
+
+        ol {
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            line-height: 1.58;
+        }
+
+        /* Интерактивна UML Йерархична схема в условието */
+        .hierarchy-box {
+            background: #20232c;
+            border: 1px dashed #525b6e;
+            border-radius: 12px;
+            padding: 16px 14px;
+            margin: 16px 0 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hierarchy-caption {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .uml-node {
+            background: #2b313e;
+            border: 2px solid var(--cyan);
+            border-radius: 9px;
+            padding: 8px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .uml-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 206, 201, 0.35);
+        }
+
+        .uml-node.child-node {
+            border-color: var(--pink);
+            min-width: 142px;
+            padding: 7px 12px;
+        }
+
+        .uml-node.child-node:hover {
+            box-shadow: 0 6px 14px rgba(253, 121, 168, 0.35);
+        }
+
+        .uml-node-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--cyan);
+            display: block;
+        }
+
+        .uml-node.child-node .uml-node-title {
+            color: var(--pink);
+        }
+
+        .uml-node-sub {
+            font-size: 0.75rem;
+            color: #dfe6e9;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tree-lines {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .tree-arrow { color: var(--cyan); font-size: 1rem; line-height: 1; margin-top: 3px; }
+        .tree-stem { width: 2px; height: 12px; background: var(--cyan); }
+        .tree-bar { width: 72%; height: 2px; background: linear-gradient(90deg, var(--pink), var(--cyan), var(--pink)); }
+
+        .uml-children {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        /* Спецификационни секции за 4-те класа */
+        .class-spec {
+            background: rgba(24, 26, 32, 0.55);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--cyan);
+            border-radius: 11px;
+            padding: 16px 18px;
+            margin: 18px 0;
+            box-shadow: 0 5px 14px rgba(0,0,0,0.22);
+            scroll-margin-top: 16px;
+        }
+
+        .class-spec.derived {
+            border-top-color: var(--pink);
+        }
+
+        .class-spec-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .class-spec-name {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .class-spec.derived .class-spec-name {
+            color: var(--pink);
+        }
+
+        .class-role-tag {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: rgba(0, 206, 201, 0.14);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 206, 201, 0.35);
+        }
+
+        .class-spec.derived .class-role-tag {
+            background: rgba(253, 121, 168, 0.14);
+            color: var(--pink);
+            border-color: rgba(253, 121, 168, 0.35);
+        }
+
+        /* Таблици за полета */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0 14px 0;
+            font-size: 0.86rem;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+        }
+
+        th, td {
+            border: 1px solid #464e5e;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #282d38;
+            color: var(--pink);
+            font-weight: 700;
+        }
+
+        .badge-term {
+            display: inline-block;
+            background: #1e2129;
+            color: var(--gold);
+            border: 1px solid #485162;
+            padding: 1px 7px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.86em;
+        }
+
+        .badge-msg {
+            display: inline-block;
+            background: rgba(0, 206, 201, 0.1);
+            color: #a8f0ee;
+            border: 1px solid rgba(0, 206, 201, 0.28);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-style: italic;
+            font-size: 0.88em;
+            margin: 2px 0;
+        }
+
+        /* Карти за конструктор и операции */
+        .op-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 8px;
+        }
+
+        .op-card {
+            background: var(--bg-card);
+            border: 1px solid #495163;
+            border-left: 4px solid var(--cyan);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .class-spec.derived .op-card {
+            border-left-color: var(--pink);
+        }
+
+        .op-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .op-name {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.94rem;
+        }
+
+        .op-kind {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(241, 196, 15, 0.16);
+            color: var(--gold);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+        }
+
+        .op-desc {
+            margin: 0;
+            font-size: 0.89rem;
+            color: #dcdde1;
+            line-height: 1.48;
+        }
+
+        .op-desc ul {
+            margin: 5px 0 0 0;
+            padding-left: 18px;
+        }
+
+        .op-desc li {
+            font-size: 0.87rem;
+            margin-bottom: 4px;
+        }
+
+        /* Информационна кутия за самостоятелна работа */
+        .info-box {
+            background: linear-gradient(135deg, rgba(241, 196, 15, 0.12), rgba(53, 59, 72, 0.9));
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            border-radius: 0 9px 9px 0;
+            margin: 18px 0;
+        }
+
+        .info-box strong { color: var(--gold); }
+
+        /* Примерен конзолен изход в условието */
+        .sample-terminal {
+            background: #090a0d;
+            border: 1px solid #333844;
+            border-left: 4px solid var(--cyan);
+            border-radius: 0 8px 8px 0;
+            padding: 12px 14px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.81rem;
+            color: #dfe6e9;
+            white-space: pre-wrap;
+            line-height: 1.45;
+            margin: 10px 0;
+        }
+
+        /* ================= ДЕСЕН ПАНЕЛ: ВИЗУАЛИЗАЦИИ ================= */
+        .viz-header {
+            background: linear-gradient(90deg, var(--pink-dark), var(--pink));
+            color: #fff;
+            padding: 7px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.98rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+            flex-shrink: 0;
+            margin: 14px 20px 0 20px;
+        }
+
+        /* Табове за 3-те самолета + Свободен полигон */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 20px 4px 20px;
+            flex-shrink: 0;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid #525a6b;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .tab-btn.active {
+            background: var(--cyan);
+            color: #14161b;
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px rgba(0, 206, 201, 0.5);
+        }
+
+        .tab-btn.sandbox-tab.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #14161b;
+            box-shadow: 0 0 8px rgba(241, 196, 15, 0.5);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #475063;
+            color: #fff;
+        }
+
+        /* Фиксиран и компактен горен панел (Радар + Слоеве в паметта) */
+        .machine-panel {
+            background: var(--bg-panel);
+            border-bottom: 2px dashed #525969;
+            border-radius: 10px;
+            padding: 22px 12px 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            flex-shrink: 0;
+            margin: 4px 20px 0 20px;
+        }
+
+        .validation-toast {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #252932;
+            border: 2px solid var(--pink);
+            color: var(--pink);
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.22s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            z-index: 10;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .validation-toast.show {
+            opacity: 1;
+            top: 3px;
+        }
+
+        /* Визуална писта и небе (Flight Radar Strip) */
+        .flight-radar {
+            height: 56px;
+            background: linear-gradient(180deg, #152238 0%, #1d3557 68%, #2b303a 69%, #232730 100%);
+            border: 1px solid #435068;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+        }
+
+        .runway-dashes {
+            position: absolute;
+            bottom: 7px;
+            left: 12px;
+            right: 12px;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #95a5a6 0, #95a5a6 12px, transparent 12px, transparent 24px);
+            opacity: 0.55;
+        }
+
+        .plane-actor {
+            position: absolute;
+            left: 18px;
+            bottom: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(20, 23, 30, 0.85);
+            border: 1.5px solid var(--cyan);
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            transition: all 0.45s cubic-bezier(0.34, 1.25, 0.64, 1);
+            z-index: 3;
+        }
+
+        .plane-actor.in-flight {
+            left: 36%;
+            bottom: 24px;
+            border-color: var(--green);
+            box-shadow: 0 4px 14px rgba(85, 239, 196, 0.45);
+        }
+
+        .plane-actor.landed-right {
+            left: 62%;
+            bottom: 6px;
+            border-color: var(--cyan);
+        }
+
+        .radar-hud-right {
+            margin-left: auto;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flight-status-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 12px;
+            background: rgba(178, 190, 195, 0.18);
+            color: #dfe6e9;
+            border: 1px solid #636e72;
+            text-transform: uppercase;
+        }
+
+        .flight-status-pill.flying {
+            background: rgba(85, 239, 196, 0.2);
+            color: var(--green);
+            border-color: var(--green);
+        }
+
+        /* Двуслойна RAM визуализация на обекта */
+        .oop-memory-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        @media (max-width: 720px) {
+            .oop-memory-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mem-layer {
+            background: #1d2028;
+            border: 1px solid rgba(0, 206, 201, 0.45);
+            border-left: 4px solid var(--cyan);
+            border-radius: 7px;
+            padding: 7px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mem-layer.derived-mem {
+            border-color: rgba(253, 121, 168, 0.45);
+            border-left-color: var(--pink);
+        }
+
+        .mem-layer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--cyan);
+            padding-bottom: 3px;
+            border-bottom: 1px solid #2f3542;
+        }
+
+        .mem-layer.derived-mem .mem-layer-head {
+            color: var(--pink);
+        }
+
+        .mem-field {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.78rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            transition: background-color 0.2s;
+        }
+
+        .mem-field.hl {
+            background: rgba(241, 196, 15, 0.22);
+            outline: 1px solid var(--gold);
+        }
+
+        .mem-fname {
+            color: var(--text-muted);
+            font-family: Consolas, monospace;
+            white-space: nowrap;
+        }
+
+        .mem-fval {
+            color: #ffffff;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 175px;
+        }
+
+        .fuel-mini-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fuel-track {
+            width: 56px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #4b5563;
+        }
+
+        .fuel-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold), var(--green));
+            transition: width 0.3s ease;
+        }
+
+        /* Работна зона под RAM панела */
+        .viz-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 10px 20px;
+        }
+
+        /* Интерактивен панел за Свободен полигон (Таб 4) */
+        .sandbox-toolbar {
+            display: none;
+            background: #252834;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 9px 12px;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sandbox-toolbar.visible {
+            display: flex;
+        }
+
+        .sandbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .sandbox-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-right: 4px;
+        }
+
+        .sb-type-btn {
+            background: #353b48;
+            border: 1px solid #555e70;
+            color: #dfe6e9;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .sb-type-btn.active {
+            background: var(--pink);
+            color: #15171c;
+            border-color: var(--pink);
+        }
+
+        .sb-action-btn {
+            background: #1e272e;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        .sb-action-btn:hover {
+            background: var(--cyan);
+            color: #14161b;
+        }
+
+        .sb-action-btn.own-op {
+            border-color: var(--pink);
+            color: var(--pink);
+        }
+
+        .sb-action-btn.own-op:hover {
+            background: var(--pink);
+            color: #14161b;
+        }
+
+        /* Поле за обяснение на стъпките */
+        .explanation-box {
+            background: linear-gradient(135deg, #282c34, #22262e);
+            border: 1px solid #444b59;
+            border-left: 4px solid var(--cyan);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+            flex-shrink: 0;
+        }
+
+        .exp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .exp-title {
+            color: var(--cyan);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.76rem;
+            letter-spacing: 1px;
+        }
+
+        .exp-method-tag {
+            font-family: Consolas, monospace;
+            font-size: 0.75rem;
+            background: rgba(253, 121, 168, 0.15);
+            color: var(--pink);
+            border: 1px solid rgba(253, 121, 168, 0.4);
+            padding: 1px 8px;
+            border-radius: 10px;
+        }
+
+        #expText {
+            color: #dcdde1;
+            min-height: 40px;
+        }
+
+        /* Просторна конзола */
+        .console-box {
+            background-color: #050608;
+            border: 1px solid #333844;
+            border-top: 23px solid #282d37;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            position: relative;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+            flex: 1;
+            min-height: 185px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .console-box::before {
+            content: "C:\\Windows\\System32\\cmd.exe — Airplanes.exe";
+            position: absolute;
+            top: -18px;
+            left: 10px;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .console-output {
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        /* Контроли на дъното */
+        .controls {
+            position: absolute;
+            bottom: 12px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-panel);
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #444b59;
+            z-index: 100;
+        }
+
+        button.nav-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(180deg, var(--pink), var(--pink-dark));
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        button.nav-btn.secondary-btn {
+            background: #3b4252;
+            border: 1px solid #555f73;
+        }
+
+        button.nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(253, 121, 168, 0.45);
+        }
+
+        button.nav-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .step-indicator {
+            color: var(--pink);
+            font-weight: bold;
+            font-family: Consolas, monospace;
+            font-size: 0.88rem;
+            min-width: 125px;
+            text-align: center;
+        }
+    </style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YYBQF66CTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YYBQF66CTS');
+</script>
+<body>
+
+    <!-- ================= ЛЯВ ПАНЕЛ: УСЛОВИЕ БЕЗ КОД ================= -->
+    <div class="panel left-panel" id="leftPanel">
+        <div class="top-nav-row">
+            <a href="../index.html" class="back-to-home">← Начало</a>
+            <a href="../lessons1/lesson20-inheritance.html" class="lesson-link">📖 Урок 20: Наследяване</a>
+        </div>
+
+        <h1>✈️ Задача 2: Самолети</h1>
+        <h2>Наследяване на класове • Самостоятелна работа</h2>
+
+        <p>
+            Пътнически самолет, изтребител, бомбардировач – това са различни видове самолети. Те притежават много общи характеристики, но и достатъчно специфични разлики. И трите вида разширяват общото понятие <strong>„самолет“</strong>, което прави задачата класически пример за прилагане на <strong>наследяване</strong>.
+        </p>
+
+        <!-- Интерактивна схема на йерархията -->
+        <div class="hierarchy-box">
+            <div class="hierarchy-caption">Кликнете върху клас от йерархията за бърз преход към описанието му</div>
+            <a href="#spec-airplane" class="uml-node">
+                <span class="uml-node-title">Airplane (Самолет)</span>
+                <span class="uml-node-sub">Базов клас • общи характеристики</span>
+            </a>
+            <div class="tree-lines">
+                <div class="tree-arrow">▲</div>
+                <div class="tree-stem"></div>
+                <div class="tree-bar"></div>
+            </div>
+            <div class="uml-children">
+                <a href="#spec-airliner" class="uml-node child-node">
+                    <span class="uml-node-title">Airliner</span>
+                    <span class="uml-node-sub">Пътнически самолет</span>
+                </a>
+                <a href="#spec-fighter" class="uml-node child-node">
+                    <span class="uml-node-title">Fighter</span>
+                    <span class="uml-node-sub">Изтребител</span>
+                </a>
+                <a href="#spec-bomber" class="uml-node child-node">
+                    <span class="uml-node-title">Bomber</span>
+                    <span class="uml-node-sub">Бомбардировач</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. БАЗОВ КЛАС AIRPLANE -->
+        <div class="class-spec" id="spec-airplane">
+            <div class="class-spec-header">
+                <span class="class-spec-name">1. Клас Airplane (Самолет)</span>
+                <span class="class-role-tag">Базов клас</span>
+            </div>
+
+            <p>Да се създаде базов клас <span class="badge-term">Airplane</span> със следните <strong>защитени (protected)</strong> полета:</p>
+            <table>
+                <tr><th>Тип</th><th>Име на поле</th><th>Описание</th></tr>
+                <tr><td>текст</td><td><strong>planeId</strong></td><td>Идентификатор на самолета</td></tr>
+                <tr><td>цяло число</td><td><strong>fuelLevel</strong></td><td>Число от 0 до 100 (процент от макс. количество гориво)</td></tr>
+                <tr><td>булев тип</td><td><strong>isFlying</strong></td><td>Истина – ако самолетът е в полет; Лъжа – ако е на земята</td></tr>
+            </table>
+
+            <div class="op-list">
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">Airplane (конструктор без параметри)</span>
+                        <span class="op-kind">Конструктор</span>
+                    </div>
+                    <p class="op-desc">Записва в <strong>planeId</strong> случайна комбинация от <strong>2 главни латински букви и 3 цифри</strong> (напр. LK293), в <strong>fuelLevel</strong> – случайно число между <strong>35 и 75</strong>, а в <strong>isFlying</strong> – стойност лъжа (на земята).</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">StartTakeOff (без параметри, не връща стойност)</span>
+                        <span class="op-kind">Метод</span>
+                    </div>
+                    <p class="op-desc">Ако самолетът е на земята, извежда <span class="badge-msg">"Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!"</span> и променя <strong>isFlying</strong> на истина. Ако вече е в полет, методът не прави нищо.</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">StartLanding (без параметри, не връща стойност)</span>
+                        <span class="op-kind">Метод</span>
+                    </div>
+                    <p class="op-desc">Ако самолетът е в полет, извежда <span class="badge-msg">"Снижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!"</span> и променя <strong>isFlying</strong> на лъжа. Ако вече е на земята, методът не прави нищо.</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">LoadFuel (параметър: цяло число fuelToAdd)</span>
+                        <span class="op-kind">Метод</span>
+                    </div>
+                    <p class="op-desc">Увеличава горивото със стойността на параметъра, но така, че <strong>fuelLevel да не надвиши 100</strong>. Извежда <span class="badge-msg">"Зареждане с гориво! Степен на запълване на резервоарите: ??%"</span> (на мястото на ?? е новата стойност на <strong>fuelLevel</strong>).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. ПРОИЗВОДЕН КЛАС AIRLINER -->
+        <div class="class-spec derived" id="spec-airliner">
+            <div class="class-spec-header">
+                <span class="class-spec-name">2. Клас Airliner (наследява Airplane)</span>
+                <span class="class-role-tag">Пътнически самолет</span>
+            </div>
+
+            <p>Добавя следните <strong>скрити (private)</strong> полета:</p>
+            <table>
+                <tr><th>Тип</th><th>Име на поле</th><th>Описание</th></tr>
+                <tr><td>текст</td><td><strong>airline</strong></td><td>Име на авиокомпанията</td></tr>
+                <tr><td>цяло число</td><td><strong>passangersToFly</strong></td><td>Брой пътници според продадените билети</td></tr>
+                <tr><td>текст</td><td><strong>flight</strong></td><td>Направление (маршрут) на полета</td></tr>
+            </table>
+
+            <div class="op-list">
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">Airliner (параметри: текст aName, текст fl, цяло число psTF)</span>
+                        <span class="op-kind">Конструктор</span>
+                    </div>
+                    <p class="op-desc">Записва <strong>aName</strong> в полето <strong>airline</strong>, <strong>fl</strong> в полето <strong>flight</strong> и <strong>psTF</strong> в <strong>passangersToFly</strong>.</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">GetPassangersOnAndDepart (без параметри)</span>
+                        <span class="op-kind">Метод</span>
+                    </div>
+                    <div class="op-desc">
+                        <ul>
+                            <li>Извежда: <span class="badge-msg">"Самолет planeId на airline по маршрут flight с passangersToFly пътници"</span>;</li>
+                            <li>Извиква наследения метод <strong>LoadFuel</strong> със случайно число между <strong>20 и 40</strong>;</li>
+                            <li>Организира качване на пътниците – изписва <span class="badge-msg">"Качване на пътници..."</span> и изчаква („заспива“) за <strong>0,75 секунди</strong>, като повтаря това <strong>3 пъти</strong>;</li>
+                            <li>Изписва <span class="badge-msg">"Всички пътници са на борда!"</span> и извиква <strong>StartTakeOff</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">LandAndGetPassangersOff (без параметри)</span>
+                        <span class="op-kind">Метод</span>
+                    </div>
+                    <div class="op-desc">
+                        <ul>
+                            <li>Извежда същото информационно съобщение за самолета, авиокомпанията, маршрута и пътниците;</li>
+                            <li>Извиква наследения метод <strong>StartLanding</strong>;</li>
+                            <li>Организира слизане – изписва <span class="badge-msg">"Слизане на пътници..."</span> със забавяне от <strong>0,75 секунди</strong> общо <strong>3 пъти</strong>;</li>
+                            <li>Изписва <span class="badge-msg">"Всички пътници са напуснали самолета! Полетът приключи!"</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ПРОИЗВОДЕН КЛАС FIGHTER -->
+        <div class="class-spec derived" id="spec-fighter">
+            <div class="class-spec-header">
+                <span class="class-spec-name">3. Клас Fighter (наследява Airplane)</span>
+                <span class="class-role-tag">Изтребител</span>
+            </div>
+
+            <p>Добавя следните <strong>скрити (private)</strong> полета:</p>
+            <table>
+                <tr><th>Тип</th><th>Име на поле</th><th>Описание</th></tr>
+                <tr><td>текст</td><td><strong>country</strong></td><td>Държава, от чиито ВВС е изтребителят</td></tr>
+                <tr><td>цяло число</td><td><strong>missiles</strong></td><td>Брой на ракетите</td></tr>
+                <tr><td>текст</td><td><strong>mission</strong></td><td>Описание на мисията</td></tr>
+            </table>
+
+            <div class="op-list">
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">Fighter (параметри: текст cn, текст msn)</span>
+                        <span class="op-kind">Конструктор</span>
+                    </div>
+                    <p class="op-desc">Записва <strong>cn</strong> в <strong>country</strong>, <strong>msn</strong> в <strong>mission</strong> и <strong>0</strong> в <strong>missiles</strong>.</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">LoadMissiles / FireAMissile / FireCannon</span>
+                        <span class="op-kind">Бойни методи</span>
+                    </div>
+                    <div class="op-desc">
+                        <ul>
+                            <li><strong>LoadMissiles:</strong> изписва <span class="badge-msg">"Зареждане на ракети!"</span> и записва в <strong>missiles</strong> случайно число от <strong>6 до 12 включително</strong>;</li>
+                            <li><strong>FireAMissile:</strong> ако <strong>missiles</strong> е над 0, изписва <span class="badge-msg">"Изстреляна е ракета!"</span> и намалява <strong>missiles</strong> с 1 (при 0 не прави нищо);</li>
+                            <li><strong>FireCannon:</strong> изписва <span class="badge-msg">"Стрелба с автоматично оръдие!"</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">CompleteTheMission (без параметри)</span>
+                        <span class="op-kind">Мисия</span>
+                    </div>
+                    <div class="op-desc">
+                        <ul>
+                            <li>Извежда: <span class="badge-msg">"Изтребител planeId от ВВС на country на мисия mission"</span>;</li>
+                            <li>Извиква последователно <strong>LoadFuel</strong> (случайно число <strong>30..50</strong>), <strong>LoadMissiles</strong> и <strong>StartTakeOff</strong>;</li>
+                            <li>Симулира огневи действия – <strong>N повторения</strong> (<strong>N</strong> е случайно от <strong>10 до 15 вкл.</strong>), като на всяка стъпка случайно извиква <strong>FireAMissile</strong> или <strong>FireCannon</strong>;</li>
+                            <li>Извиква <strong>StartLanding</strong> и изписва <span class="badge-msg">"Мисията е изпълнена! Полетът приключи!"</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ПРОИЗВОДЕН КЛАС BOMBER -->
+        <div class="class-spec derived" id="spec-bomber">
+            <div class="class-spec-header">
+                <span class="class-spec-name">4. Клас Bomber (наследява Airplane)</span>
+                <span class="class-role-tag">Бомбардировач</span>
+            </div>
+
+            <p>Добавя следните <strong>скрити (private)</strong> полета:</p>
+            <table>
+                <tr><th>Тип</th><th>Име на поле</th><th>Описание</th></tr>
+                <tr><td>текст</td><td><strong>country</strong></td><td>Държава, от чиито ВВС е бомбардировачът</td></tr>
+                <tr><td>цяло число</td><td><strong>bombs</strong></td><td>Брой на бомбите</td></tr>
+                <tr><td>текст</td><td><strong>mission</strong></td><td>Описание на мисията</td></tr>
+            </table>
+
+            <div class="op-list">
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">Bomber (параметри: текст cn, текст msn)</span>
+                        <span class="op-kind">Конструктор</span>
+                    </div>
+                    <p class="op-desc">Записва <strong>cn</strong> в <strong>country</strong>, <strong>msn</strong> в <strong>mission</strong> и <strong>0</strong> в <strong>bombs</strong>.</p>
+                </div>
+
+                <div class="op-card">
+                    <div class="op-card-head">
+                        <span class="op-name">LoadBombs / DropABomb / CompleteTheMission</span>
+                        <span class="op-kind">Методи</span>
+                    </div>
+                    <div class="op-desc">
+                        <ul>
+                            <li><strong>LoadBombs:</strong> изписва <span class="badge-msg">"Зареждане с бомби!"</span> и записва в <strong>bombs</strong> случайно число от <strong>30 до 50 включително</strong>;</li>
+                            <li><strong>DropABomb:</strong> ако <strong>bombs</strong> е над 0, изписва <span class="badge-msg">"Б...!"</span> и намалява <strong>bombs</strong> с 1 (при 0 не прави нищо);</li>
+                            <li><strong>CompleteTheMission:</strong> извежда <span class="badge-msg">"Бомбардировач planeId от ВВС на country на мисия mission"</span>, извиква <strong>LoadFuel</strong> (случайно <strong>30..50</strong>), <strong>LoadBombs</strong>, <strong>StartTakeOff</strong>, изпълнява <strong>N извиквания</strong> на <strong>DropABomb</strong> (<strong>N</strong> е случайно от <strong>20 до 60 вкл.</strong>), каца със <strong>StartLanding</strong> и изписва <span class="badge-msg">"Мисията е изпълнена! Полетът приключи!"</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Главна програма и примерни данни</h3>
+        <p>В главната програма създайте по един обект от трите производни класа и стартирайте техните полети / мисии (например):</p>
+        <ul>
+            <li><strong>Пътнически самолет:</strong> авиокомпания <em>United Airlines</em>, маршрут <em>Варна – Прага</em>, пътници <em>123</em>;</li>
+            <li><strong>Изтребител:</strong> държава <em>България</em>, мисия <em>Унищожаване на ПВО база</em>;</li>
+            <li><strong>Бомбардировач:</strong> държава <em>СССР</em>, мисия <em>Ликвидиране на лагери на афганистанската съпротива</em>.</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>💡 Концептуални насоки за самостоятелна работа:</strong>
+            <ul>
+                <li><strong>Защо полетата в базовия клас са защитени (protected)?</strong> Така трите класа наследници могат директно да четат идентификатора <strong>planeId</strong> при формиране на съобщенията си, докато главната програма няма право да променя горивото или статуса на полета директно.</li>
+                <li><strong>Случаен идентификатор:</strong> Главните латински букви имат последователни кодове от 'A' до 'Z' – можете да изтеглите две случайни букви и три случайни цифри (или трицифрено число с водещи нули).</li>
+                <li><strong>Пауза от 0,75 секунди:</strong> Използвайте системния метод за приспиване на текущата нишка за 750 милисекунди между отделните съобщения при качване и слизане на пътниците.</li>
+            </ul>
+        </div>
+
+        <h3>Примерен изход от изпълнението:</h3>
+        <div class="sample-terminal">Самолет LK293 на United Airlines по маршрут Варна – Прага с 123 пътници
+Зареждане с гориво! Степен на запълване на резервоарите: 84%
+Качване на пътници... Качване на пътници... Качване на пътници...
+Всички пътници са на борда!
+Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!
+Самолет LK293 на United Airlines по маршрут Варна – Прага с 123 пътници
+Снижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!
+Слизане на пътници... Слизане на пътници... Слизане на пътници...
+Всички пътници са напуснали самолета! Полетът приключи!</div>
+    </div>
+
+    <!-- Интерактивен разделител по средата -->
+    <div class="resizer" id="dragMe"></div>
+
+    <!-- ================= ДЕСЕН ПАНЕЛ: ИНТЕРАКТИВНИ ВИЗУАЛИЗАЦИИ ================= -->
+    <div class="panel right-panel">
+
+        <div class="viz-header">
+            ⚡ Авиационен Симулатор: Наследяване в действие ⚡
+        </div>
+
+        <div class="tabs" id="simTabs">
+            <button type="button" class="tab-btn active" onclick="switchTab(1)">1. Airliner (LK293)</button>
+            <button type="button" class="tab-btn" onclick="switchTab(2)">2. Fighter (YG565)</button>
+            <button type="button" class="tab-btn" onclick="switchTab(3)">3. Bomber (RV196)</button>
+            <button type="button" class="tab-btn sandbox-tab" onclick="switchTab(4)">🎛️ Свободен полигон</button>
+        </div>
+
+        <!-- Компактен и застопорен панел за Радар + Двуслойна памет -->
+        <div class="machine-panel">
+            <div class="validation-toast" id="valToast">Готовност</div>
+
+            <!-- Визуална писта / небе -->
+            <div class="flight-radar">
+                <div class="runway-dashes"></div>
+                <div class="plane-actor" id="planeActor">
+                    <span id="planeIcon">✈️</span>
+                    <span id="planeBadgeText">LK293</span>
+                </div>
+                <div class="radar-hud-right">
+                    <span class="flight-status-pill" id="flightStatusPill">НА ЗЕМЯТА</span>
+                </div>
+            </div>
+
+            <!-- Двата слоя на обекта в RAM паметта -->
+            <div class="oop-memory-grid">
+                <!-- Базов слой Airplane -->
+                <div class="mem-layer">
+                    <div class="mem-layer-head">
+                        <span>Базов слой: Airplane</span>
+                        <span>protected 🔑</span>
+                    </div>
+                    <div class="mem-field" id="rowPlaneId">
+                        <span class="mem-fname">planeId</span>
+                        <span class="mem-fval" id="valPlaneId">---</span>
+                    </div>
+                    <div class="mem-field" id="rowFuel">
+                        <span class="mem-fname">fuelLevel</span>
+                        <span class="mem-fval fuel-mini-bar">
+                            <span id="valFuelText">0%</span>
+                            <span class="fuel-track"><span class="fuel-fill" id="valFuelBar"></span></span>
+                        </span>
+                    </div>
+                    <div class="mem-field" id="rowFlying">
+                        <span class="mem-fname">isFlying</span>
+                        <span class="mem-fval" id="valFlying">false</span>
+                    </div>
+                </div>
+
+                <!-- Производен слой (Airliner / Fighter / Bomber) -->
+                <div class="mem-layer derived-mem">
+                    <div class="mem-layer-head">
+                        <span id="derivedLayerTitle">Производен слой: Airliner</span>
+                        <span>private 🔒</span>
+                    </div>
+                    <div class="mem-field" id="rowDer1">
+                        <span class="mem-fname" id="lblDer1">airline</span>
+                        <span class="mem-fval" id="valDer1">---</span>
+                    </div>
+                    <div class="mem-field" id="rowDer2">
+                        <span class="mem-fname" id="lblDer2">flight</span>
+                        <span class="mem-fval" id="valDer2">---</span>
+                    </div>
+                    <div class="mem-field" id="rowDer3">
+                        <span class="mem-fname" id="lblDer3">passangersToFly</span>
+                        <span class="mem-fval" id="valDer3">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Работна зона за Полигон / Обяснение + Висока Конзола -->
+        <div class="viz-content-wrapper">
+
+            <!-- Интерактивни бутони за Таб 4: Свободен полигон -->
+            <div class="sandbox-toolbar" id="sandboxToolbar">
+                <div class="sandbox-row">
+                    <span class="sandbox-label">Клас:</span>
+                    <button type="button" class="sb-type-btn active" id="sbTypeAirliner" onclick="initSandbox('Airliner')">✈️ Airliner</button>
+                    <button type="button" class="sb-type-btn" id="sbTypeFighter" onclick="initSandbox('Fighter')">🛩️ Fighter</button>
+                    <button type="button" class="sb-type-btn" id="sbTypeBomber" onclick="initSandbox('Bomber')">💣 Bomber</button>
+                </div>
+                <div class="sandbox-row" id="sandboxActions">
+                    <!-- Генерират се според избрания клас -->
+                </div>
+            </div>
+
+            <!-- Обяснение на текущото действие -->
+            <div class="explanation-box">
+                <div class="exp-header">
+                    <span class="exp-title">🔍 Механизъм на наследяването</span>
+                    <span class="exp-method-tag" id="expMethod">Готовност</span>
+                </div>
+                <div id="expText">Изберете вид самолет от табовете горе и натиснете „Напред“, за да проследите как базовият и производният клас работят заедно.</div>
+            </div>
+
+            <!-- Висок Конзолен терминал -->
+            <div class="console-box" id="consoleBox">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <!-- Долни контроли -->
+        <div class="controls" id="guidedControls">
+            <button class="nav-btn secondary-btn" type="button" id="resetBtn" onclick="resetGuided()" disabled>⏮</button>
+            <button class="nav-btn" type="button" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <div class="step-indicator" id="stepIndicator">Стъпка: 0 / 0</div>
+            <button class="nav-btn" type="button" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+        <div class="controls" id="sandboxControls" style="display:none;">
+            <button class="nav-btn secondary-btn" type="button" onclick="clearSandboxConsole()">🧹 Изчисти конзолата</button>
+            <button class="nav-btn" type="button" onclick="initSandbox(sbState.kind)">🔄 Нов случаен самолет</button>
+        </div>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. ПЛЪЗГАЧ ЗА ПРЕОРАЗМЕРЯВАНЕ НА ПАНЕЛИТЕ (50% / 50%)
+        // =====================================================================
+        const resizer = document.getElementById('dragMe');
+        const leftPanel = document.getElementById('leftPanel');
+        let isDragging = false;
+
+        resizer.addEventListener('mousedown', function (e) {
+            isDragging = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function (e) {
+            if (!isDragging) return;
+            let newWidth = (e.clientX / window.innerWidth) * 100;
+            if (newWidth < 25) newWidth = 25;
+            if (newWidth > 74) newWidth = 74;
+            leftPanel.style.flex = `0 0 ${newWidth}%`;
+        });
+
+        document.addEventListener('mouseup', function () {
+            if (isDragging) {
+                isDragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+            }
+        });
+
+        // =====================================================================
+        // 2. ПОСТЪПКОВИ СЦЕНАРИИ ЗА ТРИТЕ КЛАСА НАСЛЕДНИЦИ
+        // =====================================================================
+        const a1 = "Самолет LK293 на United Airlines по маршрут Варна – Прага с 123 пътници\n";
+        const a2 = a1 + "Зареждане с гориво! Степен на запълване на резервоарите: 84%\n";
+        const a3 = a2 + "Качване на пътници... Качване на пътници... Качване на пътници...\nВсички пътници са на борда!\n";
+        const a4 = a3 + "Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!\n";
+        const a5 = a4 + "\nСамолет LK293 на United Airlines по маршрут Варна – Прага с 123 пътници\nСнижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!\n";
+        const a6 = a5 + "Слизане на пътници... Слизане на пътници... Слизане на пътници...\nВсички пътници са напуснали самолета! Полетът приключи!\n";
+
+        const f1 = "Изтребител YG565 от ВВС на България на мисия Унищожаване на ПВО база\n";
+        const f2 = f1 + "Зареждане с гориво! Степен на запълване на резервоарите: 88%\n";
+        const f3 = f2 + "Зареждане на ракети!\n";
+        const f4 = f3 + "Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!\n";
+        const f5 = f4 + "Стрелба с автоматично оръдие! Изстреляна е ракета! Изстреляна е ракета! Стрелба с автоматично оръдие!\nИзстреляна е ракета! Изстреляна е ракета! Стрелба с автоматично оръдие! Стрелба с автоматично оръдие!\nСтрелба с автоматично оръдие! Изстреляна е ракета! Стрелба с автоматично оръдие!\n";
+        const f6 = f5 + "Снижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!\nМисията е изпълнена! Полетът приключи!\n";
+
+        const b1 = "Бомбардировач RV196 от ВВС на СССР на мисия Ликвидиране на лагери на афганистанската съпротива\n";
+        const b2 = b1 + "Зареждане с гориво! Степен на запълване на резервоарите: 100%\n";
+        const b3 = b2 + "Зареждане с бомби!\n";
+        const b4 = b3 + "Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!\n";
+        const b5 = b4 + Array(32).fill("Б...!").join(" ") + "\n";
+        const b6 = b5 + "Снижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!\nМисията е изпълнена! Полетът приключи!\n";
+
+        const guidedData = {
+            1: {
+                icon: '✈️',
+                derivedTitle: 'Производен слой: Airliner',
+                labels: ['airline', 'flight', 'passangersToFly'],
+                initBase: { id: '---', fuel: 0, flying: false },
+                initDer: ['---', '---', '---'],
+                steps: [
+                    {
+                        method: '1-ви: Базов конструктор Airplane()',
+                        pos: 'ground',
+                        base: { id: '"LK293"', fuel: 56, flying: false },
+                        der: ['null', 'null', '0'],
+                        hl: ['rowPlaneId', 'rowFuel', 'rowFlying'],
+                        toast: 'Автоматично извикване на базовия конструктор Airplane()',
+                        exp: 'При създаване на обект от класа Airliner винаги ПЪРВО се изпълнява конструкторът на базовия клас Airplane! Той генерира случаен идентификатор ("LK293"), случайно начално гориво между 35 и 75 (56%) и поставя isFlying = false.',
+                        con: ''
+                    },
+                    {
+                        method: '2-ри: Конструктор Airliner(...)',
+                        pos: 'ground',
+                        base: { id: '"LK293"', fuel: 56, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowDer1', 'rowDer2', 'rowDer3'],
+                        toast: 'Инициализация на собствените полета на Airliner',
+                        exp: 'Веднага след базовия конструктор се изпълнява конструкторът на Airliner, който записва подадените аргументи в собствените private полета airline, flight и passangersToFly.',
+                        con: ''
+                    },
+                    {
+                        method: 'GetPassangersOnAndDepart() -> Данни',
+                        pos: 'ground',
+                        base: { id: '"LK293"', fuel: 56, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowPlaneId', 'rowDer1', 'rowDer2', 'rowDer3'],
+                        toast: 'Достъп до наследеното protected поле planeId!',
+                        exp: 'Стартира методът GetPassangersOnAndDepart(). Тъй като planeId е обявено като protected в Airplane, класът наследник Airliner го чете директно и го комбинира със своите private полета за информационния ред.',
+                        con: a1
+                    },
+                    {
+                        method: 'Наследен метод LoadFuel(28)',
+                        pos: 'ground',
+                        base: { id: '"LK293"', fuel: 84, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowFuel'],
+                        toast: 'LoadFuel(+28): 56% + 28% = 84% (<= 100%)',
+                        exp: 'Методът извиква наследения от Airplane метод LoadFuel със случайно число между 20 и 40 (тук 28). Горивото се увеличава от 56% на 84% (не надвишава 100%).',
+                        con: a2
+                    },
+                    {
+                        method: 'Качване на пътници (3 x 0,75 сек)',
+                        pos: 'ground',
+                        base: { id: '"LK293"', fuel: 84, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowDer3'],
+                        toast: '3 повторения със забавяне от 0,75 секунди',
+                        exp: 'Цикъл с 3 повторения изписва "Качване на пътници..." и приспива изпълнението за 0,75 секунди (750 мс) на всяка стъпка, след което потвърждава, че всички са на борда.',
+                        con: a3
+                    },
+                    {
+                        method: 'Наследен метод StartTakeOff()',
+                        pos: 'sky',
+                        base: { id: '"LK293"', fuel: 84, flying: true },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowFlying'],
+                        toast: 'isFlying беше false -> Самолетът излита (isFlying = true)!',
+                        exp: 'Извиква се наследеният метод StartTakeOff(). Тъй като isFlying е false, двигателите стартират, самолетът набира височина и полето isFlying става true!',
+                        con: a4
+                    },
+                    {
+                        method: 'LandAndGetPassangersOff() -> StartLanding()',
+                        pos: 'landed',
+                        base: { id: '"LK293"', fuel: 84, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: ['rowFlying'],
+                        toast: 'isFlying беше true -> Кацане успешно (isFlying = false)!',
+                        exp: 'Вторият метод LandAndGetPassangersOff() извежда данните за полета и извиква наследения метод StartLanding(). Тъй като самолетът е във въздуха (isFlying == true), той се приземява и isFlying става false.',
+                        con: a5
+                    },
+                    {
+                        method: 'Слизане на пътници -> Край на полета',
+                        pos: 'landed',
+                        base: { id: '"LK293"', fuel: 84, flying: false },
+                        der: ['"United Airlines"', '"Варна – Прага"', '123'],
+                        hl: [],
+                        toast: 'КРАЙ: Всички пътници напуснаха самолета!',
+                        exp: 'След 3 стъпки за слизане на пътниците (по 0,75 секунди) полетът на пътническия самолет приключва успешно!',
+                        con: a6
+                    }
+                ]
+            },
+            2: {
+                icon: '🛩️',
+                derivedTitle: 'Производен слой: Fighter',
+                labels: ['country', 'mission', 'missiles'],
+                initBase: { id: '---', fuel: 0, flying: false },
+                initDer: ['---', '---', '---'],
+                steps: [
+                    {
+                        method: 'Airplane() -> Fighter("България", ...)',
+                        pos: 'ground',
+                        base: { id: '"YG565"', fuel: 51, flying: false },
+                        der: ['"България"', '"Унищожаване на ПВО база"', '0'],
+                        hl: ['rowPlaneId', 'rowFuel', 'rowDer1', 'rowDer3'],
+                        toast: 'Създаден изтребител YG565 с missiles = 0',
+                        exp: 'Базовият конструктор генерира planeId = "YG565" и fuelLevel = 51%, а конструкторът на Fighter записва държавата, мисията и начален брой ракети missiles = 0.',
+                        con: ''
+                    },
+                    {
+                        method: 'CompleteTheMission() -> LoadFuel(37)',
+                        pos: 'ground',
+                        base: { id: '"YG565"', fuel: 88, flying: false },
+                        der: ['"България"', '"Унищожаване на ПВО база"', '0'],
+                        hl: ['rowFuel'],
+                        toast: 'Зареждане с гориво: 51% + 37% = 88%',
+                        exp: 'CompleteTheMission() отпечатва данните за мисията (ползвайки наследеното protected поле planeId) и извиква наследения метод LoadFuel със стойност 37 (между 30 и 50).',
+                        con: f2
+                    },
+                    {
+                        method: 'LoadMissiles() -> StartTakeOff()',
+                        pos: 'sky',
+                        base: { id: '"YG565"', fuel: 88, flying: true },
+                        der: ['"България"', '"Унищожаване на ПВО база"', '8 🚀'],
+                        hl: ['rowDer3', 'rowFlying'],
+                        toast: 'Заредени са 8 ракети (случайно 6..12) и излитане!',
+                        exp: 'Собственият метод LoadMissiles() зарежда случаен брой ракети между 6 и 12 (тук 8), след което наследеният StartTakeOff() вдига изтребителя във въздуха (isFlying = true).',
+                        con: f4
+                    },
+                    {
+                        method: 'Огневи действия (N = 11 повторения)',
+                        pos: 'sky',
+                        base: { id: '"YG565"', fuel: 88, flying: true },
+                        der: ['"България"', '"Унищожаване на ПВО база"', '3 🚀 (5 изстреляни)'],
+                        hl: ['rowDer3'],
+                        toast: 'Случаен избор между FireAMissile() и FireCannon()',
+                        exp: 'Изпълняват се N = 11 (случайно между 10 и 15) огневи действия. При всяко извикване на FireAMissile() се проверява дали missiles > 0 и броят им намалява с 1 (от 8 на 3).',
+                        con: f5
+                    },
+                    {
+                        method: 'StartLanding() -> Край на мисията',
+                        pos: 'landed',
+                        base: { id: '"YG565"', fuel: 88, flying: false },
+                        der: ['"България"', '"Унищожаване на ПВО база"', '3 🚀'],
+                        hl: ['rowFlying'],
+                        toast: 'КРАЙ: Успешно кацане и изпълнена мисия!',
+                        exp: 'След приключване на огневите действия се извиква наследеният метод StartLanding() (isFlying става false) и се извежда финалното съобщение за успешна мисия.',
+                        con: f6
+                    }
+                ]
+            },
+            3: {
+                icon: '💣',
+                derivedTitle: 'Производен слой: Bomber',
+                labels: ['country', 'mission', 'bombs'],
+                initBase: { id: '---', fuel: 0, flying: false },
+                initDer: ['---', '---', '---'],
+                steps: [
+                    {
+                        method: 'Airplane() -> Bomber("СССР", ...)',
+                        pos: 'ground',
+                        base: { id: '"RV196"', fuel: 68, flying: false },
+                        der: ['"СССР"', '"Ликвидиране на лагери..."', '0'],
+                        hl: ['rowPlaneId', 'rowFuel', 'rowDer3'],
+                        toast: 'Създаден бомбардировач RV196 (гориво 68%, бомби 0)',
+                        exp: 'Базовият конструктор инициализира planeId = "RV196", fuelLevel = 68% и isFlying = false. Конструкторът на Bomber записва държавата, мисията и bombs = 0.',
+                        con: ''
+                    },
+                    {
+                        method: 'LoadFuel(45) -> Таван от 100%!',
+                        pos: 'ground',
+                        base: { id: '"RV196"', fuel: 100, flying: false },
+                        der: ['"СССР"', '"Ликвидиране на лагери..."', '0'],
+                        hl: ['rowFuel'],
+                        toast: 'ВАЖНО: 68% + 45% = 113% -> Ограничено до 100%!',
+                        exp: 'Подаваме случайно число 45 към LoadFuel. Сумата 68 + 45 = 113 надхвърля капацитета на резервоара, затова защитата в LoadFuel ограничава fuelLevel точно на 100%!',
+                        con: b2
+                    },
+                    {
+                        method: 'LoadBombs() -> StartTakeOff()',
+                        pos: 'sky',
+                        base: { id: '"RV196"', fuel: 100, flying: true },
+                        der: ['"СССР"', '"Ликвидиране на лагери..."', '32 💣'],
+                        hl: ['rowDer3', 'rowFlying'],
+                        toast: 'Заредени са 32 бомби (случайно 30..50) и излитане!',
+                        exp: 'LoadBombs() записва случайно число между 30 и 50 в полето bombs (тук 32), след което StartTakeOff() променя isFlying на true.',
+                        con: b4
+                    },
+                    {
+                        method: 'Бомбардировка: N = 40 опита за DropABomb()',
+                        pos: 'sky',
+                        base: { id: '"RV196"', fuel: 100, flying: true },
+                        der: ['"СССР"', '"Ликвидиране на лагери..."', '0 💣 (празен отсек)'],
+                        hl: ['rowDer3'],
+                        toast: 'Защита при bombs == 0: последните 8 опита не правят нищо!',
+                        exp: 'Изтеглено е случайно число N = 40 (между 20 и 60), което е повече от наличните 32 бомби! Първите 32 извиквания отпечатват "Б...!" и намаляват bombs до 0, а останалите 8 извиквания безопасно не правят нищо!',
+                        con: b5
+                    },
+                    {
+                        method: 'StartLanding() -> Край на мисията',
+                        pos: 'landed',
+                        base: { id: '"RV196"', fuel: 100, flying: false },
+                        der: ['"СССР"', '"Ликвидиране на лагери..."', '0 💣'],
+                        hl: ['rowFlying'],
+                        toast: 'КРАЙ: Бомбардировачът кацна обратно в базата!',
+                        exp: 'Наследеният метод StartLanding() приземява самолета (isFlying = false) и CompleteTheMission() отпечатва съобщението за край на полета.',
+                        con: b6
+                    }
+                ]
+            }
+        };
+
+        // =====================================================================
+        // 3. СВОБОДЕН ПОЛИГОН (ТАБ 4 - ТЕСТВАНЕ НА ВСИЧКИ ЗАЩИТИ И МЕТОДИ)
+        // =====================================================================
+        let currentTab = 1;
+        let currentStep = -1;
+
+        const sbState = {
+            kind: 'Airliner',
+            planeId: 'BG101',
+            fuelLevel: 50,
+            isFlying: false,
+            der1: '',
+            der2: '',
+            der3: 0,
+            log: ''
+        };
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function genRandomPlaneId() {
+            const l1 = String.fromCharCode(randInt(65, 90));
+            const l2 = String.fromCharCode(randInt(65, 90));
+            const d = String(randInt(0, 999)).padStart(3, '0');
+            return l1 + l2 + d;
+        }
+
+        function showToast(msg, colorHex) {
+            const toast = document.getElementById('valToast');
+            toast.innerText = msg;
+            toast.style.borderColor = colorHex;
+            toast.style.color = colorHex;
+            toast.classList.add('show');
+        }
+
+        function applyVisualState(icon, pos, base, labels, derTitle, derVals, hlIds, methodTag, expStr, conStr) {
+            // Радар и самолет
+            document.getElementById('planeIcon').innerText = icon;
+            document.getElementById('planeBadgeText').innerText = base.id.replace(/"/g, '');
+            const actor = document.getElementById('planeActor');
+            actor.classList.remove('in-flight', 'landed-right');
+            if (pos === 'sky') actor.classList.add('in-flight');
+            else if (pos === 'landed') actor.classList.add('landed-right');
+
+            const pill = document.getElementById('flightStatusPill');
+            if (base.flying) {
+                pill.innerText = 'В ПОЛЕТ (true)';
+                pill.classList.add('flying');
+            } else {
+                pill.innerText = 'НА ЗЕМЯТА (false)';
+                pill.classList.remove('flying');
+            }
+
+            // Базов слой
+            document.getElementById('valPlaneId').innerText = base.id;
+            document.getElementById('valFuelText').innerText = base.fuel + '%';
+            document.getElementById('valFuelBar').style.width = base.fuel + '%';
+            document.getElementById('valFlying').innerText = base.flying ? 'true' : 'false';
+            document.getElementById('valFlying').style.color = base.flying ? 'var(--green)' : '#ffffff';
+
+            // Производен слой
+            document.getElementById('derivedLayerTitle').innerText = derTitle;
+            document.getElementById('lblDer1').innerText = labels[0];
+            document.getElementById('lblDer2').innerText = labels[1];
+            document.getElementById('lblDer3').innerText = labels[2];
+            document.getElementById('valDer1').innerText = derVals[0];
+            document.getElementById('valDer2').innerText = derVals[1];
+            document.getElementById('valDer3').innerText = derVals[2];
+
+            // Осветяване на променени полета
+            ['rowPlaneId', 'rowFuel', 'rowFlying', 'rowDer1', 'rowDer2', 'rowDer3'].forEach(id => {
+                document.getElementById(id).classList.toggle('hl', hlIds.includes(id));
+            });
+
+            // Обяснение и Конзола
+            document.getElementById('expMethod').innerText = methodTag;
+            document.getElementById('expText').innerText = expStr;
+            const conOut = document.getElementById('consoleOutput');
+            conOut.innerText = conStr;
+            const conBox = document.getElementById('consoleBox');
+            conBox.scrollTop = conBox.scrollHeight;
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('#simTabs .tab-btn').forEach((b, idx) => {
+                b.classList.toggle('active', idx + 1 === tabId);
+            });
+
+            const isSandbox = tabId === 4;
+            document.getElementById('sandboxToolbar').classList.toggle('visible', isSandbox);
+            document.getElementById('guidedControls').style.display = isSandbox ? 'none' : 'flex';
+            document.getElementById('sandboxControls').style.display = isSandbox ? 'flex' : 'none';
+
+            if (isSandbox) {
+                initSandbox(sbState.kind);
+            } else {
+                currentStep = -1;
+                updateGuidedUI();
+            }
+        }
+
+        function updateGuidedUI() {
+            const data = guidedData[currentTab];
+            const steps = data.steps;
+
+            if (currentStep < 0) {
+                document.getElementById('valToast').classList.remove('show');
+                applyVisualState(
+                    data.icon, 'ground', data.initBase, data.labels, data.derivedTitle, data.initDer, [],
+                    'Готовност',
+                    'Натиснете „Напред ⏩“, за да проследите стъпка по стъпка конструирането на обекта и извикването на наследените и собствените методи.',
+                    ''
+                );
+                document.getElementById('stepIndicator').innerText = `Стъпка: 0 / ${steps.length}`;
+            } else {
+                const st = steps[currentStep];
+                let color = '#fd79a8';
+                if (st.toast.includes('КРАЙ') || st.toast.includes('излита')) color = '#00cec9';
+                else if (st.toast.includes('ВАЖНО') || st.toast.includes('Защита')) color = '#f1c40f';
+                showToast(st.toast, color);
+
+                applyVisualState(
+                    data.icon, st.pos, st.base, data.labels, data.derivedTitle, st.der, st.hl,
+                    st.method, st.exp, st.con
+                );
+                document.getElementById('stepIndicator').innerText = `Стъпка: ${currentStep + 1} / ${steps.length}`;
+            }
+
+            document.getElementById('resetBtn').disabled = currentStep < 0;
+            document.getElementById('prevBtn').disabled = currentStep < 0;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+
+        function nextStep() {
+            if (currentTab === 4) return;
+            const steps = guidedData[currentTab].steps;
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateGuidedUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentTab === 4) return;
+            if (currentStep >= 0) {
+                currentStep--;
+                updateGuidedUI();
+            }
+        }
+
+        function resetGuided() {
+            if (currentTab === 4) return;
+            currentStep = -1;
+            updateGuidedUI();
+        }
+
+        // --- Функции за Таб 4: Свободен полигон ---
+        function initSandbox(kind) {
+            sbState.kind = kind;
+            sbState.planeId = genRandomPlaneId();
+            sbState.fuelLevel = randInt(35, 75);
+            sbState.isFlying = false;
+
+            ['Airliner', 'Fighter', 'Bomber'].forEach(k => {
+                document.getElementById('sbType' + k).classList.toggle('active', k === kind);
+            });
+
+            const actionsCont = document.getElementById('sandboxActions');
+            let extraBtns = '';
+
+            if (kind === 'Airliner') {
+                sbState.der1 = '"Bulgaria Air"';
+                sbState.der2 = '"Варна – София"';
+                sbState.der3 = 140;
+                sbState.log = `Самолет ${sbState.planeId} на Bulgaria Air по маршрут Варна – София с 140 пътници\n`;
+                extraBtns = `<button type="button" class="sb-action-btn own-op" onclick="sbAction('board')">👥 Качване / Слизане</button>`;
+            } else if (kind === 'Fighter') {
+                sbState.der1 = '"България"';
+                sbState.der2 = '"Въздушен патрул"';
+                sbState.der3 = 0;
+                sbState.log = `Изтребител ${sbState.planeId} от ВВС на България на мисия Въздушен патрул\n`;
+                extraBtns =
+                    `<button type="button" class="sb-action-btn own-op" onclick="sbAction('loadMissiles')">🚀 LoadMissiles</button>` +
+                    `<button type="button" class="sb-action-btn own-op" onclick="sbAction('fireMissile')">🔥 FireAMissile</button>` +
+                    `<button type="button" class="sb-action-btn own-op" onclick="sbAction('fireCannon')">💥 FireCannon</button>`;
+            } else {
+                sbState.der1 = '"САЩ"';
+                sbState.der2 = '"Стратегически удар"';
+                sbState.der3 = 0;
+                sbState.log = `Бомбардировач ${sbState.planeId} от ВВС на САЩ на мисия Стратегически удар\n`;
+                extraBtns =
+                    `<button type="button" class="sb-action-btn own-op" onclick="sbAction('loadBombs')">💣 LoadBombs</button>` +
+                    `<button type="button" class="sb-action-btn own-op" onclick="sbAction('dropBomb')">🎯 DropABomb</button>`;
+            }
+
+            actionsCont.innerHTML =
+                `<button type="button" class="sb-action-btn" onclick="sbAction('fuel')">⛽ LoadFuel (+30)</button>` +
+                `<button type="button" class="sb-action-btn" onclick="sbAction('takeoff')">🛫 StartTakeOff</button>` +
+                `<button type="button" class="sb-action-btn" onclick="sbAction('land')">🛬 StartLanding</button>` +
+                extraBtns;
+
+            showToast(`Създаден нов ${kind} (${sbState.planeId}) с ${sbState.fuelLevel}% гориво`, '#00cec9');
+            refreshSandboxUI(
+                ['rowPlaneId', 'rowFuel', 'rowFlying'],
+                `Airplane() -> ${kind}(...)`,
+                `Конструкторът на Airplane изтегли случаен идентификатор "${sbState.planeId}" и начално гориво ${sbState.fuelLevel}% (между 35 и 75). Тествайте бутоните горе, за да проверите защитите в методите!`
+            );
+        }
+
+        function refreshSandboxUI(hlIds, methodTag, expStr) {
+            const icon = sbState.kind === 'Airliner' ? '✈️' : (sbState.kind === 'Fighter' ? '🛩️' : '💣');
+            const labels = sbState.kind === 'Airliner'
+                ? ['airline', 'flight', 'passangersToFly']
+                : ['country', 'mission', sbState.kind === 'Fighter' ? 'missiles' : 'bombs'];
+
+            applyVisualState(
+                icon,
+                sbState.isFlying ? 'sky' : 'ground',
+                { id: `"${sbState.planeId}"`, fuel: sbState.fuelLevel, flying: sbState.isFlying },
+                labels,
+                `Производен слой: ${sbState.kind}`,
+                [sbState.der1, sbState.der2, String(sbState.der3)],
+                hlIds,
+                methodTag,
+                expStr,
+                sbState.log
+            );
+        }
+
+        function sbAction(act) {
+            if (act === 'fuel') {
+                const before = sbState.fuelLevel;
+                sbState.fuelLevel = Math.min(100, sbState.fuelLevel + 30);
+                sbState.log += `Зареждане с гориво! Степен на запълване на резервоарите: ${sbState.fuelLevel}%\n`;
+                if (before + 30 > 100) {
+                    showToast(`Таван 100%! (${before}% + 30% беше ограничено до 100%)`, '#f1c40f');
+                    refreshSandboxUI(['rowFuel'], 'LoadFuel(30) [Наследен]', `Опитахме да добавим 30% към ${before}%. Защитата в LoadFuel не позволи стойността да надхвърли 100%!`);
+                } else {
+                    showToast(`Горивото се увеличи от ${before}% на ${sbState.fuelLevel}%`, '#00cec9');
+                    refreshSandboxUI(['rowFuel'], 'LoadFuel(30) [Наследен]', `Наследеният метод LoadFuel увеличи защитеното поле fuelLevel на ${sbState.fuelLevel}%.`);
+                }
+            } else if (act === 'takeoff') {
+                if (!sbState.isFlying) {
+                    sbState.isFlying = true;
+                    sbState.log += 'Старт на двигателите! .... Засилване! ... Излитане! ... Набиране на височина!\n';
+                    showToast('Излитане успешно! isFlying = true', '#00cec9');
+                    refreshSandboxUI(['rowFlying'], 'StartTakeOff() [Наследен]', 'Самолетът беше на земята (isFlying == false), затова излетя и промени isFlying на true.');
+                } else {
+                    showToast('Защита: Вече е в полет (isFlying == true) -> не прави нищо!', '#ff7675');
+                    refreshSandboxUI(['rowFlying'], 'StartTakeOff() [Игнорирано]', 'Според условието, ако isFlying вече има стойност true, методът StartTakeOff не отпечатва нищо и не променя състоянието!');
+                }
+            } else if (act === 'land') {
+                if (sbState.isFlying) {
+                    sbState.isFlying = false;
+                    sbState.log += 'Снижаване! ... Заход за кацане! ... Кацане! ... Стоп на двигателите!\n';
+                    showToast('Кацане успешно! isFlying = false', '#00cec9');
+                    refreshSandboxUI(['rowFlying'], 'StartLanding() [Наследен]', 'Самолетът беше във въздуха (isFlying == true), затова се приземи успешно и isFlying стана false.');
+                } else {
+                    showToast('Защита: Вече е на земята (isFlying == false) -> не прави нищо!', '#ff7675');
+                    refreshSandboxUI(['rowFlying'], 'StartLanding() [Игнорирано]', 'Според условието, ако самолетът вече е на земята (isFlying == false), методът StartLanding не прави нищо!');
+                }
+            } else if (act === 'board') {
+                if (!sbState.isFlying) {
+                    sbState.log += 'Качване на пътници... Качване на пътници... Качване на пътници...\nВсички пътници са на борда!\n';
+                    showToast('Пътниците се качиха (3 стъпки по 0,75 сек)', '#fd79a8');
+                    refreshSandboxUI(['rowDer3'], 'Качване на пътници', 'Трите стъпки със забавяне от 0,75 секунди завършиха – пътниците са на борда и самолетът е готов за StartTakeOff.');
+                } else {
+                    showToast('Внимание: Самолетът е във въздуха! Първо кацнете със StartLanding.', '#f1c40f');
+                    refreshSandboxUI(['rowFlying'], 'В полет!', 'В реалния метод LandAndGetPassangersOff първо се извиква StartLanding и едва след кацането пътниците слизат.');
+                }
+            } else if (act === 'loadMissiles') {
+                sbState.der3 = randInt(6, 12);
+                sbState.log += 'Зареждане на ракети!\n';
+                showToast(`Заредени са ${sbState.der3} ракети (случайно 6..12)`, '#00cec9');
+                refreshSandboxUI(['rowDer3'], 'LoadMissiles() [Fighter]', `Методът записа случайно число между 6 и 12 включително (missiles = ${sbState.der3}).`);
+            } else if (act === 'fireMissile') {
+                if (sbState.der3 > 0) {
+                    sbState.der3--;
+                    sbState.log += 'Изстреляна е ракета!\n';
+                    showToast(`Изстреляна е ракета! Остават: ${sbState.der3}`, '#fd79a8');
+                    refreshSandboxUI(['rowDer3'], 'FireAMissile() [Fighter]', `Тъй като missiles > 0, беше изстреляна ракета и броят им намаля с 1 (остават ${sbState.der3}).`);
+                } else {
+                    showToast('Защита: missiles == 0 -> FireAMissile не прави нищо!', '#ff7675');
+                    refreshSandboxUI(['rowDer3'], 'FireAMissile() [Празно]', 'Броят на ракетите е 0! Според условието методът FireAMissile не изписва нищо и не намалява под 0.');
+                }
+            } else if (act === 'fireCannon') {
+                sbState.log += 'Стрелба с автоматично оръдие!\n';
+                showToast('Стрелба с автоматично оръдие!', '#fd79a8');
+                refreshSandboxUI([], 'FireCannon() [Fighter]', 'Методът FireCannon отпечатва съобщение в конзолата без да зависи от броя на ракетите.');
+            } else if (act === 'loadBombs') {
+                sbState.der3 = randInt(30, 50);
+                sbState.log += 'Зареждане с бомби!\n';
+                showToast(`Заредени са ${sbState.der3} бомби (случайно 30..50)`, '#00cec9');
+                refreshSandboxUI(['rowDer3'], 'LoadBombs() [Bomber]', `Методът записа случайно число между 30 и 50 включително в полето bombs (${sbState.der3}).`);
+            } else if (act === 'dropBomb') {
+                if (sbState.der3 > 0) {
+                    sbState.der3--;
+                    sbState.log += 'Б...! ';
+                    showToast(`Пусната бомба! Остават: ${sbState.der3}`, '#fd79a8');
+                    refreshSandboxUI(['rowDer3'], 'DropABomb() [Bomber]', `Полето bombs беше над 0 -> изписано е "Б...!" и бомбите намаляха на ${sbState.der3}.`);
+                } else {
+                    showToast('Защита: bombs == 0 -> DropABomb не прави нищо!', '#ff7675');
+                    refreshSandboxUI(['rowDer3'], 'DropABomb() [Празно]', 'Бомбеният отсек е празен (bombs == 0), затова методът DropABomb не прави нищо!');
+                }
+            }
+        }
+
+        function clearSandboxConsole() {
+            sbState.log = '';
+            document.getElementById('consoleOutput').innerText = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateGuidedUI();
+        });
+    </script>
+</body>
+</html>
